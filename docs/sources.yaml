@@ -1,0 +1,531 @@
+# 並報（Parallel）第一版來源清單
+# 內部工作稿，不是官方清單，不代表對任何媒體的認可或總體評價。
+# 類型只說明組織屬性與發佈形態，不標政治傾向或立場光譜。
+# 核對時間：2026-12-02 晚間（香港時間 UTC+8）。未發現公開供應者已標明，沒有捏造位址。
+# 只使用公開 RSS、Atom 或公開 API；不要繞過登入牆、付費牆或網絡封鎖。
+#
+# type 可用值（已拍板四類）：government | public_broadcaster | newspaper | independent
+# 建議增設、尚待產品決定：commercial_broadcaster | digital_native | aggregator | regulator
+# included: default（預設名單）| optional（可選）
+# supply_status: verified（已核對公開供應）| missing（網站已核對，未發現公開供應）
+
+schema_version: 1
+product: 並報
+product_en: Parallel
+verified_at: "2026-12-02T22:00:00+08:00"
+notes: 未付費志願開源項目的內部初稿。預設 29 個出口，全部 38 個（含可選）。
+
+types:
+  government:
+    label: 政府稿
+    rule: 香港特區政府決策局及部門、政府新聞處、政府新聞網，以及法定公共機構以官方身分發佈的新聞公報與公告。
+  public_broadcaster:
+    label: 公共廣播
+    rule: 以公共廣播機構身分營運的新聞服務。香港現行只有香港電台歸入此類。商營電台、電視新聞不歸入此類。
+  newspaper:
+    label: 報章
+    rule: 以報紙品牌發行的新聞機構及其數碼版。已停刊或已併入其他品牌的，不重複計算。
+  independent:
+    label: 獨立媒體
+    rule: 非報紙集團、非公共或商營廣播持牌機構、非政府或監管機構的獨立新聞組織。校園採訪刊物是否歸入此類待決。
+  proposed:
+    commercial_broadcaster: 建議用於無綫新聞、有線新聞、Now新聞、商業電台。
+    digital_native: 建議用於香港01、巴士的報。
+    aggregator: 建議用於 Yahoo 新聞香港；預設不計入熱度。
+    regulator: 若金管局、證監會、保監局、港交所不再歸入政府稿，可另設此類。
+
+sources:
+  - id: news-gov-hk
+    name: 香港政府新聞網
+    type: government
+    homepage: https://www.news.gov.hk/chi/index.html
+    feeds:
+      - https://www.news.gov.hk/tc/common/html/ticker.rss.xml
+      - https://www.news.gov.hk/tc/feature/index.rss.xml
+    language: zh-Hant
+    media_group: 香港特區政府新聞處
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 預設收新聞速遞與特寫。重要新聞 https://www.news.gov.hk/tc/common/html/topstories.rss.xml 亦已核對，屬同一機構，不另計熱度。常為新聞公報的改寫。
+
+  - id: info-gov-hk-gia
+    name: 政府新聞處·新聞公報
+    type: government
+    homepage: https://www.info.gov.hk/gia/general/today.htm
+    feeds:
+      - https://www.info.gov.hk/gia/rss/general_zh.xml
+    language: zh-Hant
+    media_group: 香港特區政府新聞處
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 官方紀錄的主要供應，更新量大。英文路 https://www.info.gov.hk/gia/rss/general_en.xml 亦已核對。多家報章常轉載此稿。與政府新聞網在熱度上預設合併為一個官方來源。
+
+  - id: censtatd
+    name: 政府統計處
+    type: government
+    homepage: https://www.censtatd.gov.hk/tc/
+    feeds:
+      - https://www.censtatd.gov.hk/data/tc/press_release/rss.xml
+    language: zh-Hant
+    media_group: 政府統計處
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 定期統計新聞稿，頻率不高，但屬原始數據來源。
+
+  - id: chp
+    name: 衞生防護中心
+    type: government
+    homepage: https://www.chp.gov.hk/tc/index.html
+    feeds:
+      - https://www.chp.gov.hk/rss/pressreleases_zh_tw_RSS.xml
+    language: zh-Hant
+    media_group: 衞生防護中心
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 公共衞生新聞稿，對疫症與食安突發有用。別路病症監測等 RSS 存在，屬同一機構。
+
+  - id: hko-warnings
+    name: 香港天文台·天氣警告
+    type: government
+    homepage: https://www.hko.gov.hk/tc/index.html
+    feeds:
+      - https://rss.weather.gov.hk/rss/WeatherWarningSummaryv2_uc.xml
+    language: zh-Hant
+    media_group: 香港天文台
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 只建議收警告一覽，用於突發天氣；不要把一般預報 RSS 計入新聞熱度。
+
+  - id: police
+    name: 香港警務處
+    type: government
+    homepage: https://www.police.gov.hk/ppp_tc/index.html
+    feeds: []
+    listing_page: https://www.police.gov.hk/ppp_tc/03_police_message/
+    language: zh-Hant
+    media_group: 香港警務處
+    included: default
+    count_in_heat: true
+    supply_status: missing
+    note: 對日間突發案件重要，但本次未找到公開 RSS。列入是為表明覆蓋缺口，不要用非公開方法取得內容。
+
+  - id: hospital-authority
+    name: 醫院管理局
+    type: government
+    homepage: https://www.ha.org.hk/welcome.html
+    feeds: []
+    listing_page: https://www.ha.org.hk/visitor/ha_visitor_index.asp?Content_ID=643&Dimension=1&Lang=CHIB5
+    language: zh-Hant
+    media_group: 醫院管理局
+    included: default
+    count_in_heat: true
+    supply_status: missing
+    note: 醫院突發、服務調整常由此處發布。網站已核對，供應待查。
+
+  - id: fso-blog
+    name: 財政司司長·司長隨筆
+    type: government
+    homepage: https://www.fso.gov.hk/chi/
+    feeds:
+      - https://www.fso.gov.hk/rss/fsblog_rss_t.xml
+    language: zh-Hant
+    media_group: 財政司司長辦公室
+    included: optional
+    count_in_heat: true
+    supply_status: verified
+    note: 官方對經濟與財政的說法，不是市場行情。建議列為可選，避免官方評論稿件在精選中過密。
+
+  - id: hkma
+    name: 香港金融管理局
+    type: government
+    homepage: https://www.hkma.gov.hk/chi/
+    feeds:
+      - https://api.hkma.gov.hk/public/press-releases?lang=tc
+    feed_type: json_api
+    language: zh-Hant
+    media_group: 香港金融管理局
+    included: optional
+    count_in_heat: true
+    supply_status: verified
+    note: RSS 說明頁存在，但本次未在頁面中核到可直接使用的 XML 位址，改列公開 API。說明見 https://apidocs.hkma.gov.hk/chi/documentation/press-releases/ 。類型是否改列監管機構待決。
+
+  - id: sfc
+    name: 證券及期貨事務監察委員會
+    type: government
+    homepage: https://www.sfc.hk/TC/
+    feeds:
+      - https://www.sfc.hk/TC/RSS-Feeds/Press-releases
+    language: zh-Hant
+    media_group: 證監會
+    included: optional
+    count_in_heat: true
+    supply_status: verified
+    note: 此網址本身回傳 RSS。內容以牌照處分、市場失當與監管安排為主。類型待決。
+
+  - id: insurance-authority
+    name: 保險業監管局
+    type: government
+    homepage: https://www.ia.org.hk/tc/index.html
+    feeds: []
+    listing_page: https://www.ia.org.hk/tc/infocenter/press_releases.html
+    language: zh-Hant
+    media_group: 保監局
+    included: optional
+    count_in_heat: true
+    supply_status: missing
+    note: 網站與新聞稿頁已核對。建議列為可選，避免監管稿擁擠精選。類型待決。
+
+  - id: hkex
+    name: 香港交易及結算所
+    type: government
+    homepage: https://www.hkex.com.hk/?sc_lang=zh-HK
+    feeds: []
+    listing_page: https://www.hkex.com.hk/News/News-Release?sc_lang=zh-HK
+    language: zh-Hant
+    media_group: 港交所
+    included: optional
+    count_in_heat: true
+    supply_status: missing
+    note: 市場營運機構，是否歸入政府稿待決。不建議收參與者通告。
+
+  - id: rthk
+    name: 香港電台
+    type: public_broadcaster
+    homepage: https://news.rthk.hk/rthk/ch/
+    feeds:
+      - https://rthk.hk/rthk/news/rss/c_expressnews_clocal.xml
+      - https://rthk.hk/rthk/news/rss/e_expressnews_elocal.xml
+    language: zh-Hant,en
+    media_group: 香港電台
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 預設只收本地即時中、英文，熱度仍只算一個獨立來源。國際、財經、大中華等 RSS 已核對，是否並收待決。
+
+  - id: mingpao
+    name: 明報
+    type: newspaper
+    homepage: https://news.mingpao.com/
+    feeds:
+      - https://news.mingpao.com/rss/ins/s00001.xml
+    language: zh-Hant
+    media_group: 明報
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 目錄見 https://news.mingpao.com/php/rss.php 。另已核對即時總目錄、每日要聞、即時地產、兩岸、國際。地產與消費欄可能夾雜軟文。財經 RSS 曾出 403，待後端再測。
+
+  - id: oriental-daily
+    name: 東方日報
+    type: newspaper
+    homepage: https://orientaldaily.on.cc/
+    feeds:
+      - https://orientaldaily.on.cc/rss/news.xml
+    language: zh-Hant
+    media_group: 東方報業集團
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 供應標為要聞港聞。同集團東網 https://hk.on.cc/ 已核對，但未發現獨立 RSS，熱度不應與東方日報分開計。
+
+  - id: stheadline
+    name: 星島頭條
+    type: newspaper
+    homepage: https://www.stheadline.com/
+    feeds:
+      - https://www.stheadline.com/rss
+    language: zh-Hant
+    media_group: 星島新聞集團
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: std、hd 分域現多跳向同一站，不另列為獨立來源。RSS 混有購物、飲食優惠與明星專題，軟文過濾必須先做。
+
+  - id: hket
+    name: 香港經濟日報
+    type: newspaper
+    homepage: https://www.hket.com/
+    feeds:
+      - https://www.hket.com/rss/hongkong
+      - https://www.hket.com/rss/finance
+    language: zh-Hant
+    media_group: 經濟日報集團
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 港聞供應頁數偏少。公開對照站主題頁曾見其精選為零，可能是供應偏薄或軟文過濾過嚴，待後端跟進。
+
+  - id: scmp
+    name: 南華早報
+    type: newspaper
+    homepage: https://www.scmp.com/
+    feeds:
+      - https://www.scmp.com/rss/2/feed
+    language: en
+    media_group: 南華早報
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: feed 2 為 Hong Kong。總新聞 feed 91 已核對，範圍較廣，是否並收待決。原文常有付費牆，只宜摘要並連回原文。目錄 https://www.scmp.com/rss
+
+  - id: hkej
+    name: 信報財經新聞
+    type: newspaper
+    homepage: https://www.hkej.com/
+    feeds: []
+    language: zh-Hant
+    media_group: 信報
+    included: default
+    count_in_heat: true
+    supply_status: missing
+    note: 網站已核對。常見路徑回 403 或 404。為補足報章覆蓋仍列入預設名單，供應待查。不要繞過登入牆取得。
+
+  - id: the-standard
+    name: 英文虎報 The Standard
+    type: newspaper
+    homepage: https://www.thestandard.com.hk/
+    feeds: []
+    language: en
+    media_group: 星島新聞集團
+    included: default
+    count_in_heat: true
+    supply_status: missing
+    note: 舊 rss_news.php 會跳回首頁 HTML，不是有效供應。與星島頭條在熱度上預設合併為一個獨立來源。
+
+  - id: am730
+    name: AM730
+    type: newspaper
+    homepage: https://www.am730.com.hk/
+    feeds: []
+    language: zh-Hant
+    media_group: AM730
+    included: default
+    count_in_heat: true
+    supply_status: missing
+    note: 網站已核對。免費報章，常有消費與合作專題，若後續接上供應，軟文過濾要加嚴。
+
+  - id: wenweipo
+    name: 文匯報
+    type: newspaper
+    homepage: https://www.wenweipo.com/
+    feeds: []
+    language: zh-Hant
+    media_group: 大公文匯傳媒集團
+    included: default
+    count_in_heat: true
+    supply_status: missing
+    note: 網站已核對。與大公報屬同一媒體集團，熱度預設合併計算。
+
+  - id: takungpao
+    name: 大公報
+    type: newspaper
+    homepage: https://www.takungpao.com.hk/
+    feeds: []
+    language: zh-Hant
+    media_group: 大公文匯傳媒集團
+    included: default
+    count_in_heat: true
+    supply_status: missing
+    note: 網站已核對。與文匯報合併為一個獨立來源。
+
+  - id: hkcd
+    name: 香港商報
+    type: newspaper
+    homepage: https://www.hkcd.com.hk/
+    feeds: []
+    language: zh-Hant
+    media_group: 香港商報
+    included: default
+    count_in_heat: true
+    supply_status: missing
+    note: 網站已核對。以經貿與港聞為主。
+
+  - id: hkfp
+    name: Hong Kong Free Press
+    type: independent
+    homepage: https://hongkongfp.com/
+    feeds:
+      - https://hongkongfp.com/feed/
+    language: en
+    media_group: Hong Kong Free Press
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 本地英文獨立媒體。部分客戶端曾取 403，以普通抓取可得 RSS。摘要宜譯為繁體並保留原標題。
+
+  - id: inmediahk
+    name: 香港獨立媒體
+    type: independent
+    homepage: https://www.inmediahk.net/
+    feeds:
+      - https://www.inmediahk.net/rss.xml
+    language: zh-Hant
+    media_group: 香港獨立媒體
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 站方與 RSS 均存在且仍在更新。部分客戶端會遇驗證限制而非供應不存在。混有投稿與評論。
+
+  - id: the-witness
+    name: 法庭線 The Witness
+    type: independent
+    homepage: https://thewitnesshk.com/
+    feeds:
+      - https://thewitnesshk.com/feed/
+    language: zh-Hant
+    media_group: 法庭線
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 以法庭紀錄為主，更新不若大報頻密，但對司法與審訊事件重要。過往曾有閱讀器報 403。
+
+  - id: initium
+    name: 端傳媒
+    type: independent
+    homepage: https://theinitium.com/
+    feeds:
+      - https://theinitium.com/rss/
+    language: zh-Hant
+    media_group: 端傳媒
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 範圍不限香港，部分文章要付費。只宜摘要連回原文。是否預設計入熱度待決。舊 /newsfeed/ 已 404。
+
+  - id: the-young-reporter
+    name: The Young Reporter
+    type: independent
+    homepage: https://tyr-jour.hkbu.edu.hk/
+    feeds:
+      - https://tyr-jour.hkbu.edu.hk/feed/
+    language: en
+    media_group: The Young Reporter
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 浸會大學新聞系學生採訪出版，頻率較低。是否歸入獨立媒體待決。
+
+  - id: lausan
+    name: Lausan
+    type: independent
+    homepage: https://lausancollective.com/
+    feeds:
+      - https://lausancollective.com/feed/
+    language: en,zh-Hant
+    media_group: Lausan
+    included: optional
+    count_in_heat: false
+    supply_status: verified
+    note: 評論與分析為主，不是本地突發日報。建議列為可選，預設不計入熱度。
+
+  - id: unwire
+    name: Unwire.hk
+    type: independent
+    homepage: https://unwire.hk/
+    feeds:
+      - https://unwire.hk/feed/
+    language: zh-Hant
+    media_group: Unwire.hk
+    included: optional
+    count_in_heat: true
+    supply_status: verified
+    note: 供應會轉至 https://feeds.feedburner.com/unwirelife/ 。科技與生活資訊，非一般政經新聞，可能夾雜產品測試與軟文。建議列為可選。
+
+  - id: i-cable
+    name: 有線新聞
+    type: pending
+    proposed_type: commercial_broadcaster
+    homepage: https://www.i-cable.com/
+    feeds:
+      - https://www.i-cable.com/feed
+    language: zh-Hant
+    media_group: 有線寬頻 / HOY
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 建議歸入商業廣播。日間突發與財經更新頻密。與 HOY 同集團。RSS 偶夾專題推廣口吻。
+
+  - id: hk01
+    name: 香港01
+    type: pending
+    proposed_type: digital_native
+    homepage: https://www.hk01.com/
+    feeds: []
+    language: zh-Hant
+    media_group: 香港01
+    included: default
+    count_in_heat: true
+    supply_status: missing
+    note: 數碼新聞平台，對日間突發與港聞覆蓋重要，供應待查。不要誤歸入報章或獨立媒體。
+
+  - id: tvb-news
+    name: 無綫新聞
+    type: pending
+    proposed_type: commercial_broadcaster
+    homepage: https://news.tvb.com/tc
+    feeds: []
+    language: zh-Hant
+    media_group: 電視廣播有限公司
+    included: default
+    count_in_heat: true
+    supply_status: missing
+    note: 網站已核對。對日間突發重要。建議歸入商業廣播。
+
+  - id: now-news
+    name: Now新聞
+    type: pending
+    proposed_type: commercial_broadcaster
+    homepage: https://news.now.com/home/local
+    feeds: []
+    language: zh-Hant
+    media_group: 電訊盈科
+    included: default
+    count_in_heat: true
+    supply_status: missing
+    note: 港聞頁已核對。建議歸入商業廣播。
+
+  - id: crhk
+    name: 商業電台
+    type: pending
+    proposed_type: commercial_broadcaster
+    homepage: https://www.crhk.com/
+    feeds: []
+    language: zh-Hant
+    media_group: 商業電台
+    included: default
+    count_in_heat: true
+    supply_status: missing
+    note: crhk.com 首頁已核對；881903.com 本次逾時或進 404，不據此捏造新聞供應位址。建議歸入商業廣播。
+
+  - id: bastillepost
+    name: 巴士的報
+    type: pending
+    proposed_type: digital_native
+    homepage: https://www.bastillepost.com/hongkong
+    feeds:
+      - https://www.bastillepost.com/hongkong/feed
+    language: zh-Hant
+    media_group: 巴士的報
+    included: optional
+    count_in_heat: true
+    supply_status: verified
+    note: RSS 已核對，但娛樂、消費與合作專題比重高。建議列為可選，並加嚴軟文過濾。
+
+  - id: yahoo-news-hk
+    name: Yahoo 新聞香港
+    type: pending
+    proposed_type: aggregator
+    homepage: https://hk.news.yahoo.com/hong-kong/
+    feeds:
+      - https://hk.news.yahoo.com/rss/hong-kong
+    language: zh-Hant
+    media_group: Yahoo 新聞
+    included: optional
+    count_in_heat: false
+    supply_status: verified
+    note: 常轉載或聚合他媒報道。可作發現補缺，但預設不應作為獨立來源計入熱度。

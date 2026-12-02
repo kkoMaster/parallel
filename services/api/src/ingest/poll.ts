@@ -1,0 +1,266 @@
+import type { IngestConfig } from "./config";
+import { parseFeedXml } from "./feed-xml";
+import { partitionFeeds } from "./rthk";
+import { failureDelayMs, successDelayMs } from "./schedule";
+import { plainFragment, truncateChars } from "./text";
+import {
+  emptyRecord,
+  feedKey,
+  mergeFeedItems,
+  type FeedRecord,
+  type FeedStore,
+  type StoredItem,
+} from "./store";
+
+const MAX_BYTES = 1_500_000;
+const TITLE_MAX = 300;
+
+export type PollResult = {
+  store: FeedStore;
+  polled: string[];
+  skipped: string[];
+};
+
+/**
+ * Fetch configured public feeds. One failure is recorded and skipped.
+ * This does not fetch HTML pages and does not try a second URL.
+ */
+export async function pollFeeds(input: {
+  config: IngestConfig;
+  store: FeedStore;
+  now: Date;
+  fetchImpl?: typeof fetch;
+  onStore?: (store: FeedStore) => Promise<void> | void;
+}): Promise<PollResult> {
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const store = input.store;
+  const polled: string[] = [];
+  const skipped: string[] = [];
+  for (const source of input.config.sources) {
+    const plan = partitionFeeds(source);
+    for (const skip of plan.skipped) {
+      const key = feedKey(source.id, skip.url);
+      store.feeds[key] = skippedRecord(store.feeds[key], skip.reason, input.now, input.config);
+      skipped.push(source.id);
+    }
+    for (const url of plan.poll) {
+      const key = feedKey(source.id, url);
+      const record = store.feeds[key] ?? emptyRecord();
+      if (record.nextAttemptAt && Date.parse(record.nextAttemptAt) > input.now.getTime()) {
+        skipped.push(source.id);
+        store.feeds[key] = record;
+        continue;
+      }
+      store.feeds[key] = await pollOne(url, record, input.config, input.now, fetchImpl);
+      polled.push(source.id);
+      if (input.onStore) await input.onStore(store);
+    }
+  }
+  return { store, polled, skipped };
+}
+
+function skippedRecord(
+  previous: FeedRecord | undefined,
+  reason: string,
+  now: Date,
+  config: IngestConfig,
+): FeedRecord {
+  return {
+    consecutiveFailures: 0,
+    items: [],
+    skipped: true,
+    lastError: reason,
+    lastAttemptAt: now.toISOString(),
+    nextAttemptAt: new Date(now.getTime() + successDelayMs(now, config.poll)).toISOString(),
+    etag: previous?.etag,
+    lastModified: previous?.lastModified,
+  };
+}
+
+async function pollOne(
+  url: string,
+  record: FeedRecord,
+  config: IngestConfig,
+  now: Date,
+  fetchImpl: typeof fetch,
+): Promise<FeedRecord> {
+  const next: FeedRecord = {
+    ...record,
+    items: record.items,
+    lastAttemptAt: now.toISOString(),
+    skipped: false,
+  };
+  try {
+    const headers: Record<string, string> = {
+      Accept: "application/atom+xml, application/rss+xml, application/xml, text/xml;q=0.9",
+      "User-Agent": config.poll.userAgent,
+    };
+    if (record.etag) headers["If-None-Match"] = record.etag;
+    if (record.lastModified) headers["If-Modified-Since"] = record.lastModified;
+    const response = await fetchImpl(url, {
+      method: "GET",
+      headers,
+      redirect: "follow",
+      signal: AbortSignal.timeout(config.poll.timeoutMs),
+    });
+    const retryAfter = retryAfterSeconds(response.headers.get("retry-after"), now);
+    if (!isHttp(response.url || url)) {
+      return fail(next, now, config, "redirected to a non-http URL", retryAfter);
+    }
+    rememberValidators(next, response);
+    if (response.status === 304) return succeed(next, now, config, 304);
+    if (response.status !== 200) {
+      return fail(next, now, config, `HTTP ${response.status}`, retryAfter, response.status);
+    }
+    const body = await readCapped(response, MAX_BYTES);
+    const contentType = response.headers.get("content-type") ?? "";
+    if (!looksLikeFeed(contentType, body)) {
+      return fail(
+        next,
+        now,
+        config,
+        "response was not RSS or Atom; the poller does not scrape HTML",
+        retryAfter,
+        response.status,
+      );
+    }
+    const parsed = parseFeedXml(body);
+    if (parsed.kind === "unknown") {
+      return fail(
+        next,
+        now,
+        config,
+        "response was not RSS or Atom; the poller does not scrape HTML",
+        retryAfter,
+        response.status,
+      );
+    }
+    const incoming = parsed.items
+      .map((item) => sealItem(item, now))
+      .filter((item) => isHttp(item.url));
+    next.items = mergeFeedItems(record.items, incoming, config.poll.retainDays, now);
+    return succeed(next, now, config, 200);
+  } catch (error) {
+    const timedOut = error instanceof Error && error.name === "TimeoutError";
+    return fail(next, now, config, timedOut ? "request timed out" : errorText(error));
+  }
+}
+
+function succeed(record: FeedRecord, now: Date, config: IngestConfig, status: number): FeedRecord {
+  return {
+    ...record,
+    consecutiveFailures: 0,
+    lastError: undefined,
+    lastStatus: status,
+    lastSuccessAt: now.toISOString(),
+    nextAttemptAt: new Date(now.getTime() + successDelayMs(now, config.poll)).toISOString(),
+  };
+}
+
+function fail(
+  record: FeedRecord,
+  now: Date,
+  config: IngestConfig,
+  message: string,
+  retryAfterSeconds?: number,
+  status?: number,
+): FeedRecord {
+  const consecutiveFailures = record.consecutiveFailures + 1;
+  return {
+    ...record,
+    consecutiveFailures,
+    lastError: message.slice(0, 300),
+    lastStatus: status,
+    nextAttemptAt: new Date(
+      now.getTime() + failureDelayMs(consecutiveFailures, now, config.poll, retryAfterSeconds),
+    ).toISOString(),
+  };
+}
+
+function rememberValidators(record: FeedRecord, response: Response): void {
+  const etag = response.headers.get("etag");
+  const lastModified = response.headers.get("last-modified");
+  if (etag) record.etag = etag;
+  if (lastModified) record.lastModified = lastModified;
+}
+
+function sealItem(
+  item: { guid: string; url: string; title: string; excerpt: string; publishedAt: string | null },
+  now: Date,
+): StoredItem {
+  return {
+    guid: item.guid.slice(0, 500),
+    url: item.url.trim(),
+    title: truncateChars(plainFragment(item.title, TITLE_MAX), TITLE_MAX),
+    excerpt: plainFragment(item.excerpt),
+    publishedAt: item.publishedAt ?? now.toISOString(),
+  };
+}
+
+function looksLikeFeed(contentType: string, body: string): boolean {
+  const type = contentType.toLowerCase();
+  if (type.includes("html")) return false;
+  const head = body.slice(0, 500).toLowerCase();
+  if (type.includes("xml") || type.includes("rss") || type.includes("atom")) {
+    if (head.includes("<html") || head.includes("<!doctype html")) return false;
+    return true;
+  }
+  if (head.includes("<html") || head.includes("<!doctype html")) return false;
+  return head.includes("<rss") || head.includes("<feed") || head.includes("<rdf:rdf");
+}
+
+async function readCapped(response: Response, maxBytes: number): Promise<string> {
+  const declared = Number(response.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    throw new Error(`feed is larger than ${maxBytes} bytes`);
+  }
+  if (!response.body) {
+    const text = await response.text();
+    if (text.length > maxBytes) throw new Error(`feed is larger than ${maxBytes} bytes`);
+    return text;
+  }
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const step = await reader.read();
+    if (step.done) break;
+    if (!step.value) continue;
+    total += step.value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new Error(`feed is larger than ${maxBytes} bytes`);
+    }
+    chunks.push(step.value);
+  }
+  const all = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    all.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder("utf-8", { fatal: false }).decode(all);
+}
+
+function retryAfterSeconds(header: string | null, now: Date): number | undefined {
+  if (!header) return undefined;
+  const seconds = Number(header);
+  if (Number.isFinite(seconds) && seconds >= 0) return seconds;
+  const when = Date.parse(header);
+  if (Number.isNaN(when)) return undefined;
+  return Math.max(0, (when - now.getTime()) / 1000);
+}
+
+function isHttp(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function errorText(error: unknown): string {
+  if (error instanceof Error) return error.message || "fetch failed";
+  return "fetch failed";
+}

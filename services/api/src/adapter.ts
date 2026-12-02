@@ -1,14 +1,36 @@
-import type { Catalog, CatalogAdapter } from "@parallel/shared";
+import type { Catalog } from "@parallel/shared";
+import { presentCatalog } from "./present";
+import type { OperatorView, ServingAdapter } from "./serving";
 
 /**
- * Returns a catalog already in memory.
- * Replace this when you connect sources you run yourself.
- * Do not fetch or store full article bodies here.
+ * Returns the fictional sample.
+ * The public catalog hides advertorials. GET /v1/review still shows them.
  */
-export class StaticCatalogAdapter implements CatalogAdapter {
+export class StaticCatalogAdapter implements ServingAdapter {
   constructor(private readonly catalog: Catalog) {}
 
   async load(): Promise<Catalog> {
-    return this.catalog;
+    return this.present("public");
+  }
+
+  async review(): Promise<Catalog> {
+    return this.present("review");
+  }
+
+  operatorView(): OperatorView {
+    return {
+      mode: "sample",
+      sources: this.catalog.sources.map((source) => ({
+        ...source,
+        feeds: [],
+        countSeparately: source.countSeparately ?? false,
+      })),
+      feeds: [],
+    };
+  }
+
+  private present(visibility: "public" | "review"): Catalog {
+    const verified = new Set(this.catalog.sources.map((source) => source.id));
+    return presentCatalog({ ...this.catalog, origin: "sample" }, verified, visibility);
   }
 }

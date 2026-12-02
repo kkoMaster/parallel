@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Hilltown Daily</title>
+    <link>https://example.com/sample/hilltown-daily</link>
+    <item>
+      <title><![CDATA[Greystone footbridge closes for three weeks of repairs]]></title>
+      <link>https://example.com/sample/hilltown-daily/greystone?utm_source=rss</link>
+      <guid>daily-greystone</guid>
+      <pubDate>Tue, 14 Apr 2026 03:05:00 GMT</pubDate>
+      <description><![CDATA[<p>Shops <b>say</b> the hoardings appeared this morning.</p>]]></description>
+      <content:encoded xmlns:content="http://purl.org/rss/1.0/modules/content/">UNIQUE_TAIL_NOT_STORED should stay out of the excerpt because a description exists. The rest of this encoded body is not metadata and must not be kept.</content:encoded>
+    </item>
+    <item>
+      <title>Harbour tunnel toll rises on Friday</title>
+      <link>https://example.com/sample/hilltown-daily/harbour</link>
+      <guid>daily-harbour</guid>
+      <pubDate>Tue, 14 Apr 2026 06:00:00 GMT</pubDate>
+      <description>The tunnel company posted a new toll for Friday.</description>
+    </item>
+    <item>
+      <title>Reprint: Greystone footbridge closes for three weeks of repairs</title>
+      <link>https://example.com/sample/hilltown-daily/greystone-reprint</link>
+      <guid>daily-greystone-reprint</guid>
+      <pubDate>Tue, 14 Apr 2026 08:00:00 GMT</pubDate>
+      <description>A later copy of the same footbridge story.</description>
+    </item>
+  </channel>
+</rss>

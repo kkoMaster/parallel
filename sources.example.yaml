@@ -1,0 +1,117 @@
+# Example only. The outlets and URLs are fictional placeholders on example.com.
+# 這是例子。媒體和網址都是 example.com 上的虛構佔位，不是真實新聞來源名單，也不是熱點榜。
+#
+# `sources.yaml` ships as `mode: sample`, so the fictional catalog keeps loading.
+# To poll feeds you choose:
+# 1. Copy the blocks you need into sources.yaml.
+# 2. Replace every example.com URL with a public RSS or Atom feed.
+# 3. Set mode to feeds.
+# 4. Restart the API (`npm run dev` from the repository root).
+#
+# The poller requests only the feed URLs you list. If one fails, the error is recorded
+# and that feed is skipped. It does not scrape HTML. Headlines and short excerpts are
+# stored. Full article text is not. This version does not write summaries or compare wording.
+#
+# An outlet with no public RSS still belongs in the list: omit `feed`. It stays in the
+# coverage table as 無法核對, not dropped, and not labelled 未見.
+#
+# If you add 香港電台 / RTHK yourself, list only its local Chinese and English news RSS
+# (URL paths containing clocal or elocal, on rthk.hk). The poller skips other RTHK
+# language and regional feeds by default. Do not add RTHK here; this file is not a roster.
+
+mode: feeds
+
+poll:
+  # Asia/Hong_Kong. Daytime is [dayStartHour, dayEndHour): 07:00 inclusive, 23:00 exclusive.
+  daytimeIntervalMinutes: 12
+  nightIntervalMinutes: 60
+  dayStartHour: 7
+  dayEndHour: 23
+  timezone: Asia/Hong_Kong
+  userAgent: "Parallel/0.1 (unpaid volunteer; metadata-only public RSS/Atom poller; +https://github.com/kkoMaster/parallel)"
+  timeoutMs: 15000
+  backoffInitialMs: 60000
+  backoffMaxMs: 3600000
+  retainDays: 7
+  clusterWindowHours: 36
+
+advertorial:
+  # Bracket and path hints only. This is not a classifier.
+  # Matches are kept for GET /v1/review and left out of GET /v1/catalog.
+  builtinMarkers: true
+  urls:
+    - https://example.com/sample/bridgefront-life/opening-discount
+  rules:
+    - titleContains: "【廣告】"
+    - urlContains: "/partner-post/"
+
+sources:
+  - id: hilltown-info
+    name:
+      zhHant: 山城市政府新聞處
+      en: Hilltown Information Services
+    type: government
+    homepage: https://example.com/sample/hilltown-info
+    feed: https://example.com/sample/hilltown-info/feed.xml
+  - id: hilltown-radio
+    name:
+      zhHant: 山城公共廣播
+      en: Hilltown Public Radio
+    type: public_broadcaster
+    homepage: https://example.com/sample/hilltown-radio
+    feed: https://example.com/sample/hilltown-radio/feed.xml
+  - id: summit-wave
+    name:
+      zhHant: 峰波商業電台
+      en: Summit Wave
+    type: commercial_broadcaster
+    homepage: https://example.com/sample/summit-wave
+    feed: https://example.com/sample/summit-wave/feed.xml
+  - id: hilltown-daily
+    name:
+      zhHant: 山城日報
+      en: Hilltown Daily
+    type: newspaper
+    homepage: https://example.com/sample/hilltown-daily
+    feed: https://example.com/sample/hilltown-daily/feed.xml
+    # Fictional group. Members count once for heat unless countSeparately is true.
+    group: hilltown-desk
+  - id: hilltown-net
+    name:
+      zhHant: 山城網
+      en: Hilltown Net
+    type: digital_news_platform
+    homepage: https://example.com/sample/hilltown-net
+    feed: https://example.com/sample/hilltown-net/feed.xml
+    group: hilltown-desk
+  - id: wire-collect
+    name:
+      zhHant: 線匯
+      en: Wire Collect
+    type: aggregator
+    homepage: https://example.com/sample/wire-collect
+    feed: https://example.com/sample/wire-collect/feed.xml
+    group: hilltown-desk
+    # Override: this outlet counts on its own, even though it shares a group id.
+    countSeparately: true
+  - id: laneway-review
+    name:
+      zhHant: 街巷誌
+      en: Laneway Review
+    type: independent_media
+    homepage: https://example.com/sample/laneway-review
+    feed: https://example.com/sample/laneway-review/feed.xml
+  - id: pier-weekly
+    name:
+      zhHant: 碼頭週刊
+      en: Pier Weekly
+    type: independent_media
+    homepage: https://example.com/sample/pier-weekly
+    # No public RSS. Still configured. Coverage stays 無法核對 until you can check it.
+  - id: bridgefront-life
+    name:
+      zhHant: 橋畔生活誌
+      en: Bridgefront Life
+    type: newspaper
+    homepage: https://example.com/sample/bridgefront-life
+    feed: https://example.com/sample/bridgefront-life/feed.xml

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Laneway Review</title>
+    <item>
+      <title>Shops say the Greystone footbridge closed without notice</title>
+      <link>https://example.com/sample/laneway-review/greystone</link>
+      <guid>laneway-greystone</guid>
+      <pubDate>Tue, 14 Apr 2026 08:40:00 GMT</pubDate>
+      <description>Laneway Review walked the crossing and found curbs at both ends.</description>
+    </item>
+  </channel>
+</rss>

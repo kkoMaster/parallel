@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Long body fixture</title>
+    <item>
+      <title>Greystone footbridge works continue overnight</title>
+      <link>https://example.com/sample/hilltown-daily/overnight</link>
+      <guid>daily-overnight</guid>
+      <pubDate>Tue, 14 Apr 2026 12:00:00 GMT</pubDate>
+      <content:encoded xmlns:content="http://purl.org/rss/1.0/modules/content/">Crews stayed on the bridge after dark. This opening sentence is the only fragment worth keeping. Filler follows so the rest cannot fit in an excerpt. alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra tango uniform victor whiskey xray yankee zulu. alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra tango uniform victor whiskey xray yankee zulu. UNIQUE_TAIL_NOT_STORED</content:encoded>
+    </item>
+  </channel>
+</rss>

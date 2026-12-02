@@ -17,3 +17,6 @@ yarn-error.log*
 .env
 .env.local
 .env.*.local
+
+# Metadata written when sources.yaml mode is feeds. Not article text.
+data/

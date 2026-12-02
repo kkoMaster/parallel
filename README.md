@@ -22,11 +22,11 @@ A reader should be able to:
 - See original headlines for the same story side by side, including when the accounts differ
 - Read a short excerpt and open the original page
 - See which configured sources covered the story, and which did not
-- See heat counted separately for each source type: government, public broadcaster, newspaper, and independent media
+- See heat counted separately for each source type: government, public broadcaster, commercial broadcaster, newspaper, digital news platform, independent media, and aggregator
 
 Two existing kinds of tool suggest the shape. One groups coverage of a single story and, when the wording differs, puts the original headlines next to each other. The other merges duplicate items from the same outlet, counts heat by source rather than by how often a piece was copied, summarizes with links back to the originals, and keeps advertorials out of the count.
 
-This starter also leaves room for what a once-a-day morning briefing misses. Official copy should not drown other source types, because heat is split by type and is not one blended score. Daytime stories should be able to sit beside the morning ones. The sample timestamps run from morning through the afternoon. Live ingest is not built yet. `services/api/src/catalog.ts` is where that work starts.
+This starter also leaves room for what a once-a-day morning briefing misses. Official copy should not drown other source types, because heat is split by type and is not one blended score or a ranking. Daytime stories should be able to sit beside the morning ones. The sample timestamps run from morning through the afternoon. Optional RSS/Atom ingest is described under Public feeds. The fictional sample stays the default.
 
 ### What this version contains
 
@@ -40,10 +40,10 @@ The sample outlets are fictional (Hilltown / 山城市). Links point at `example
 ### What this version does not do
 
 - No left/right, blue/green, or other political-lean labels
-- No full article text. Headlines, short excerpts, summaries, and links only
+- No full article text. Headlines, short excerpts, the sample summary, and links only. This cut does not write new summaries or compare wording
 - No accounts, payments, or hosted service
 - No tools for getting around network restrictions
-- No live crawling. You edit the sample catalog, or later add your own adapter behind `CatalogAdapter`
+- No scraping and no hot-topics board. Public RSS/Atom polling is optional and only uses feeds you list in `sources.yaml`
 
 ### Run it locally
 
@@ -79,7 +79,17 @@ npm run typecheck
 npm run lint
 ```
 
-`npm run check` fails if a story lists the same source twice, an excerpt is too long, a full-text field is present, or a political-lean field is present.
+`npm run check` fails if a story lists the same source twice, an excerpt is too long, a full-text field is present, or a political-lean field is present. It also runs the feed parser and clustering tests. Those tests use fixture XML and do not call the network.
+
+### Public feeds
+
+The repository-root `sources.yaml` is operator config. The committed file is `mode: sample`, so `npm run dev` still serves the fictional Hilltown catalog and does not fetch anything. `sources.example.yaml` shows the shape with fictional `example.com` URLs. The API does not read `docs/sources.yaml`; that file is the editorial source-list draft and this branch does not change it.
+
+To poll feeds you choose, copy what you need into `sources.yaml`, replace the placeholder URLs with public RSS or Atom feeds, set `mode: feeds`, and restart the API. The default pace is every 12 minutes from 07:00 until 23:00 Asia/Hong_Kong, and every 60 minutes at night. A failed feed is recorded on `GET /v1/sources` and skipped. The poller does not scrape HTML.
+
+Each story in `GET /v1/catalog` lists every configured source as 已見 (seen), 未見 (not seen), or 無法核對 (could not verify). An outlet with no public RSS stays in that table. Advertorials are left out of the public catalog; `GET /v1/review` shows them to the operator.
+
+Source type is one of `government`, `public_broadcaster`, `commercial_broadcaster`, `newspaper`, `digital_news_platform`, `independent_media`, or `aggregator`. Heat counts each type separately. Outlets that share a `group` count once unless `countSeparately` is true. If you add RTHK yourself, the poller keeps only local Chinese and English news RSS (`clocal` and `elocal` on `rthk.hk`) and skips other language or regional feeds. That matches the local feeds already noted in `docs/sources.yaml`; those URLs are not copied into the operator file.
 
 Ports `4318` (web) and `4317` (API) are the defaults. To move the API, set `API_PORT` in the shell and point the web app at it with `API_PROXY_TARGET` in `apps/web/.env.local`. See `.env.example`. You do not need an env file for the defaults.
 
@@ -127,7 +137,7 @@ A practical loop for a few people on one repository:
 
 The Source Control panel in VS Code or Cursor does the same steps if you would rather not use the git CLI. Do not commit `node_modules`, `.next`, or a local `.env`.
 
-To try your own sources, edit `services/api/src/catalog.ts`. Read `CONTRIBUTING.md` before the first change. Each source needs an id, a name in Traditional Chinese and English, and one of the four source types. Each coverage item needs the outlet's own headline, a short excerpt, a link, and a time.
+To edit the sample, change `services/api/src/catalog.ts`. To poll public feeds, change `sources.yaml`. Read `CONTRIBUTING.md` before the first change. Each source needs an id, a name in Traditional Chinese and English, and one of the seven source types. Each coverage item needs the outlet's own headline, a short excerpt, a link, and a time.
 
 ### Repository layout
 
@@ -162,11 +172,11 @@ MIT. See `LICENSE`. The copyright line says "Parallel contributors" so you can r
 - 把同一則新聞的原標題並排看，說法不同時也照原標題放
 - 看一句短摘，並打開原頁
 - 看出已接入的來源裡，誰報了、誰沒報
-- 熱度按來源類型分開計：政府機關、公共廣播、報紙、獨立媒體
+- 熱度按來源類型分開計：政府機關、公共廣播、商業廣播、報紙、數碼新聞平台、獨立媒體、轉載／聚合
 
 做法取自兩類已經在用的工具，但不沿用它們的名字。一類把同一題收成一組，說法不同時把原標題並排。另一類把同一來源的重複稿合併，熱度按來源計、不按轉載次數計，摘要連回原文，廣告稿不計入。
 
-這一版也留下「一天只在早上出一次」時容易漏掉的位置。官方稿不該蓋過其他類型，所以熱度按類型拆開，不合成一個總分。白天的稿應該能跟早上的稿放在一起。樣本的發稿時間從早上排到下午。即時抓稿還沒做，起點是 `services/api/src/catalog.ts`。
+這一版也留下「一天只在早上出一次」時容易漏掉的位置。官方稿不該蓋過其他類型，所以熱度按類型拆開，不合成一個總分，也不做排名。白天的稿應該能跟早上的稿放在一起。樣本的發稿時間從早上排到下午。可選的 RSS／Atom 接法寫在「公開 feed」。預設仍是虛構樣本。
 
 ### 這一版有什麼
 
@@ -180,10 +190,10 @@ MIT. See `LICENSE`. The copyright line says "Parallel contributors" so you can r
 ### 這一版故意不做的事
 
 - 不標左／右、藍／綠，或其他政治傾向分數
-- 不存、不轉載全文。只留標題、短摘、摘要和連結
+- 不存、不轉載全文。只留標題、短摘、樣本原有的摘要，和連結。這一刀不另寫摘要，也不做說法對照
 - 不做帳號、付款，或代管服務
 - 不做任何繞過網路限制的工具
-- 不做即時爬蟲。你改樣本目錄，或日後在 `CatalogAdapter` 後面加自己的來源接頭
+- 不抓網頁，也不做熱點榜。公開 RSS／Atom 輪詢是可選的，而且只用 `sources.yaml` 裡你列出的 feed
 
 ### 在本機跑
 
@@ -219,7 +229,17 @@ npm run typecheck
 npm run lint
 ```
 
-`npm run check` 會在這些情況失敗：同一題裡同一來源出現兩次、短摘太長、放了全文欄位，或放了政治傾向欄位。
+`npm run check` 會在這些情況失敗：同一題裡同一來源出現兩次、短摘太長、放了全文欄位，或放了政治傾向欄位。它也會跑 feed 解析和歸類測試。那些測試用庫內的 XML 樣本，不會連上網路。
+
+### 公開 feed
+
+倉庫根目錄的 `sources.yaml` 是自架者的設定。庫裡的檔是 `mode: sample`，所以 `npm run dev` 仍提供虛構的山城目錄，不會出去抓取。`sources.example.yaml` 用虛構的 `example.com` 網址示範格式。API 不讀 `docs/sources.yaml`；那份是編輯用的信源名單草稿，這條分支沒有改它。
+
+要輪詢你自己的 feed，把需要的段落抄進 `sources.yaml`，把佔位網址換成公開的 RSS 或 Atom，把 `mode` 設成 `feeds`，然後重開 API。預設在香港時間 07:00 至 23:00 每 12 分鐘一次，夜間每 60 分鐘。失敗的 feed 記在 `GET /v1/sources`，然後略過。輪詢不會改去抓網頁。
+
+`GET /v1/catalog` 的每一題都會把每個已設定的來源標成已見、未見或無法核對。沒有公開 RSS 的來源仍留在這張表上。廣告稿不進公開目錄；`GET /v1/review` 才給自架者看。
+
+來源類型是 `government`、`public_broadcaster`、`commercial_broadcaster`、`newspaper`、`digital_news_platform`、`independent_media` 或 `aggregator`。熱度按類型分開計。同一個 `group` 的來源預設只計一次，除非設了 `countSeparately`。若你自行加入港台，輪詢只保留 `rthk.hk` 上本地中文和英文新聞 RSS（路徑含 `clocal` 或 `elocal`），其他語言或地區 feed 會略過。這和 `docs/sources.yaml` 裡已記下的本地 feed 相同；那些網址沒有抄進自架設定。
 
 預設連接埠是網頁 `4318`、API `4317`。要改 API 連接埠，在殼層設定 `API_PORT`，並在 `apps/web/.env.local` 用 `API_PROXY_TARGET` 指過去。見 `.env.example`。用預設值時不必建 env 檔。
 
@@ -267,7 +287,7 @@ npm run dev
 
 不想用指令的話，用 VS Code 或 Cursor 的原始檔控制面板也可以。不要提交 `node_modules`、`.next` 或本機的 `.env`。
 
-要換自己的來源，編輯 `services/api/src/catalog.ts`。第一次改之前先看 `CONTRIBUTING.md`。每個來源要有 id、中英文名稱，以及四種來源類型之一。每則報道要有該來源自己的標題、短摘、連結和時間。
+要換樣本裡的來源，編輯 `services/api/src/catalog.ts`。要接公開 feed，改 `sources.yaml`。第一次改之前先看 `CONTRIBUTING.md`。每個來源要有 id、中英文名稱，以及七種來源類型之一。每則報道要有該來源自己的標題、短摘、連結和時間。
 
 ### 目錄
 

@@ -161,8 +161,8 @@ function Loading({ label }: { label: string }) {
   return (
     <div role="status" aria-live="polite" className="space-y-6">
       <p className="text-sm text-muted-foreground">{label}</p>
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-4">
-        {Array.from({ length: 4 }, (_, index) => (
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-4 xl:grid-cols-7">
+        {Array.from({ length: 7 }, (_, index) => (
           <Skeleton key={index} className="h-20 rounded-none" />
         ))}
       </div>

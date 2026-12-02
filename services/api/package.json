@@ -6,13 +6,15 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
-    "check": "tsx src/check.ts",
+    "check": "tsx src/check.ts && npm run test",
+    "test": "tsx --test src/ingest/*.test.ts src/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@parallel/shared": "*",
     "@hono/node-server": "^1.19.6",
-    "hono": "^4.10.7"
+    "hono": "^4.10.7",
+    "yaml": "^2.8.2"
   },
   "devDependencies": {
     "@types/node": "^22",

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Hilltown Public Radio</title>
+  <link rel="self" href="https://example.com/sample/hilltown-radio/feed.xml"/>
+  <updated>2026-04-14T01:15:00Z</updated>
+  <entry>
+    <title>Greystone bridge shut for three weeks as buses divert</title>
+    <link rel="alternate" href="https://example.com/sample/hilltown-radio/greystone"/>
+    <id>radio-greystone</id>
+    <published>2026-04-14T01:15:00Z</published>
+    <summary>Daytime buses 12 and 12A divert around the closed bridge.</summary>
+  </entry>
+</feed>

@@ -1,4 +1,5 @@
 import {
+  COVERAGE_STATES,
   EXCERPT_MAX_CHARS,
   SOURCE_TYPES,
   SUMMARY_MAX_CHARS,
@@ -6,7 +7,7 @@ import {
   type Catalog,
 } from "@parallel/shared";
 
-const FORBIDDEN_KEYS = new Set([
+export const FORBIDDEN_KEYS = new Set([
   "lean",
   "spectrum",
   "politicalLean",
@@ -19,6 +20,7 @@ const FORBIDDEN_KEYS = new Set([
 ]);
 
 const sourceTypeSet = new Set<string>(SOURCE_TYPES);
+const coverageStateSet = new Set<string>(COVERAGE_STATES);
 
 export function catalogErrors(catalog: Catalog): string[] {
   const errors: string[] = [];
@@ -34,6 +36,9 @@ export function catalogErrors(catalog: Catalog): string[] {
     requireBoth(errors, `source ${source.id} name`, source.name.zhHant, source.name.en);
     if (!isHttpUrl(source.homepage)) {
       errors.push(`source ${source.id} homepage must be an http(s) URL`);
+    }
+    if (source.group !== undefined && !/^[a-z0-9][a-z0-9-]{0,63}$/.test(source.group)) {
+      errors.push(`source ${source.id} group must be lowercase letters, numbers, and hyphens`);
     }
   }
 
@@ -99,6 +104,34 @@ export function catalogErrors(catalog: Catalog): string[] {
       }
       if (Number.isNaN(Date.parse(item.publishedAt))) {
         errors.push(`${item.sourceId} has an invalid publishedAt`);
+      }
+    }
+
+    if (cluster.coverage) {
+      const itemIds = new Set(cluster.items.map((item) => item.sourceId));
+      const listed = new Set<string>();
+      for (const entry of cluster.coverage) {
+        if (!sourceIds.has(entry.sourceId)) {
+          errors.push(`story ${cluster.id} coverage lists unknown source ${entry.sourceId}`);
+        }
+        if (listed.has(entry.sourceId)) {
+          errors.push(`story ${cluster.id} coverage lists ${entry.sourceId} more than once`);
+        }
+        listed.add(entry.sourceId);
+        if (!coverageStateSet.has(entry.state)) {
+          errors.push(`story ${cluster.id} coverage for ${entry.sourceId} has an unknown state`);
+        }
+        if (entry.state === "seen" && !itemIds.has(entry.sourceId)) {
+          errors.push(`story ${cluster.id} marks ${entry.sourceId} seen without a headline`);
+        }
+        if (entry.state !== "seen" && itemIds.has(entry.sourceId)) {
+          errors.push(`story ${cluster.id} has a headline for ${entry.sourceId} but does not mark it seen`);
+        }
+      }
+      for (const source of catalog.sources) {
+        if (!listed.has(source.id)) {
+          errors.push(`story ${cluster.id} coverage is missing ${source.id}`);
+        }
       }
     }
   }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Bridgefront Life</title>
+    <item>
+      <title>【廣告】Greystone footbridge shop discount during the closure</title>
+      <link>https://example.com/sample/bridgefront-life/advertorial/opening-discount</link>
+      <guid>bridge-ad</guid>
+      <pubDate>Tue, 14 Apr 2026 02:00:00 GMT</pubDate>
+      <description>Show this piece for a discount while the bridge is shut.</description>
+    </item>
+  </channel>
+</rss>

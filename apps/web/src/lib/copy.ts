@@ -15,8 +15,9 @@ export type Copy = {
   sampleOriginal: string;
   coverageTitle: string;
   coverageNote: string;
-  covered: string;
-  didNotCover: string;
+  seen: string;
+  notSeen: string;
+  unverified: string;
   none: string;
   noneOfType: string;
   filteredTitle: string;
@@ -48,16 +49,18 @@ export const copy: Record<Lang, Copy> = {
     summaryNote: "上面這段是樣本說明，不是新聞全文。",
     heatTitle: "熱度，按來源類型分開",
     heatNote:
-      "一個來源只計一次。政府機關或公共廣播的稿，不會加進報紙或獨立媒體的數字。四個數字不合成一個總分。",
+      "每個類型分開計數，不合成一個總分，也不做熱點榜。同一組的來源預設只計一次；可以在 sources.yaml 把個別來源改成分開計。",
     headlinesTitle: "原標題對照",
     headlinesDiffer: "各來源的標題並不一致。下面是他們自己的標題和短摘，不是改寫。",
     timeOrder: "依樣本上的發稿時間排列，從早上到下午（UTC+8）。",
     excerptLabel: "短摘",
     sampleOriginal: "樣本原頁",
-    coverageTitle: "誰報了，誰沒有",
-    coverageNote: "只計算目錄裡的來源。沒有接入的媒體不會出現。",
-    covered: "有報",
-    didNotCover: "未見報道",
+    coverageTitle: "覆蓋",
+    coverageNote:
+      "已見：有該來源自己的原標題。未見：已成功核對，這題沒有報道；這不是斷言對方沒有採訪。無法核對：feed 失敗、尚未輪詢，或結果不足以判斷。失敗或略過的抓取不會標成未見。沒有公開 feed 的來源仍會列在表上。",
+    seen: "已見",
+    notSeen: "未見",
+    unverified: "無法核對",
     none: "沒有",
     noneOfType: "目錄裡還沒有這個類型",
     filteredTitle: "已排除，不計入熱度",
@@ -87,17 +90,19 @@ export const copy: Record<Lang, Copy> = {
     summaryNote: "The paragraph above is a note for this sample, not the article.",
     heatTitle: "Heat, split by source type",
     heatNote:
-      "Each source counts once. A government or public-broadcaster item does not increase the newspaper or independent-media numbers. The four numbers are not combined into one score.",
+      "Each type is a separate count. The numbers are not combined into one score, and this is not a ranking. Outlets in the same group count once unless sources.yaml says to count them separately.",
     headlinesTitle: "Original headlines",
     headlinesDiffer:
       "The headlines do not match. Below are each outlet's own headline and a short excerpt, not a rewrite.",
     timeOrder: "Ordered by the sample publish time, morning through afternoon (UTC+8).",
     excerptLabel: "Excerpt",
     sampleOriginal: "Sample original",
-    coverageTitle: "Who covered it, and who did not",
-    coverageNote: "Only sources in the catalog are counted. Outlets you have not added do not appear.",
-    covered: "Covered",
-    didNotCover: "No item",
+    coverageTitle: "Coverage",
+    coverageNote:
+      "Seen: we have that source's original headline. Not seen: we checked and found no coverage; that is not a claim that the outlet did no reporting. Could not verify: the feed failed, has not been polled, or the result was inconclusive. A failed or skipped fetch is not labelled not seen. An outlet with no public feed still appears in the table.",
+    seen: "Seen",
+    notSeen: "Not seen",
+    unverified: "Could not verify",
     none: "None",
     noneOfType: "No source of this type is configured",
     filteredTitle: "Filtered out of the heat count",

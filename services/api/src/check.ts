@@ -1,4 +1,4 @@
-import { heatByType, uncoveredSources } from "@parallel/shared";
+import { SOURCE_TYPES, heatByType, uncoveredSources } from "@parallel/shared";
 import { sampleCatalog } from "./catalog";
 import { assertCatalog } from "./invariants";
 
@@ -10,10 +10,7 @@ for (const cluster of sampleCatalog.clusters) {
   console.log(
     [
       `story ${cluster.id}`,
-      `government=${heat.government}`,
-      `public_broadcaster=${heat.public_broadcaster}`,
-      `newspaper=${heat.newspaper}`,
-      `independent_media=${heat.independent_media}`,
+      ...SOURCE_TYPES.map((type) => `${type}=${heat[type]}`),
       `uncovered=${missing.length}`,
       `filtered=${cluster.filtered.length}`,
     ].join(" "),

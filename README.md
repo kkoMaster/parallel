@@ -8,6 +8,8 @@ This repository is a scaffold for a small team. It is not a finished news produc
 
 The name is 並報 / Parallel.
 
+產品範圍 v0：[`docs/product-scope-v0.md`](docs/product-scope-v0.md)
+
 ---
 
 ## English

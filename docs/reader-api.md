@@ -4,7 +4,7 @@ The reader uses three routes. `GET /v1/catalog` is unchanged and still uses came
 
 Localized names stay `{ "zhHant", "en" }`. Newer record fields use snake_case.
 
-This cut leads with original headlines and a coverage table. `summary` and `claims` stay on the event so a later v0 change can fill the slots. This response does not add a display title or a heat ranking.
+This cut leads with original headlines and a coverage table. `summary` is a short summary with links back to the originals. `claims` lists the outlets' own wording when those lines materially differ, and is empty when they do not. This response does not add a display title or a heat ranking.
 
 ## Routes
 
@@ -50,10 +50,10 @@ Each row status is the catalog state: `seen`, `not_seen`, or `unverified`. In sa
 
 `total` counts enabled sources on this instance, minus advertorials filtered out of that event. Those items are not in `headlines`, not in `coverage`, and not in the list previews. `not_seen` only means this instance has not received the item.
 
-## Slots left for later v0 work
+## Summary and claims
 
-- `summary`: the catalog summary. The page reserves a block and does not lead with it.
-- `claims`: always `[]` here. Later records can use `{ id, text, source_ids }` when accounts differ.
+- `summary`: the catalog summary. Both strings empty means there is no single usable summary, so the page does not invent one. The summary block links each seen headline back to its original URL.
+- `claims`: `{ id, text, source_ids }` when headlines or excerpts materially differ. `text` is copied from that outlet's headline or excerpt. The list is empty when they do not materially differ. There is no verdict.
 
 ## Settings patch
 
@@ -71,7 +71,7 @@ A disabled source leaves the denominator. Fetch times are not editable on this r
 
 名稱仍是 `{ "zhHant", "en" }`。較新的紀錄欄位用 snake_case。
 
-這一版以原標題和覆蓋表為主。`summary` 和 `claims` 留在事件上，供 v0 稍後填入預留區。這裡不加站方標題，也不加熱點榜。
+這一版以原標題和覆蓋表為主。`summary` 是連回原文的短摘要。`claims` 在原句有實質差別時列出各來源自己的字句，沒有實質差別時是空的。這裡不加站方標題，也不加熱點榜。
 
 ## 路由
 
@@ -117,10 +117,10 @@ PATCH 和 DELETE 寫入 `data/reader-source-settings.json`。該檔不進 git，
 
 `total` 是這個執行個體已啟用的來源，再扣掉該題被濾掉的軟文。那些項目不在 `headlines`、不在 `coverage`、也不在列表預覽裡。`not_seen` 只表示這個執行個體尚未收到。
 
-## 留給 v0 稍後的預留
+## 摘要和說法
 
-- `summary`：目錄裡的摘要。頁面留一塊，不以它開頁。
-- `claims`：這一版一定是 `[]`。稍後說法不一致時可以用 `{ id, text, source_ids }`。
+- `summary`：目錄裡的摘要。兩種語言都是空字串時，表示沒有可共用的摘要，頁面不會另寫一句。摘要區會把每則已見標題連回原文網址。
+- `claims`：標題或短摘有實質差別時，用 `{ id, text, source_ids }`。`text` 抄自該來源的原標題或短摘。沒有實質差別時，清單是空的。沒有結論。
 
 ## 設定補丁
 

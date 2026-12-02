@@ -1,4 +1,10 @@
-import { formatHongKongAbsolute, formatHongKongRelative, type Catalog } from "@parallel/shared";
+import {
+  formatHongKongAbsolute,
+  formatHongKongRelative,
+  type Catalog,
+  type CoverageItem,
+  type ReaderClaim,
+} from "@parallel/shared";
 import { presentCatalog } from "./present";
 import type { ReaderDraft } from "./reader-draft";
 import { buildReaderSources, projectEventDetail, projectEventList } from "./reader-project";
@@ -60,8 +66,21 @@ export function readerDraftErrors(catalog: Catalog, draft: ReaderDraft): string[
     new Set(reviewFootbridge.filtered.map((item) => item.sourceId)),
     draft.discovered_at[footbridgeId] ?? {},
   );
-  if (footbridge.claims.length !== 0) errors.push("the claim slot should stay empty in this cut");
   if (!footbridge.summary.zhHant.trim()) errors.push("the v0 summary text is missing from the event payload");
+  checkClaims(errors, "footbridge", footbridge.claims, publicFootbridge.items);
+  if (footbridge.claims.some((claim) => claim.source_ids.includes("bridgefront-life"))) {
+    errors.push("a filtered advertorial must stay out of the claim comparison");
+  }
+  const english = "The diversion never says how a wheelchair gets across";
+  const northbankItem = publicFootbridge.items.find((item) => item.sourceId === "northbank-online");
+  const englishClaim = footbridge.claims.find((claim) => claim.source_ids.includes("northbank-online"));
+  if (
+    !northbankItem ||
+    !englishClaim ||
+    (englishClaim.text.en !== northbankItem.headline.en && englishClaim.text.en !== northbankItem.excerpt.en)
+  ) {
+    errors.push("an English source's claim must keep its original English wording");
+  }
   const peak = footbridge.coverage.find((row) => row.source_id === "peak-line");
   if (peak?.status !== "not_seen") {
     errors.push("a checked sample source with no item is not_seen, not unverified");
@@ -72,7 +91,6 @@ export function readerDraftErrors(catalog: Catalog, draft: ReaderDraft): string[
   ) {
     errors.push("a filtered advertorial must stay out of the reader list and the denominator");
   }
-  const english = "The diversion never says how a wheelchair gets across";
   const northbank = footbridge.headlines.find((row) => row.source_id === "northbank-online");
   if (northbank?.language !== "en" || northbank.title !== english) {
     errors.push("an English-language source must keep its original English headline");
@@ -101,6 +119,9 @@ export function readerDraftErrors(catalog: Catalog, draft: ReaderDraft): string[
     errors.push("sample is missing the ferry event");
   } else {
     const projected = projectEventDetail(ferry, renamed, new Set(), draft.discovered_at[ferry.id] ?? {});
+    if (projected.claims.length < 2) {
+      errors.push("the ferry accounts differ, so the claim comparison should not be empty");
+    }
     if (projected.coverage.some((row) => row.source_id === "pier-weekly")) {
       errors.push("a disabled source must leave the coverage denominator");
     }
@@ -148,6 +169,39 @@ export function readerDraftErrors(catalog: Catalog, draft: ReaderDraft): string[
   }
 
   return errors;
+}
+
+function checkClaims(
+  errors: string[],
+  label: string,
+  claims: readonly ReaderClaim[],
+  items: readonly CoverageItem[],
+): void {
+  if (claims.length < 2) {
+    errors.push(`${label} accounts differ, so the claim comparison needs more than one wording`);
+  }
+  const allowed = new Set<string>();
+  const seen = new Set(items.map((item) => item.sourceId));
+  for (const item of items) {
+    allowed.add(item.headline.zhHant);
+    allowed.add(item.headline.en);
+    allowed.add(item.excerpt.zhHant);
+    allowed.add(item.excerpt.en);
+  }
+  const claimed = new Set<string>();
+  for (const claim of claims) {
+    if (!allowed.has(claim.text.zhHant) || !allowed.has(claim.text.en)) {
+      errors.push(`${label} claim ${claim.id} must copy an original headline or excerpt`);
+    }
+    if (claim.source_ids.length === 0) errors.push(`${label} claim ${claim.id} has no source`);
+    for (const sourceId of claim.source_ids) {
+      if (!seen.has(sourceId)) errors.push(`${label} claim cites ${sourceId}, which has no coverage item`);
+      claimed.add(sourceId);
+    }
+  }
+  for (const sourceId of seen) {
+    if (!claimed.has(sourceId)) errors.push(`${label} is missing a claim for ${sourceId}`);
+  }
 }
 
 export function assertReaderDraft(catalog: Catalog, draft: ReaderDraft): void {

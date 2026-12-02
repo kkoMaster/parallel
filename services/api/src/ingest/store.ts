@@ -9,6 +9,8 @@ export type StoredItem = {
   url: string;
   title: string;
   excerpt: string;
+  /** Cleaned feed summary. Missing on stores written before summaries existed. */
+  summary?: string;
   publishedAt: string;
 };
 

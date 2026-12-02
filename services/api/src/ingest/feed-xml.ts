@@ -1,10 +1,13 @@
-import { plainFragment } from "./text";
+import { EXCERPT_MAX_CHARS, SUMMARY_MAX_CHARS } from "@parallel/shared";
+import { cleanSummary, plainFragment } from "./text";
 
 export type ParsedFeedItem = {
   guid: string;
   url: string;
   title: string;
   excerpt: string;
+  /** Cleaned description, summary, or a short content snippet. Empty when none was usable. */
+  summary: string;
   publishedAt: string | null;
 };
 
@@ -23,8 +26,9 @@ const TITLE_MAX = 300;
 
 /**
  * Read RSS 2.0 or Atom into metadata.
- * Description/summary is the excerpt. content:encoded is used only when those
- * are missing, and only as a short plain-text fragment. The raw document is not returned.
+ * Description or summary becomes the short summary. content:encoded is used
+ * only when those are missing, and only as a short plain-text snippet.
+ * The raw document is not returned.
  */
 export function parseFeedXml(xml: string): ParsedFeed {
   const source = xml.replace(/^\uFEFF/, "");
@@ -68,8 +72,11 @@ function readItem(block: string, kind: ParsedFeed["kind"]): ParsedFeedItem | nul
   const publishedAt = toIso(textOf(elements, ["pubdate", "published", "updated", "date"]));
   const description = textOf(elements, ["description", "summary"]);
   const fallback = description.trim() ? "" : textOf(elements, ["encoded", "content"]);
-  const excerpt = plainFragment(description.trim() ? description : fallback);
-  return { guid, url: url.trim(), title, excerpt, publishedAt };
+  const raw = description.trim() ? description : fallback;
+  const excerpt = plainFragment(raw);
+  const summaryCap = description.trim() ? SUMMARY_MAX_CHARS : EXCERPT_MAX_CHARS;
+  const summary = cleanSummary(raw, summaryCap);
+  return { guid, url: url.trim(), title, excerpt, summary, publishedAt };
 }
 
 function textOf(elements: Element[], names: string[]): string {

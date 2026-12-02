@@ -98,6 +98,7 @@ describe("pollFeeds", () => {
         url: "https://example.com/sample/hilltown-daily/greystone",
         title: "Greystone footbridge closes for three weeks of repairs",
         excerpt: "A short line from the feed.",
+        summary: "A short line from the feed.",
         publishedAt: "2026-04-14T03:05:00.000Z",
       },
     ]);

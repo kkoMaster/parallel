@@ -8,6 +8,8 @@ export type FeedItem = {
   url: string;
   title: string;
   excerpt: string;
+  /** Cleaned description, summary, or content snippet. Empty when the feed had none. */
+  summary: string;
   publishedAt: string;
 };
 

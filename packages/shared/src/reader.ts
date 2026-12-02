@@ -6,8 +6,9 @@ import type { CoverageState, LocaleText, SourceLanguage, SourceType } from "./in
  * New record fields use snake_case (`published_at`, `discovered_at`).
  * Localized strings stay `{ zhHant, en }`, the same shape as the catalog.
  *
- * `summary` is the v0 summary slot. This cut does not treat it as the page lead.
- * `claims` is the v0 claim-by-claim slot. This cut leaves the list empty.
+ * `summary` is the short summary. It is not a display title and not a substitute
+ * for the originals. Empty text means there was no single usable summary.
+ * `claims` lists original wording when the accounts differ, and is empty when they do not.
  * There is no site-written display title on these records.
  */
 
@@ -72,8 +73,9 @@ export type ReaderCoverageCounts = {
 };
 
 /**
- * Hook for v0 claim-by-claim comparison when accounts differ.
- * This cut does not populate it.
+ * One outlet's own wording in a claim comparison.
+ * `text` is copied from a headline or excerpt. `source_ids` are who used it.
+ * There is no verdict on this record.
  */
 export type ReaderClaim = {
   id: string;
@@ -93,8 +95,8 @@ export type ReaderEventDetail = ReaderCoverageCounts & {
   id: string;
   latest_published_at: string | null;
   /**
-   * Catalog summary, kept for the v0 summary slot.
-   * Readers still follow the original articles. This is not a display title.
+   * Short summary. Readers still follow the original articles.
+   * Both strings empty means there is no single usable summary to show.
    */
   summary: LocaleText;
   claims: ReaderClaim[];

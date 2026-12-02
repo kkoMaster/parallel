@@ -12,6 +12,7 @@ function item(partial: Partial<FeedItem> & Pick<FeedItem, "sourceId" | "title" |
   return {
     guid: partial.url,
     excerpt: partial.excerpt ?? "A short excerpt.",
+    summary: partial.summary ?? partial.excerpt ?? "A short excerpt.",
     publishedAt: partial.publishedAt ?? "2026-04-14T03:00:00.000Z",
     ...partial,
   };

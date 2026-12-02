@@ -4,8 +4,8 @@
 # 核對時間：2026-12-02 晚間（香港時間 UTC+8）。未發現公開供應者已標明，沒有捏造位址。
 # 只使用公開 RSS、Atom 或公開 API；不要繞過登入牆、付費牆或網絡封鎖。
 #
-# type 可用值（已拍板四類）：government | public_broadcaster | newspaper | independent
-# 建議增設、尚待產品決定：commercial_broadcaster | digital_native | aggregator | regulator
+# type 可用值：government | public_broadcaster | newspaper | independent | commercial_broadcaster | digital_native | aggregator
+# 港交所歸類仍為另議，暫列 government 且為可選。未另設 regulator。
 # included: default（預設名單）| optional（可選）
 # supply_status: verified（已核對公開供應）| missing（網站已核對，未發現公開供應）
 
@@ -27,12 +27,16 @@ types:
     rule: 以報紙品牌發行的新聞機構及其數碼版。已停刊或已併入其他品牌的，不重複計算。
   independent:
     label: 獨立媒體
-    rule: 非報紙集團、非公共或商營廣播持牌機構、非政府或監管機構的獨立新聞組織。校園採訪刊物是否歸入此類待決。
-  proposed:
-    commercial_broadcaster: 建議用於無綫新聞、有線新聞、Now新聞、商業電台。
-    digital_native: 建議用於香港01、巴士的報。
-    aggregator: 建議用於 Yahoo 新聞香港；預設不計入熱度。
-    regulator: 若金管局、證監會、保監局、港交所不再歸入政府稿，可另設此類。
+    rule: 非報紙集團、非公共或商營廣播持牌機構、非政府或監管機構的獨立新聞組織。The Young Reporter 歸入此類並計入熱度。
+  commercial_broadcaster:
+    label: 商業廣播
+    rule: 以商營電台或電視新聞服務身分營運的新聞出口，不歸入公共廣播。
+  digital_native:
+    label: 數碼新聞平台
+    rule: 非報紙品牌、亦非廣播持牌機構的數碼原生新聞平台。
+  aggregator:
+    label: 轉載／聚合
+    rule: 以轉載或聚合他媒報道為主的平台。預設不計入熱度。
 
 sources:
   - id: news-gov-hk
@@ -152,7 +156,7 @@ sources:
     included: optional
     count_in_heat: true
     supply_status: verified
-    note: RSS 說明頁存在，但本次未在頁面中核到可直接使用的 XML 位址，改列公開 API。說明見 https://apidocs.hkma.gov.hk/chi/documentation/press-releases/ 。類型是否改列監管機構待決。
+    note: RSS 說明頁存在，但本次未在頁面中核到可直接使用的 XML 位址，改列公開 API。說明見 https://apidocs.hkma.gov.hk/chi/documentation/press-releases/ 。已定暫列可選政府稿。
 
   - id: sfc
     name: 證券及期貨事務監察委員會
@@ -165,7 +169,7 @@ sources:
     included: optional
     count_in_heat: true
     supply_status: verified
-    note: 此網址本身回傳 RSS。內容以牌照處分、市場失當與監管安排為主。類型待決。
+    note: 此網址本身回傳 RSS。內容以牌照處分、市場失當與監管安排為主。已定暫列可選政府稿。
 
   - id: insurance-authority
     name: 保險業監管局
@@ -178,7 +182,7 @@ sources:
     included: optional
     count_in_heat: true
     supply_status: missing
-    note: 網站與新聞稿頁已核對。建議列為可選，避免監管稿擁擠精選。類型待決。
+    note: 網站與新聞稿頁已核對。已定暫列可選政府稿，避免監管稿擁擠精選。
 
   - id: hkex
     name: 香港交易及結算所
@@ -191,7 +195,7 @@ sources:
     included: optional
     count_in_heat: true
     supply_status: missing
-    note: 市場營運機構，是否歸入政府稿待決。不建議收參與者通告。
+    note: 市場營運機構，歸類仍為另議，暫列可選政府稿。不建議收參與者通告。
 
   - id: rthk
     name: 香港電台
@@ -205,7 +209,7 @@ sources:
     included: default
     count_in_heat: true
     supply_status: verified
-    note: 預設只收本地即時中、英文，熱度仍只算一個獨立來源。國際、財經、大中華等 RSS 已核對，是否並收待決。
+    note: 已定：預設只收本地即時中、英文，熱度仍只算一個獨立來源。國際、財經、大中華等 RSS 已核對，但不列入預設採集。
 
   - id: mingpao
     name: 明報
@@ -395,7 +399,7 @@ sources:
     included: default
     count_in_heat: true
     supply_status: verified
-    note: 範圍不限香港，部分文章要付費。只宜摘要連回原文。是否預設計入熱度待決。舊 /newsfeed/ 已 404。
+    note: 範圍不限香港，部分文章要付費。只宜摘要連回原文。已定預設計入熱度。舊 /newsfeed/ 已 404。
 
   - id: the-young-reporter
     name: The Young Reporter
@@ -408,7 +412,7 @@ sources:
     included: default
     count_in_heat: true
     supply_status: verified
-    note: 浸會大學新聞系學生採訪出版，頻率較低。是否歸入獨立媒體待決。
+    note: 浸會大學新聞系學生採訪出版，頻率較低。已定歸入獨立媒體，並預設計入熱度。
 
   - id: lausan
     name: Lausan
@@ -421,7 +425,7 @@ sources:
     included: optional
     count_in_heat: false
     supply_status: verified
-    note: 評論與分析為主，不是本地突發日報。建議列為可選，預設不計入熱度。
+    note: 評論與分析為主，不是本地突發日報。已定列為可選，預設不計入熱度。
 
   - id: unwire
     name: Unwire.hk
@@ -438,8 +442,7 @@ sources:
 
   - id: i-cable
     name: 有線新聞
-    type: pending
-    proposed_type: commercial_broadcaster
+    type: commercial_broadcaster
     homepage: https://www.i-cable.com/
     feeds:
       - https://www.i-cable.com/feed
@@ -448,12 +451,11 @@ sources:
     included: default
     count_in_heat: true
     supply_status: verified
-    note: 建議歸入商業廣播。日間突發與財經更新頻密。與 HOY 同集團。RSS 偶夾專題推廣口吻。
+    note: 已定歸入商業廣播。日間突發與財經更新頻密。與 HOY 同集團。RSS 偶夾專題推廣口吻。
 
   - id: hk01
     name: 香港01
-    type: pending
-    proposed_type: digital_native
+    type: digital_native
     homepage: https://www.hk01.com/
     feeds: []
     language: zh-Hant
@@ -461,12 +463,11 @@ sources:
     included: default
     count_in_heat: true
     supply_status: missing
-    note: 數碼新聞平台，對日間突發與港聞覆蓋重要，供應待查。不要誤歸入報章或獨立媒體。
+    note: 已定歸入數碼新聞平台，對日間突發與港聞覆蓋重要，供應待查。
 
   - id: tvb-news
     name: 無綫新聞
-    type: pending
-    proposed_type: commercial_broadcaster
+    type: commercial_broadcaster
     homepage: https://news.tvb.com/tc
     feeds: []
     language: zh-Hant
@@ -474,12 +475,11 @@ sources:
     included: default
     count_in_heat: true
     supply_status: missing
-    note: 網站已核對。對日間突發重要。建議歸入商業廣播。
+    note: 網站已核對。對日間突發重要。已定歸入商業廣播。
 
   - id: now-news
     name: Now新聞
-    type: pending
-    proposed_type: commercial_broadcaster
+    type: commercial_broadcaster
     homepage: https://news.now.com/home/local
     feeds: []
     language: zh-Hant
@@ -487,12 +487,11 @@ sources:
     included: default
     count_in_heat: true
     supply_status: missing
-    note: 港聞頁已核對。建議歸入商業廣播。
+    note: 港聞頁已核對。已定歸入商業廣播。
 
   - id: crhk
     name: 商業電台
-    type: pending
-    proposed_type: commercial_broadcaster
+    type: commercial_broadcaster
     homepage: https://www.crhk.com/
     feeds: []
     language: zh-Hant
@@ -500,12 +499,11 @@ sources:
     included: default
     count_in_heat: true
     supply_status: missing
-    note: crhk.com 首頁已核對；881903.com 本次逾時或進 404，不據此捏造新聞供應位址。建議歸入商業廣播。
+    note: crhk.com 首頁已核對；881903.com 本次逾時或進 404，不據此捏造新聞供應位址。已定歸入商業廣播。
 
   - id: bastillepost
     name: 巴士的報
-    type: pending
-    proposed_type: digital_native
+    type: digital_native
     homepage: https://www.bastillepost.com/hongkong
     feeds:
       - https://www.bastillepost.com/hongkong/feed
@@ -514,12 +512,11 @@ sources:
     included: optional
     count_in_heat: true
     supply_status: verified
-    note: RSS 已核對，但娛樂、消費與合作專題比重高。建議列為可選，並加嚴軟文過濾。
+    note: 已定歸入數碼新聞平台。RSS 已核對，但娛樂、消費與合作專題比重高。列為可選，並加嚴軟文過濾。
 
   - id: yahoo-news-hk
     name: Yahoo 新聞香港
-    type: pending
-    proposed_type: aggregator
+    type: aggregator
     homepage: https://hk.news.yahoo.com/hong-kong/
     feeds:
       - https://hk.news.yahoo.com/rss/hong-kong
@@ -528,4 +525,4 @@ sources:
     included: optional
     count_in_heat: false
     supply_status: verified
-    note: 常轉載或聚合他媒報道。可作發現補缺，但預設不應作為獨立來源計入熱度。
+    note: 已定歸入轉載／聚合。常轉載或聚合他媒報道。可作發現補缺，預設不作為獨立來源計入熱度。

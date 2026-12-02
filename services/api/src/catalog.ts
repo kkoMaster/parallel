@@ -10,6 +10,8 @@ import type { Catalog } from "@parallel/shared";
  * The outlets below are fictional. URLs are placeholders on example.com.
  * Two stories are included so the reader list is a list. Publish times
  * run across more than one morning. Nothing in this starter polls on a schedule.
+ * The summaries below stay as written. The reader builds 說法對照 from
+ * these original headlines and excerpts when the wording differs.
  */
 export const sampleCatalog: Catalog = {
   sources: [

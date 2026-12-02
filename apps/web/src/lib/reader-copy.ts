@@ -53,6 +53,7 @@ export type Copy = {
   summaryLinks: string;
   claimsTitle: string;
   claimsSlot: string;
+  claimsNote: string;
   excerptTitle: string;
   excerptNote: string;
   filteredTitle: string;
@@ -145,13 +146,12 @@ export const copy: Record<Lang, Copy> = {
       excluded: "已排除",
     },
     summaryTitle: "摘要",
-    summarySlot:
-      "此區預留給 v0 的短摘要，摘要會連回各篇原文。本頁這一版只做原標題對照和覆蓋表。",
+    summarySlot: "這則沒有可合併的摘要。請打開下面的原文。",
     summarySample: "目錄裡的樣本說明",
-    summaryLinks: "摘要的出處會連到各篇原文。",
+    summaryLinks: "摘要連回各篇原文。請以原文為準。",
     claimsTitle: "說法對照",
-    claimsSlot:
-      "此區預留給 v0 的說法對照，供各來源說法不一致時逐項比較。本頁這一版只並排原標題。",
+    claimsSlot: "這些來源的表述沒有實質差別，所以這裡不另列。",
+    claimsNote: "各來源的表述不一致。下面是他們自己的字句，並連回原文。這裡不下結論，也不另寫一個版本。",
     excerptTitle: "短摘",
     excerptNote: "短摘只是片段，不是全文。請打開原文。",
     filteredTitle: "已排除",
@@ -245,13 +245,13 @@ export const copy: Record<Lang, Copy> = {
       excluded: "Excluded",
     },
     summaryTitle: "Summary",
-    summarySlot:
-      "Reserved for the v0 summary, which will link back to the original articles. This page is the headline comparison and the coverage table.",
+    summarySlot: "There is no single summary to show. Open the originals below.",
     summarySample: "Sample note from the catalog",
-    summaryLinks: "Citations in the summary will link to the original articles.",
+    summaryLinks: "The summary links back to each original. The original is the article.",
     claimsTitle: "Claim comparison",
-    claimsSlot:
-      "Reserved for v0 claim-by-claim comparison, for when accounts differ. This page lines up the original headlines.",
+    claimsSlot: "These accounts do not materially differ, so nothing is listed here.",
+    claimsNote:
+      "The wording differs. Below are the outlets' own words, each linked to the original. This block does not pick a version or write another account.",
     excerptTitle: "Excerpts",
     excerptNote: "An excerpt is a fragment, not the article. Open the original.",
     filteredTitle: "Excluded",

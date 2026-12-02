@@ -26,6 +26,7 @@ export function isEventDetail(value: unknown): value is ReaderEventDetail {
   return (
     isLocale(value.summary) &&
     Array.isArray(value.claims) &&
+    value.claims.every(isClaim) &&
     Array.isArray(value.headlines) &&
     value.headlines.every(isHeadline) &&
     Array.isArray(value.coverage) &&
@@ -58,6 +59,16 @@ export async function fetchReader(
     body = null;
   }
   return { status: response.status, body };
+}
+
+function isClaim(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    isLocale(value.text) &&
+    Array.isArray(value.source_ids) &&
+    value.source_ids.every((sourceId) => typeof sourceId === "string")
+  );
 }
 
 function isEventSummary(value: unknown): value is ReaderEventSummary {

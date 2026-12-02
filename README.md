@@ -40,7 +40,7 @@ The sample outlets are fictional (Hilltown / 山城市). Links point at `example
 ### What this version does not do
 
 - No left/right, blue/green, or other political-lean labels
-- No full article text. Headlines, short excerpts, the sample summary, and links only. This cut does not write new summaries or compare wording
+- No full article text. Headlines, short excerpts, a short summary, original wording placed side by side, and links only. The summary is not a substitute for the original, and the claim comparison does not pick a version
 - No accounts, payments, or hosted service
 - No tools for getting around network restrictions
 - No scraping and no hot-topics board. Public RSS/Atom polling is optional and only uses feeds you list in `sources.yaml`
@@ -190,7 +190,7 @@ MIT. See `LICENSE`. The copyright line says "Parallel contributors" so you can r
 ### 這一版故意不做的事
 
 - 不標左／右、藍／綠，或其他政治傾向分數
-- 不存、不轉載全文。只留標題、短摘、樣本原有的摘要，和連結。這一刀不另寫摘要，也不做說法對照
+- 不存、不轉載全文。只留標題、短摘、短摘要、並列的原句，和連結。摘要不能代替原文，說法對照也不挑選一個版本
 - 不做帳號、付款，或代管服務
 - 不做任何繞過網路限制的工具
 - 不抓網頁，也不做熱點榜。公開 RSS／Atom 輪詢是可選的，而且只用 `sources.yaml` 裡你列出的 feed

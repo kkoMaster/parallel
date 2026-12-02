@@ -2,7 +2,7 @@ import type { IngestConfig } from "./config";
 import { parseFeedXml } from "./feed-xml";
 import { partitionFeeds } from "./rthk";
 import { failureDelayMs, successDelayMs } from "./schedule";
-import { plainFragment, truncateChars } from "./text";
+import { cleanSummary, plainFragment, truncateChars } from "./text";
 import {
   emptyRecord,
   feedKey,
@@ -185,7 +185,14 @@ function rememberValidators(record: FeedRecord, response: Response): void {
 }
 
 function sealItem(
-  item: { guid: string; url: string; title: string; excerpt: string; publishedAt: string | null },
+  item: {
+    guid: string;
+    url: string;
+    title: string;
+    excerpt: string;
+    summary: string;
+    publishedAt: string | null;
+  },
   now: Date,
 ): StoredItem {
   return {
@@ -193,6 +200,7 @@ function sealItem(
     url: item.url.trim(),
     title: truncateChars(plainFragment(item.title, TITLE_MAX), TITLE_MAX),
     excerpt: plainFragment(item.excerpt),
+    summary: cleanSummary(item.summary),
     publishedAt: item.publishedAt ?? now.toISOString(),
   };
 }

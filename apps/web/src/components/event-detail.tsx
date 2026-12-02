@@ -2,6 +2,7 @@
 
 import {
   SOURCE_TYPES,
+  originalText,
   sourceTypeLabel,
   type ReaderCoverageRow,
   type ReaderEventDetail,
@@ -66,7 +67,7 @@ export function EventDetail() {
         <CoverageTable event={event} lang={lang} copy={c} />
       </div>
 
-      <LaterSlots copy={c} />
+      <LaterSlots event={event} lang={lang} copy={c} />
     </article>
   );
 }
@@ -218,23 +219,99 @@ function CoverageRow({ row, lang, copy: c }: { row: ReaderCoverageRow; lang: Lan
   );
 }
 
-function LaterSlots({ copy: c }: { copy: Copy }) {
+function LaterSlots({
+  event,
+  lang,
+  copy: c,
+}: {
+  event: ReaderEventDetail;
+  lang: Lang;
+  copy: Copy;
+}) {
+  const summaryText = textOf(lang, event.summary).trim();
   return (
     <div className="grid gap-4 border-t border-border pt-6 md:grid-cols-2">
-      {/* v0 summary slot. A later PR renders event.summary here, with links back to the originals. */}
       <section id="summary-slot" data-slot="summary" aria-labelledby="summary-heading" className="rounded-lg border border-dashed border-border px-4 py-3">
         <h2 id="summary-heading" className="font-serif text-xl">
           {c.summaryTitle}
         </h2>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.summarySlot}</p>
+        <p className="mt-2 text-sm leading-6">{summaryText || c.summarySlot}</p>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.summaryLinks}</p>
+        <OriginalLinks event={event} lang={lang} copy={c} />
       </section>
-      {/* v0 claim-comparison slot. A later PR fills event.claims when accounts differ. */}
       <section id="claims-slot" data-slot="claims" aria-labelledby="claims-heading" className="rounded-lg border border-dashed border-border px-4 py-3">
         <h2 id="claims-heading" className="font-serif text-xl">
           {c.claimsTitle}
         </h2>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.claimsSlot}</p>
+        {event.claims.length === 0 ? (
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.claimsSlot}</p>
+        ) : (
+          <>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.claimsNote}</p>
+            <ul className="mt-3 space-y-4">
+              {event.claims.map((claim) => (
+                <li key={claim.id} className="space-y-2 text-sm leading-6">
+                  {claim.source_ids.map((sourceId) => {
+                    const item = event.headlines.find((headline) => headline.source_id === sourceId);
+                    const name = item ? textOf(lang, item.name) : sourceId;
+                    const line = item ? originalText(item.language, claim.text) : textOf(lang, claim.text);
+                    return (
+                      <div key={sourceId} className="space-y-1">
+                        <p className="font-medium">{name}</p>
+                        <p lang={item?.language}>{line}</p>
+                        {item ? (
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-11 items-center font-medium underline decoration-border underline-offset-4"
+                          >
+                            {c.openOriginal}
+                            <span aria-hidden="true"> ↗</span>
+                          </a>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </section>
     </div>
+  );
+}
+
+function OriginalLinks({
+  event,
+  lang,
+  copy: c,
+}: {
+  event: ReaderEventDetail;
+  lang: Lang;
+  copy: Copy;
+}) {
+  if (event.headlines.length === 0) return null;
+  return (
+    <ul className="mt-3 space-y-1">
+      {event.headlines.map((item) => {
+        const name = textOf(lang, item.name);
+        return (
+          <li key={item.source_id}>
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4"
+            >
+              {name}
+              <span className="sr-only"> {c.openOriginal}</span>
+              <span aria-hidden="true"> ↗</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

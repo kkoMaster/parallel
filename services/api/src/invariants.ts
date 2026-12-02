@@ -18,6 +18,13 @@ export const FORBIDDEN_KEYS = new Set([
   "fullText",
   "articleBody",
   "articleText",
+  "verdict",
+  "trueVersion",
+]);
+
+const PLACEHOLDER_SUMMARY = new Set([
+  "這一版只並排原標題，不另寫摘要。",
+  "This version places original headlines side by side and does not add a summary.",
 ]);
 
 const sourceTypeSet = new Set<string>(SOURCE_TYPES);
@@ -53,15 +60,9 @@ export function catalogErrors(catalog: Catalog): string[] {
     if (clusterIds.has(cluster.id)) errors.push(`duplicate story id ${cluster.id}`);
     clusterIds.add(cluster.id);
     requireBoth(errors, `story ${cluster.id} title`, cluster.title.zhHant, cluster.title.en);
-    requireBoth(errors, `story ${cluster.id} summary`, cluster.summary.zhHant, cluster.summary.en);
+    checkClusterSummary(errors, cluster.id, cluster.summary);
     if (cluster.title.zhHant.length > TITLE_MAX_CHARS || cluster.title.en.length > TITLE_MAX_CHARS) {
       errors.push(`story ${cluster.id} title is longer than ${TITLE_MAX_CHARS} characters`);
-    }
-    if (
-      cluster.summary.zhHant.length > SUMMARY_MAX_CHARS ||
-      cluster.summary.en.length > SUMMARY_MAX_CHARS
-    ) {
-      errors.push(`story ${cluster.id} summary is longer than ${SUMMARY_MAX_CHARS} characters`);
     }
     if (Number.isNaN(Date.parse(cluster.updatedAt))) {
       errors.push(`story ${cluster.id} has an invalid updatedAt`);
@@ -149,6 +150,23 @@ export function assertCatalog(catalog: Catalog): void {
   const errors = catalogErrors(catalog);
   if (errors.length > 0) {
     throw new Error(`Catalog check failed:\n- ${errors.join("\n- ")}`);
+  }
+}
+
+function checkClusterSummary(
+  errors: string[],
+  storyId: string,
+  summary: { zhHant: string; en: string },
+): void {
+  const zh = summary.zhHant.trim();
+  const en = summary.en.trim();
+  if (!zh && !en) return;
+  requireBoth(errors, `story ${storyId} summary`, summary.zhHant, summary.en);
+  if (summary.zhHant.length > SUMMARY_MAX_CHARS || summary.en.length > SUMMARY_MAX_CHARS) {
+    errors.push(`story ${storyId} summary is longer than ${SUMMARY_MAX_CHARS} characters`);
+  }
+  if (PLACEHOLDER_SUMMARY.has(summary.zhHant) || PLACEHOLDER_SUMMARY.has(summary.en)) {
+    errors.push(`story ${storyId} summary is still the placeholder sentence`);
   }
 }
 

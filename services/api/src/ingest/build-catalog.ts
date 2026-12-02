@@ -9,13 +9,8 @@ import {
 import { isAdvertorial } from "./advertorial";
 import { buildStoryDrafts, type FeedItem } from "./cluster";
 import type { FeedSourceConfig, IngestConfig } from "./config";
-import { truncateChars } from "./text";
-
-/** Compatibility field only. This cut does not summarize or compare wording. */
-const COMPATIBILITY_SUMMARY: LocaleText = {
-  zhHant: "這一版只並排原標題，不另寫摘要。",
-  en: "This version places original headlines side by side and does not add a summary.",
-};
+import { sharedSummary } from "../claims";
+import { cleanSummary, truncateChars } from "./text";
 
 export function buildCatalog(config: IngestConfig, items: FeedItem[]): Catalog {
   const sources = config.sources.map(toSource);
@@ -33,12 +28,13 @@ export function buildCatalog(config: IngestConfig, items: FeedItem[]): Catalog {
       if (!anchor) return null;
       const updatedAt = [...draft.news, ...draft.ads].map((item) => item.publishedAt).sort().at(-1);
       if (!updatedAt) return null;
+      const news = draft.news.sort(byTime);
       return {
         id: draft.id,
         title: both(truncateChars(anchor.title, TITLE_MAX_CHARS)),
-        summary: COMPATIBILITY_SUMMARY,
+        summary: sharedSummary(news.map((item) => cleanSummary(item.summary))),
         updatedAt,
-        items: draft.news.sort(byTime).map(toCoverage),
+        items: news.map(toCoverage),
         filtered: draft.ads.sort(byTime).map(toFiltered),
       };
     })

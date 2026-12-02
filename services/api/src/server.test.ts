@@ -40,6 +40,26 @@ describe("GET /v1/catalog", () => {
     assert.match(cluster.summary.zhHant, /山城市政/);
   });
 
+  it("fills the event summary and lists differing original wording", async () => {
+    const app = createApp(new StaticCatalogAdapter(sampleCatalog));
+    const response = await app.request("/v1/events/sample-greystone-footbridge");
+    assert.equal(response.status, 200);
+    const event = await response.json();
+    assert.match(event.summary.zhHant, /山城市政/);
+    assert.ok(event.claims.length >= 2);
+    const claimed = new Set(event.claims.flatMap((claim: { source_ids: string[] }) => claim.source_ids));
+    assert.equal(claimed.has("hilltown-info"), true);
+    assert.equal(claimed.has("hilltown-daily"), true);
+    assert.equal(claimed.has("northbank-online"), true);
+    assert.equal(claimed.has("bridgefront-life"), false);
+    const english = event.claims.find((claim: { source_ids: string[]; text: { en: string } }) =>
+      claim.source_ids.includes("northbank-online"),
+    );
+    assert.equal(english?.text.en, "Northbank Online walked the crossing and found curbs at both ends.");
+    assert.equal(JSON.stringify(event).includes("opening-discount"), false);
+    assert.equal(JSON.stringify(event).includes("verdict"), false);
+  });
+
   it("keeps advertorials on the operator review path", async () => {
     const app = createApp(new StaticCatalogAdapter(sampleCatalog));
     const response = await app.request("/v1/review");

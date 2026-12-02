@@ -137,7 +137,15 @@ function itemsFromStore(store: FeedStore, sources: readonly FeedSourceConfig[]):
       const record = store.feeds[feedKey(source.id, url)];
       if (!record || record.skipped) continue;
       for (const item of record.items) {
-        items.push({ sourceId: source.id, ...item });
+        items.push({
+          sourceId: source.id,
+          guid: item.guid,
+          url: item.url,
+          title: item.title,
+          excerpt: item.excerpt,
+          summary: item.summary ?? "",
+          publishedAt: item.publishedAt,
+        });
       }
     }
   }

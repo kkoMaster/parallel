@@ -16,6 +16,7 @@ import {
 } from "@parallel/shared";
 import type { ReaderDraft } from "./reader-draft";
 import type { SourceOverrideMap } from "./source-settings-store";
+import { readerClaims } from "./claims";
 import type { OperatorFeed } from "./serving";
 
 export function buildReaderSources(
@@ -143,11 +144,17 @@ export function projectEventDetail(
     return Date.parse(item.published_at) > Date.parse(current) ? item.published_at : current;
   }, null);
 
+  const claimSources = headlines.flatMap((headline) => {
+    const item = cluster.items.find((candidate) => candidate.sourceId === headline.source_id);
+    if (!item) return [];
+    return [{ sourceId: item.sourceId, headline: item.headline, excerpt: item.excerpt }];
+  });
+
   return {
     id: cluster.id,
     latest_published_at: latest,
     summary: cluster.summary,
-    claims: [],
+    claims: readerClaims(claimSources),
     headlines,
     coverage,
     ...counts,

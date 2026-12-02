@@ -1,4 +1,4 @@
-import { EXCERPT_MAX_CHARS } from "@parallel/shared";
+import { EXCERPT_MAX_CHARS, SUMMARY_MAX_CHARS } from "@parallel/shared";
 
 const EN_STOP = new Set([
   "that",
@@ -136,6 +136,28 @@ export function decodeEntities(value: string): string {
 
 export function plainFragment(value: string, max = EXCERPT_MAX_CHARS): string {
   const plain = stripHtml(decodeEntities(value)).replace(/\s+/g, " ").trim();
+  return truncateChars(plain, max);
+}
+
+const TRAILING_BOILERPLATE = [
+  /\s+the post\s+.+?\s+appeared first on\s+\S.*$/i,
+  /\s+continue reading\b.*$/i,
+  /\s+read more\b[\s.…]*$/i,
+  /^(?:read more|continue reading)[\s.…]*$/i,
+  /\s*繼續閱讀[\s.…]*$/,
+  /\s*閱讀全文[\s.…]*$/,
+];
+
+/**
+ * Plain text from a feed description, summary, or content snippet.
+ * Returns "" when nothing usable remains. Does not write a replacement sentence.
+ */
+export function cleanSummary(value: string, max = SUMMARY_MAX_CHARS): string {
+  let plain = stripHtml(decodeEntities(value)).replace(/\s+/g, " ").trim();
+  for (const pattern of TRAILING_BOILERPLATE) plain = plain.replace(pattern, "").trim();
+  plain = plain.replace(/https?:\/\/\S+/g, " ").replace(/\s+/g, " ").trim();
+  const letters = [...plain].filter((char) => /[\p{L}\p{N}]/u.test(char)).length;
+  if (letters < 4) return "";
   return truncateChars(plain, max);
 }
 

@@ -1,5 +1,10 @@
-import { ComparisonDesk } from "@/components/comparison-desk";
+import { EventList } from "@/components/event-list";
+import { SiteFrame } from "@/components/site-frame";
 
 export default function Home() {
-  return <ComparisonDesk />;
+  return (
+    <SiteFrame>
+      <EventList />
+    </SiteFrame>
+  );
 }

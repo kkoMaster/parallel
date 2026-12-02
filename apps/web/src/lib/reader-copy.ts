@@ -1,0 +1,307 @@
+export type Lang = "zhHant" | "en";
+
+export type Copy = {
+  tagline: string;
+  samplePill: string;
+  langLabel: string;
+  volunteerLine: string;
+  fictional: string;
+  navLabel: string;
+  navEvents: string;
+  navSources: string;
+  navSettings: string;
+  eventsTitle: string;
+  seenLine: (seen: number, total: number, independent: number) => string;
+  latestPublished: string;
+  hongKong: string;
+  openOriginal: string;
+  compareAll: string;
+  moreHeadlines: (count: number) => string;
+  noEventsTitle: string;
+  noEventsBody: string;
+  loading: string;
+  errorTitle: string;
+  errorLead: string;
+  errorHealth: string;
+  retry: string;
+  footer: string;
+  footerSample: string;
+  backToEvents: string;
+  headlinesTitle: string;
+  headlinesNote: string;
+  coverageTitle: string;
+  coverageNote: (total: number) => string;
+  excludedNote: string;
+  columnType: string;
+  columnSource: string;
+  columnTitle: string;
+  columnPublished: string;
+  columnDiscovered: string;
+  columnStatus: string;
+  columnAction: string;
+  noneOfType: string;
+  noPublished: string;
+  status: {
+    seen: string;
+    not_seen: string;
+    unverified: string;
+    excluded: string;
+  };
+  summaryTitle: string;
+  summarySlot: string;
+  summarySample: string;
+  summaryLinks: string;
+  claimsTitle: string;
+  claimsSlot: string;
+  excerptTitle: string;
+  excerptNote: string;
+  filteredTitle: string;
+  filteredNote: string;
+  advertorial: string;
+  notFoundTitle: string;
+  notFoundBody: string;
+  sourcesTitle: string;
+  sourcesNote: string;
+  settingsLink: string;
+  enabled: string;
+  disabled: string;
+  homepage: string;
+  lastSuccess: string;
+  lastFailure: string;
+  noRecord: string;
+  settingsTitle: string;
+  settingsLead: string;
+  settingsAuth: string;
+  settingsFile: string;
+  settingsBroken: string;
+  typeLabel: string;
+  typeRequired: string;
+  nameZh: string;
+  nameEn: string;
+  save: string;
+  saving: string;
+  saved: string;
+  noChange: string;
+  nameRequired: string;
+  typeInvalid: string;
+  forbiddenField: string;
+  saveFailed: string;
+  reset: string;
+  resetConfirm: string;
+  resetDone: string;
+  sourceId: string;
+};
+
+export const copy: Record<Lang, Copy> = {
+  zhHant: {
+    tagline: "把各來源的原標題並排，並標明這個執行個體有沒有收到",
+    samplePill: "樣本資料",
+    langLabel: "語言",
+    volunteerLine: "無酬義務計劃。請核對原文。",
+    fictional: "樣本是虛構的山城市，連結指向 example.com，不是真實報道。",
+    navLabel: "頁面",
+    navEvents: "事件",
+    navSources: "來源",
+    navSettings: "來源設定",
+    eventsTitle: "事件",
+    seenLine: (seen, total, independent) =>
+      `已見 ${seen}／${total}，其中獨立媒體 ${independent}`,
+    latestPublished: "最新發稿",
+    hongKong: "香港時間",
+    openOriginal: "開原文",
+    compareAll: "看原標題對照",
+    moreHeadlines: (count) => `另有 ${count} 則原標題`,
+    noEventsTitle: "還沒有事件",
+    noEventsBody: "目錄裡還沒有同題。加入來源、原標題和連結。不要貼上全文。",
+    loading: "正在讀取",
+    errorTitle: "讀不到資料",
+    errorLead: "確認 API 有在跑。在儲存庫根目錄執行：",
+    errorHealth: "然後打開健康檢查，應該看到 {\"ok\":true}。",
+    retry: "再試一次",
+    footer:
+      "並報是無酬的義務計劃，不是新聞機構。請核對各來源的原文。這裡列出原標題和這個執行個體的覆蓋，不存放全文。",
+    footerSample: "樣本寫在 services/api/src/catalog.ts。",
+    backToEvents: "返回事件",
+    headlinesTitle: "原標題對照",
+    headlinesNote:
+      "每一行是該來源自己的標題，連到原文。發稿時間是原文的時間，收到時間是這個執行個體收到的時間，都顯示為香港時間。",
+    coverageTitle: "覆蓋",
+    coverageNote: (total) =>
+      `分母是這個執行個體已啟用的來源，共 ${total} 個。已過濾的軟文不出現，也不計入分母。「未見報道」只表示已核對而尚未收到，不表示該來源選擇沉默。「無法核對」表示這次未能檢查該來源。`,
+    excludedNote: "已排除的廣告稿不計入已見，也不是未見報道。",
+    columnType: "類型",
+    columnSource: "來源",
+    columnTitle: "原標題",
+    columnPublished: "發稿時間",
+    columnDiscovered: "收到時間",
+    columnStatus: "狀態",
+    columnAction: "原文",
+    noneOfType: "這個類型沒有已啟用的來源",
+    noPublished: "已啟用的來源裡還沒有收到發稿時間",
+    status: {
+      seen: "已見",
+      not_seen: "未見報道",
+      unverified: "無法核對",
+      excluded: "已排除",
+    },
+    summaryTitle: "摘要",
+    summarySlot:
+      "此區預留給 v0 的短摘要，摘要會連回各篇原文。本頁這一版只做原標題對照和覆蓋表。",
+    summarySample: "目錄裡的樣本說明",
+    summaryLinks: "摘要的出處會連到各篇原文。",
+    claimsTitle: "說法對照",
+    claimsSlot:
+      "此區預留給 v0 的說法對照，供各來源說法不一致時逐項比較。本頁這一版只並排原標題。",
+    excerptTitle: "短摘",
+    excerptNote: "短摘只是片段，不是全文。請打開原文。",
+    filteredTitle: "已排除",
+    filteredNote: "標成廣告稿的項目單獨列出，不放進原標題對照，也不算未見報道。",
+    advertorial: "廣告稿",
+    notFoundTitle: "沒有這個事件",
+    notFoundBody: "這份目錄裡找不到對應的事件。",
+    sourcesTitle: "來源",
+    sourcesNote: "這份清單是覆蓋表的分母。未啟用的來源不計入。公開頁不能編輯。",
+    settingsLink: "到來源設定",
+    enabled: "啟用",
+    disabled: "未啟用",
+    homepage: "來源首頁",
+    lastSuccess: "上次成功",
+    lastFailure: "上次失敗",
+    noRecord: "沒有紀錄",
+    settingsTitle: "來源設定",
+    settingsLead:
+      "自託管時在這裡改名稱、類型和啟用狀態。這份已啟用清單就是覆蓋表的分母。公開讀者看來源一覽，不看這個編輯頁。",
+    settingsAuth: "這一版沒有帳號。誰能打開這個頁，誰就能改。正式公開前請自行限制。",
+    settingsFile:
+      "名稱、類型和啟用狀態只覆寫這台機器上的讀者分母，重啟後仍在，不進 git，也不改 sources.yaml。來源仍是目錄裡的那一份。抓取時間在 sample 模式是草稿，在 feeds 模式來自公開 RSS 輪詢，不能在這裡改。",
+    settingsBroken:
+      "如果設定覆寫壞了，刪掉 data/reader-source-settings.json，即可回到目錄。來源名單仍是這份目錄，不是另一份名單。",
+    typeLabel: "類型",
+    typeRequired: "類型必填。類型只描述發布形式，不是政治光譜。",
+    nameZh: "名稱（中文）",
+    nameEn: "Name (English)",
+    save: "儲存",
+    saving: "儲存中",
+    saved: "已儲存。覆蓋表會用這份已啟用清單做分母。",
+    noChange: "沒有變更",
+    nameRequired: "請填寫中文和英文名稱。",
+    typeInvalid: "類型必須是七種發布形式之一。",
+    forbiddenField: "這個欄位不接受政治傾向或全文。",
+    saveFailed: "沒有寫入。請再試一次。",
+    reset: "還原為目錄預設",
+    resetConfirm: "還原後，名稱、類型和啟用狀態回到目錄。要繼續嗎？",
+    resetDone: "已回到目錄預設。",
+    sourceId: "識別碼",
+  },
+  en: {
+    tagline: "Original headlines side by side, and whether this instance received them",
+    samplePill: "Sample data",
+    langLabel: "Language",
+    volunteerLine: "Unpaid volunteer project. Check the original articles.",
+    fictional: "The sample is fictional Hilltown. Links go to example.com and are not real reporting.",
+    navLabel: "Pages",
+    navEvents: "Events",
+    navSources: "Sources",
+    navSettings: "Source settings",
+    eventsTitle: "Events",
+    seenLine: (seen, total, independent) =>
+      `Seen ${seen}/${total}, including ${independent} from independent media`,
+    latestPublished: "Latest published",
+    hongKong: "Hong Kong time",
+    openOriginal: "Open original",
+    compareAll: "Compare original headlines",
+    moreHeadlines: (count) => `${count} more original headlines`,
+    noEventsTitle: "No events yet",
+    noEventsBody: "The catalog has no story yet. Add sources, original headlines, and links. Do not paste full articles.",
+    loading: "Loading",
+    errorTitle: "The data did not load",
+    errorLead: "Check that the API is running. From the repository root:",
+    errorHealth: "Then open the health check. You should see {\"ok\":true}.",
+    retry: "Try again",
+    footer:
+      "Parallel is an unpaid volunteer project, not a newsroom. Please check each source's original article. This page lists original headlines and this instance's coverage. It does not store full text.",
+    footerSample: "The sample lives in services/api/src/catalog.ts.",
+    backToEvents: "Back to events",
+    headlinesTitle: "Original headlines",
+    headlinesNote:
+      "Each row is that source's own title and links to the original. Published time is the article's time. Received time is when this instance got it. Both are shown in Hong Kong time.",
+    coverageTitle: "Coverage",
+    coverageNote: (total) =>
+      `The denominator is this instance's enabled source list: ${total}. Filtered advertorials do not appear and are not counted. "Not received" means this instance checked and has not received it. It does not mean the outlet chose silence. "Could not verify" means this instance could not check that source.`,
+    excludedNote: "An excluded advertorial is not counted as seen, and it is not “not received”.",
+    columnType: "Type",
+    columnSource: "Source",
+    columnTitle: "Original title",
+    columnPublished: "Published",
+    columnDiscovered: "Received",
+    columnStatus: "Status",
+    columnAction: "Original",
+    noneOfType: "No enabled source of this type",
+    noPublished: "No publish time has been received for the enabled sources",
+    status: {
+      seen: "Seen",
+      not_seen: "Not received",
+      unverified: "Could not verify",
+      excluded: "Excluded",
+    },
+    summaryTitle: "Summary",
+    summarySlot:
+      "Reserved for the v0 summary, which will link back to the original articles. This page is the headline comparison and the coverage table.",
+    summarySample: "Sample note from the catalog",
+    summaryLinks: "Citations in the summary will link to the original articles.",
+    claimsTitle: "Claim comparison",
+    claimsSlot:
+      "Reserved for v0 claim-by-claim comparison, for when accounts differ. This page lines up the original headlines.",
+    excerptTitle: "Excerpts",
+    excerptNote: "An excerpt is a fragment, not the article. Open the original.",
+    filteredTitle: "Excluded",
+    filteredNote:
+      "Items marked as advertorials are listed on their own. They are not in the headline table, and they are not “not received”.",
+    advertorial: "Advertorial",
+    notFoundTitle: "No such event",
+    notFoundBody: "This catalog has no event with that id.",
+    sourcesTitle: "Sources",
+    sourcesNote:
+      "This list is the coverage-table denominator. Disabled sources are left out. The public page cannot edit it.",
+    settingsLink: "Source settings",
+    enabled: "Enabled",
+    disabled: "Disabled",
+    homepage: "Source homepage",
+    lastSuccess: "Last success",
+    lastFailure: "Last failure",
+    noRecord: "No record",
+    settingsTitle: "Source settings",
+    settingsLead:
+      "When you self-host, change the name, type, and enabled state here. The enabled list is the coverage-table denominator. Public readers see the source list, not this editor.",
+    settingsAuth:
+      "This version has no accounts. Anyone who can open this page can edit it. Limit that before a public launch.",
+    settingsFile:
+      "Name, type, and enabled state override the reader denominator on this machine. They survive a restart, are not committed, and do not edit sources.yaml. The source list is still the catalog. Fetch times come from the sample draft, or from the public RSS poller in feeds mode, and cannot be edited here.",
+    settingsBroken:
+      "If the override file is unreadable, delete data/reader-source-settings.json to return to the catalog. That file is not a second source list.",
+    typeLabel: "Type",
+    typeRequired: "Type is required. It names the publishing form, not a political spectrum.",
+    nameZh: "名稱（中文）",
+    nameEn: "Name (English)",
+    save: "Save",
+    saving: "Saving",
+    saved: "Saved. The coverage table uses this enabled list as its denominator.",
+    noChange: "No change",
+    nameRequired: "Enter both the Chinese name and the English name.",
+    typeInvalid: "Type must be one of the seven publishing forms.",
+    forbiddenField: "Political-lean and full-text fields are not accepted.",
+    saveFailed: "Nothing was written. Try again.",
+    reset: "Reset to the catalog",
+    resetConfirm: "Reset names, types, and enabled states to the catalog?",
+    resetDone: "Restored the catalog defaults.",
+    sourceId: "Id",
+  },
+};
+
+export function textOf(lang: Lang, value: { zhHant: string; en: string }): string {
+  return value[lang];
+}
+
+export function countPair(lang: Lang, seen: number, total: number): string {
+  return `${seen}${lang === "zhHant" ? "／" : "/"}${total}`;
+}

@@ -1,6 +1,7 @@
 import {
   COVERAGE_STATES,
   EXCERPT_MAX_CHARS,
+  SOURCE_LANGUAGES,
   SOURCE_TYPES,
   SUMMARY_MAX_CHARS,
   TITLE_MAX_CHARS,
@@ -21,6 +22,7 @@ export const FORBIDDEN_KEYS = new Set([
 
 const sourceTypeSet = new Set<string>(SOURCE_TYPES);
 const coverageStateSet = new Set<string>(COVERAGE_STATES);
+const sourceLanguageSet = new Set<string>(SOURCE_LANGUAGES);
 
 export function catalogErrors(catalog: Catalog): string[] {
   const errors: string[] = [];
@@ -31,7 +33,10 @@ export function catalogErrors(catalog: Catalog): string[] {
     if (sourceIds.has(source.id)) errors.push(`duplicate source id ${source.id}`);
     sourceIds.add(source.id);
     if (!sourceTypeSet.has(source.type)) {
-      errors.push(`source ${source.id} has a source type outside the four allowed types`);
+      errors.push(`source ${source.id} has a source type outside the seven publishing forms`);
+    }
+    if (source.language !== undefined && !sourceLanguageSet.has(source.language)) {
+      errors.push(`source ${source.id} language must be zh-Hant or en`);
     }
     requireBoth(errors, `source ${source.id} name`, source.name.zhHant, source.name.en);
     if (!isHttpUrl(source.homepage)) {

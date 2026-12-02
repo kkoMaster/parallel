@@ -1,0 +1,207 @@
+import {
+  READER_PREVIEW_HEADLINE_LIMIT,
+  SOURCE_TYPES,
+  coverageStates,
+  originalText,
+  type Catalog,
+  type ReaderCoverageCounts,
+  type ReaderCoverageRow,
+  type ReaderEventDetail,
+  type ReaderEventSummary,
+  type ReaderHeadline,
+  type ReaderSource,
+  type Source,
+  type SourceType,
+  type StoryCluster,
+} from "@parallel/shared";
+import type { ReaderDraft } from "./reader-draft";
+import type { SourceOverrideMap } from "./source-settings-store";
+import type { OperatorFeed } from "./serving";
+
+export function buildReaderSources(
+  sources: readonly Source[],
+  draft: ReaderDraft,
+  overrides: SourceOverrideMap = {},
+  feeds: readonly OperatorFeed[] = [],
+): ReaderSource[] {
+  const feedBacked = new Set(feeds.map((feed) => feed.sourceId));
+  return sources.map((source) => {
+    const extra = draft.sources[source.id];
+    const override = overrides[source.id];
+    const recorded = feedTimes(source.id, feeds);
+    const useFeed = feedBacked.has(source.id);
+    return {
+      id: source.id,
+      name: override?.name ?? source.name,
+      type: override?.type ?? source.type,
+      language: source.language,
+      homepage: source.homepage,
+      enabled: override?.enabled ?? true,
+      last_fetch_success_at: useFeed ? recorded.success : (extra?.last_fetch_success_at ?? null),
+      last_fetch_failure_at: useFeed ? recorded.failure : (extra?.last_fetch_failure_at ?? null),
+    };
+  });
+}
+
+export function projectEventList(
+  catalog: Catalog,
+  review: Catalog,
+  sources: readonly ReaderSource[],
+  draft: ReaderDraft,
+): ReaderEventSummary[] {
+  const filtered = filteredIdsByEvent(review);
+  return catalog.clusters
+    .map((cluster) => {
+      const detail = projectEventDetail(
+        cluster,
+        sources,
+        filtered.get(cluster.id) ?? new Set<string>(),
+        draft.discovered_at[cluster.id] ?? {},
+      );
+      const headlines = [...detail.headlines].sort(
+        (a, b) => Date.parse(b.published_at) - Date.parse(a.published_at),
+      );
+      return {
+        id: detail.id,
+        latest_published_at: detail.latest_published_at,
+        seen: detail.seen,
+        total: detail.total,
+        independent_seen: detail.independent_seen,
+        by_type: detail.by_type,
+        headline_count: detail.headlines.length,
+        headlines: headlines.slice(0, READER_PREVIEW_HEADLINE_LIMIT).map((item) => ({
+          source_id: item.source_id,
+          source_type: item.source_type,
+          name: item.name,
+          title: item.title,
+          language: item.language,
+          url: item.url,
+          published_at: item.published_at,
+        })),
+      };
+    })
+    .sort((a, b) => {
+      const aTime = a.latest_published_at ? Date.parse(a.latest_published_at) : 0;
+      const bTime = b.latest_published_at ? Date.parse(b.latest_published_at) : 0;
+      if (aTime !== bTime) return bTime - aTime;
+      return a.id.localeCompare(b.id);
+    });
+}
+
+export function projectEventDetail(
+  cluster: StoryCluster,
+  sources: readonly ReaderSource[],
+  filteredSourceIds: ReadonlySet<string>,
+  discovered: Record<string, string>,
+): ReaderEventDetail {
+  const denominator = sources.filter((source) => source.enabled && !filteredSourceIds.has(source.id));
+  const byId = new Map(denominator.map((source) => [source.id, source]));
+  const states = new Map(
+    (cluster.coverage ?? coverageStates(cluster, denominator, new Set(denominator.map((source) => source.id)))).map(
+      (entry) => [entry.sourceId, entry.state],
+    ),
+  );
+
+  const headlines: ReaderHeadline[] = cluster.items
+    .flatMap((item) => {
+      const source = byId.get(item.sourceId);
+      if (!source) return [];
+      return [
+        {
+          source_id: source.id,
+          source_type: source.type,
+          name: source.name,
+          title: originalText(source.language, item.headline),
+          language: source.language,
+          url: item.url,
+          published_at: item.publishedAt,
+          discovered_at: discovered[item.sourceId] ?? null,
+        },
+      ];
+    })
+    .sort((a, b) => Date.parse(a.published_at) - Date.parse(b.published_at));
+
+  const coverage: ReaderCoverageRow[] = [];
+  for (const type of SOURCE_TYPES) {
+    for (const source of denominator) {
+      if (source.type !== type) continue;
+      const item = headlines.find((headline) => headline.source_id === source.id);
+      coverage.push({
+        source_id: source.id,
+        source_type: source.type,
+        name: source.name,
+        status: item ? "seen" : (states.get(source.id) ?? "unverified"),
+        published_at: item?.published_at ?? null,
+        discovered_at: item?.discovered_at ?? null,
+      });
+    }
+  }
+
+  const counts = countCoverage(coverage);
+  const latest = headlines.reduce<string | null>((current, item) => {
+    if (!current) return item.published_at;
+    return Date.parse(item.published_at) > Date.parse(current) ? item.published_at : current;
+  }, null);
+
+  return {
+    id: cluster.id,
+    latest_published_at: latest,
+    summary: cluster.summary,
+    claims: [],
+    headlines,
+    coverage,
+    ...counts,
+  };
+}
+
+function filteredIdsByEvent(review: Catalog): Map<string, Set<string>> {
+  return new Map(
+    review.clusters.map((cluster) => [
+      cluster.id,
+      new Set(cluster.filtered.map((item) => item.sourceId)),
+    ]),
+  );
+}
+
+function feedTimes(
+  sourceId: string,
+  feeds: readonly OperatorFeed[],
+): { success: string | null; failure: string | null } {
+  let success: string | null = null;
+  let failure: string | null = null;
+  for (const feed of feeds) {
+    if (feed.sourceId !== sourceId) continue;
+    if (feed.lastSuccessAt && (!success || feed.lastSuccessAt > success)) success = feed.lastSuccessAt;
+    if (feed.lastError && feed.lastAttemptAt && (!failure || feed.lastAttemptAt > failure)) {
+      failure = feed.lastAttemptAt;
+    }
+  }
+  return { success, failure };
+}
+
+function countCoverage(rows: readonly ReaderCoverageRow[]): ReaderCoverageCounts {
+  const byType = emptyByType();
+  let seen = 0;
+  let independentSeen = 0;
+  for (const row of rows) {
+    byType[row.source_type].total += 1;
+    if (row.status === "seen") {
+      seen += 1;
+      byType[row.source_type].seen += 1;
+      if (row.source_type === "independent_media") independentSeen += 1;
+    }
+  }
+  return {
+    seen,
+    total: rows.length,
+    independent_seen: independentSeen,
+    by_type: byType,
+  };
+}
+
+function emptyByType(): Record<SourceType, { seen: number; total: number }> {
+  return Object.fromEntries(SOURCE_TYPES.map((type) => [type, { seen: 0, total: 0 }])) as Record<
+    SourceType,
+    { seen: number; total: number }
+  >;
+}

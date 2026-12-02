@@ -13,7 +13,7 @@ describe("GET /v1/catalog", () => {
     assert.equal(response.status, 200);
     const body = await response.json();
     assert.equal(body.origin, "sample");
-    assert.equal(body.clusters.length, 1);
+    assert.equal(body.clusters.length, 2);
     assert.equal(catalogErrors(body).length, 0);
     const cluster = body.clusters[0];
     assert.equal(cluster.filtered.length, 0);
@@ -32,11 +32,11 @@ describe("GET /v1/catalog", () => {
     assert.equal(heat.public_broadcaster, 1);
     assert.equal(heat.newspaper, 2);
     assert.equal(heat.independent_media, 1);
-    assert.equal(heat.commercial_broadcaster, 0);
-    assert.equal(heat.digital_news_platform, 0);
+    assert.equal(heat.commercial_broadcaster, 1);
+    assert.equal(heat.digital_news_platform, 1);
     assert.equal(heat.aggregator, 0);
     assert.equal(SOURCE_TYPES.length, 7);
-    assert.equal(cluster.items.length, 5);
+    assert.equal(cluster.items.length, 7);
     assert.match(cluster.summary.zhHant, /山城市政/);
   });
 

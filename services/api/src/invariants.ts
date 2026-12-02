@@ -4,7 +4,7 @@ import {
   SUMMARY_MAX_CHARS,
   TITLE_MAX_CHARS,
   type Catalog,
-} from "@bingti/shared";
+} from "@parallel/shared";
 
 const FORBIDDEN_KEYS = new Set([
   "lean",

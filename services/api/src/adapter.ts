@@ -1,4 +1,4 @@
-import type { Catalog, CatalogAdapter } from "@bingti/shared";
+import type { Catalog, CatalogAdapter } from "@parallel/shared";
 
 /**
  * Returns a catalog already in memory.

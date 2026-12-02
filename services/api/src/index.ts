@@ -37,7 +37,7 @@ serve(
     port,
   },
   (info) => {
-    console.log(`Bingti API  http://127.0.0.1:${info.port}`);
+    console.log(`Parallel API  http://127.0.0.1:${info.port}`);
   },
 );
 

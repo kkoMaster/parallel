@@ -1,6 +1,6 @@
 # Architecture
 
-並題 Bingti is two processes and one shared type package. This note is the map for the starter. English first, then 中文.
+並報 Parallel is two processes and one shared type package. This note is the map for the starter. English first, then 中文.
 
 ## English
 

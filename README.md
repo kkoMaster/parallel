@@ -1,12 +1,12 @@
-# 並題 Bingti
+# 並報 Parallel
 
 A free, self-hosted starter for comparing news coverage of the same story.
 
-並題 is an open-source skeleton for a site that asks: for this story, what did each source actually publish? It is unpaid software. This version does not call a paid host. The sample page runs on your machine.
+並報 is an open-source skeleton for a site that asks: for this story, what did each source actually publish? It is unpaid software. This version does not call a paid host. The sample page runs on your machine.
 
 This repository is a scaffold for a small team. It is not a finished news product. One fictional story is included so you can clone the repo, run it, and see the comparison layout. Then replace the sample with sources you choose.
 
-The name 並題 / Bingti is a working title. You can rename it later.
+The name is 並報 / Parallel.
 
 ---
 
@@ -146,7 +146,7 @@ LICENSE                  MIT (change the copyright line if you want)
 
 ### License
 
-MIT. See `LICENSE`. The copyright line says "Bingti contributors" so you can replace it with a name later.
+MIT. See `LICENSE`. The copyright line says "Parallel contributors" so you can replace it with a name later.
 
 ---
 
@@ -286,4 +286,4 @@ LICENSE                  MIT（版權行可以之後再改）
 
 ### 授權
 
-MIT，見 `LICENSE`。版權行目前寫 "Bingti contributors"，方便以後改成你的名字。
+MIT，見 `LICENSE`。版權行目前寫 "Parallel contributors"，方便以後改成你的名字。

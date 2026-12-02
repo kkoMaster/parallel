@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // The docs use http://127.0.0.1:4318. Next blocks that host unless it is listed.
   allowedDevOrigins: ["127.0.0.1"],
-  transpilePackages: ["@bingti/shared"],
+  transpilePackages: ["@parallel/shared"],
   turbopack: {
     rules: {
       "*.css": {

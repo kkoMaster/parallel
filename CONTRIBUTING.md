@@ -1,6 +1,6 @@
 # Contributing
 
-並題 Bingti is a small starter. The useful contribution is a clear change that another person can run, not a larger platform.
+並報 Parallel is a small starter. The useful contribution is a clear change that another person can run, not a larger platform.
 
 This file is in English first, then 中文.
 

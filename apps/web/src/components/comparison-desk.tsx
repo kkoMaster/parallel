@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import type { Catalog } from "@bingti/shared";
+import type { Catalog } from "@parallel/shared";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,7 +10,7 @@ import { copy, type Lang } from "@/lib/copy";
 import { isCatalog } from "@/lib/is-catalog";
 
 const catalogFile = "services/api/src/catalog.ts";
-const langKey = "bingti-lang";
+const langKey = "parallel-lang";
 const langListeners = new Set<() => void>();
 
 function subscribeLang(listener: () => void) {
@@ -80,9 +80,9 @@ export function ComparisonDesk() {
         <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6">
           <div>
             <h1 className="font-serif text-4xl leading-none tracking-tight">
-              並題
+              並報
               <span className="ml-3 align-middle font-sans text-xs font-medium tracking-[0.22em] text-muted-foreground">
-                BINGTI
+                PARALLEL
               </span>
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">{c.tagline}</p>

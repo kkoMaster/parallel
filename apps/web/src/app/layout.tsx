@@ -18,7 +18,7 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "並題 Bingti",
+  title: "並報 Parallel",
   description:
     "Self-hosted starter for comparing original headlines across sources you choose. Sample data only. 自託管的新聞對照起步專案，這一版只有樣本資料。",
 };

@@ -1,4 +1,4 @@
-import type { Catalog } from "@bingti/shared";
+import type { Catalog } from "@parallel/shared";
 
 export function isCatalog(value: unknown): value is Catalog {
   if (!value || typeof value !== "object") return false;

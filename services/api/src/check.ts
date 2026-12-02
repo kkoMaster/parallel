@@ -1,4 +1,4 @@
-import { heatByType, uncoveredSources } from "@bingti/shared";
+import { heatByType, uncoveredSources } from "@parallel/shared";
 import { sampleCatalog } from "./catalog";
 import { assertCatalog } from "./invariants";
 

@@ -1,4 +1,4 @@
-import { sourceTypeLabel, type SourceType } from "@bingti/shared";
+import { sourceTypeLabel, type SourceType } from "@parallel/shared";
 import { Badge } from "@/components/ui/badge";
 import type { Lang } from "@/lib/copy";
 

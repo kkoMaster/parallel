@@ -1,4 +1,4 @@
-import type { Catalog } from "@bingti/shared";
+import type { Catalog } from "@parallel/shared";
 
 /**
  * Sample catalog. Edit this file to plug in your own sources.

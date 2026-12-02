@@ -1,0 +1,24 @@
+# 草稿：尚未實測，不是正式上線用。
+# 本檔現在放在倉庫 docs/ops/drafts/Dockerfile.api。
+# 沒有對 kkoMaster/parallel 的 main 做過實機建置，不能當成可上線的設定。
+# 用途：啟動 @parallel/api（Hono + @hono/node-server）。
+# 建置環境必須是倉庫根目錄。
+
+FROM node:20-bookworm-slim
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+COPY apps/web/package.json apps/web/package.json
+COPY services/api/package.json services/api/package.json
+COPY packages/shared/package.json packages/shared/package.json
+
+RUN npm ci
+
+COPY packages/shared packages/shared
+COPY services/api services/api
+
+ENV API_PORT=4317
+EXPOSE 4317
+
+CMD ["npm", "run", "start", "-w", "@parallel/api"]

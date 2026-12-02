@@ -1,0 +1,29 @@
+# 草稿：尚未實測，不是正式上線用。
+# 本檔現在放在倉庫 docs/ops/drafts/Dockerfile.web。
+# 沒有對 kkoMaster/parallel 的 main 做過實機建置，不能當成可上線的設定。
+# 用途：建置並啟動 @parallel/web（Next.js）。
+# API_PROXY_TARGET 寫在 next.config.ts，須在 next build 時提供。
+# 建置環境必須是倉庫根目錄。
+
+FROM node:20-bookworm-slim
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+COPY apps/web/package.json apps/web/package.json
+COPY services/api/package.json services/api/package.json
+COPY packages/shared/package.json packages/shared/package.json
+
+RUN npm ci
+
+COPY packages/shared packages/shared
+COPY apps/web apps/web
+
+ARG API_PROXY_TARGET=http://api:4317
+ENV API_PROXY_TARGET=${API_PROXY_TARGET}
+
+RUN npm run build -w @parallel/web
+
+EXPOSE 4318
+
+CMD ["npm", "run", "start", "-w", "@parallel/web"]

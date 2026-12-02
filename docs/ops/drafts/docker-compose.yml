@@ -1,0 +1,50 @@
+# 草稿：尚未實測，不是正式上線用。
+# 本檔現在放在倉庫 docs/ops/drafts/docker-compose.yml，沒有做過實機建置，不能當成可上線的設定。
+# 對齊 https://github.com/kkoMaster/parallel 的 main（起步程式已在 main）。
+# 堆疊：Node.js 20、Next.js（apps/web:4318）、Hono API（services/api:4317）。無資料庫。
+# 這是未付費志願項目的自架佔位，不綁定任何付費主機或域名。
+#
+# 建置環境必須是倉庫根目錄（含 package.json、apps/、services/、packages/、package-lock.json）。
+# 本檔的 context 指向上三層的倉庫根目錄，dockerfile 指向 docs/ops/drafts/ 內的草稿。
+# 這些路徑尚未實測。於倉庫根目錄對應的指令是：
+#   docker compose -f docs/ops/drafts/docker-compose.yml up --build
+#
+# .dockerignore 的草稿在同一目錄。Docker 從建置環境根目錄讀取 .dockerignore，
+# 所以這份草稿目前沒有接到正式建置。
+
+services:
+  api:
+    build:
+      context: ../../..
+      dockerfile: docs/ops/drafts/Dockerfile.api
+    environment:
+      API_PORT: "4317"
+    ports:
+      - "4317:4317"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4317/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ../../..
+      dockerfile: docs/ops/drafts/Dockerfile.web
+      args:
+        API_PROXY_TARGET: http://api:4317
+    environment:
+      API_PROXY_TARGET: http://api:4317
+    ports:
+      - "4318:4318"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

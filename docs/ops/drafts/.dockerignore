@@ -1,0 +1,23 @@
+# 草稿：尚未實測，不是正式上線用。
+# 本檔現在放在倉庫 docs/ops/drafts/.dockerignore，沒有做過實機建置，不能當成可上線的設定。
+# Docker 從建置環境根目錄讀取 .dockerignore。這份只是放在草稿目錄的建議清單，
+# 目前沒有接到正式建置。建置環境必須是倉庫根目錄。
+
+node_modules
+**/node_modules
+.next
+**/.next
+out
+dist
+build
+coverage
+.git
+.github
+*.md
+.env
+.env.local
+.env.*.local
+apps/web/.env.local
+.DS_Store
+*.tsbuildinfo
+.vscode

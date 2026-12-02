@@ -1,9 +1,17 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
+import { resolveRepoPath } from "./ingest/paths";
+import { readerDraft } from "./reader-draft";
+import { buildReaderSources, projectEventDetail, projectEventList } from "./reader-project";
+import { parseSourcePatch } from "./source-patch";
+import { SourceSettingsStore } from "./source-settings-store";
 import type { ServingAdapter } from "./serving";
 
-export function createApp(adapter: ServingAdapter): Hono {
+export function createApp(adapter: ServingAdapter, options?: { settingsFile?: string }): Hono {
+  const settings = new SourceSettingsStore(
+    options?.settingsFile ?? resolveRepoPath("data/reader-source-settings.json"),
+  );
   const app = new Hono();
 
   app.use(
@@ -28,6 +36,74 @@ export function createApp(adapter: ServingAdapter): Hono {
 
   app.get("/v1/sources", (c) => c.json(adapter.operatorView()));
 
+  app.get("/v1/events", async (c) => {
+    const viewed = await readerView(adapter, settings);
+    if (!viewed.ok) return c.json({ error: "settings_unreadable" }, 500);
+    return c.json({ events: viewed.events, sources: viewed.sources });
+  });
+
+  app.get("/v1/events/:id", async (c) => {
+    const viewed = await readerView(adapter, settings);
+    if (!viewed.ok) return c.json({ error: "settings_unreadable" }, 500);
+    const event = viewed.eventsDetail.find((item) => item.id === c.req.param("id"));
+    if (!event) return c.json({ error: "not_found" }, 404);
+    return c.json(event);
+  });
+
+  app.patch("/v1/sources/:id", async (c) => {
+    const id = c.req.param("id");
+    const catalog = await adapter.load();
+    if (!catalog.sources.some((source) => source.id === id)) {
+      return c.json({ error: "not_found" }, 404);
+    }
+    let body: unknown;
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: "invalid", reasons: ["invalid"] }, 400);
+    }
+    const parsed = parseSourcePatch(body);
+    if (!parsed.ok) return c.json({ error: "invalid", reasons: parsed.reasons }, 400);
+    try {
+      await settings.update(id, parsed.patch);
+    } catch {
+      return c.json({ error: "settings_unreadable" }, 500);
+    }
+    const viewed = await readerView(adapter, settings);
+    if (!viewed.ok) return c.json({ error: "settings_unreadable" }, 500);
+    return c.json(viewed.sources.find((source) => source.id === id));
+  });
+
+  app.delete("/v1/source-settings", async (c) => {
+    try {
+      await settings.clear();
+    } catch {
+      return c.json({ error: "settings_unreadable" }, 500);
+    }
+    return c.json({ ok: true });
+  });
+
   app.notFound((c) => c.json({ error: "not_found" }, 404));
   return app;
+}
+
+async function readerView(adapter: ServingAdapter, settings: SourceSettingsStore) {
+  try {
+    const [catalog, review] = await Promise.all([adapter.load(), adapter.review()]);
+    const overrides = await settings.read();
+    const sources = buildReaderSources(catalog.sources, readerDraft, overrides, adapter.operatorView().feeds);
+    const filtered = new Map(
+      review.clusters.map((cluster) => [cluster.id, new Set(cluster.filtered.map((item) => item.sourceId))]),
+    );
+    return {
+      ok: true as const,
+      sources,
+      events: projectEventList(catalog, review, sources, readerDraft),
+      eventsDetail: catalog.clusters.map((cluster) =>
+        projectEventDetail(cluster, sources, filtered.get(cluster.id) ?? new Set(), readerDraft.discovered_at[cluster.id] ?? {}),
+      ),
+    };
+  } catch {
+    return { ok: false as const };
+  }
 }

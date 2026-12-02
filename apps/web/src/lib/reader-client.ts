@@ -1,0 +1,155 @@
+import {
+  COVERAGE_STATUSES,
+  SOURCE_TYPES,
+  type CoverageStatus,
+  type ReaderEventDetail,
+  type ReaderEventSummary,
+  type ReaderSource,
+  type SourceType,
+} from "@parallel/shared";
+
+export type ReaderEventList = { events: ReaderEventSummary[]; sources: ReaderSource[] };
+export type ReaderSourceList = { sources: ReaderSource[] };
+
+export function isEventList(value: unknown): value is ReaderEventList {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.events) &&
+    value.events.every(isEventSummary) &&
+    Array.isArray(value.sources) &&
+    value.sources.every(isSource)
+  );
+}
+
+export function isEventDetail(value: unknown): value is ReaderEventDetail {
+  if (!isRecord(value) || !isEventCore(value)) return false;
+  return (
+    isLocale(value.summary) &&
+    Array.isArray(value.claims) &&
+    Array.isArray(value.headlines) &&
+    value.headlines.every(isHeadline) &&
+    Array.isArray(value.coverage) &&
+    value.coverage.every(isCoverageRow)
+  );
+}
+
+export function isSourceList(value: unknown): value is ReaderSourceList {
+  return isRecord(value) && Array.isArray(value.sources) && value.sources.every(isSource);
+}
+
+export function isSource(value: unknown): value is ReaderSource {
+  return isRecord(value) && isSourceFields(value);
+}
+
+export function reasonsOf(value: unknown): string[] {
+  if (!isRecord(value) || !Array.isArray(value.reasons)) return [];
+  return value.reasons.filter((item): item is string => typeof item === "string");
+}
+
+export async function fetchReader(
+  path: string,
+  init?: RequestInit,
+): Promise<{ status: number; body: unknown }> {
+  const response = await fetch(path, { ...init, cache: "no-store" });
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+  return { status: response.status, body };
+}
+
+function isEventSummary(value: unknown): value is ReaderEventSummary {
+  if (!isRecord(value) || !isEventCore(value)) return false;
+  return isCount(value.headline_count) && Array.isArray(value.headlines) && value.headlines.every(isPreview);
+}
+
+function isEventCore(value: Record<string, unknown>): boolean {
+  return (
+    typeof value.id === "string" &&
+    isCount(value.seen) &&
+    isCount(value.total) &&
+    isCount(value.independent_seen) &&
+    isByType(value.by_type) &&
+    (value.latest_published_at === null || typeof value.latest_published_at === "string")
+  );
+}
+
+function isPreview(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value.source_id === "string" &&
+    isSourceType(value.source_type) &&
+    isLocale(value.name) &&
+    typeof value.title === "string" &&
+    isLanguage(value.language) &&
+    typeof value.url === "string" &&
+    typeof value.published_at === "string"
+  );
+}
+
+function isHeadline(value: unknown): boolean {
+  return isPreview(value) && isRecord(value) && isNullableString(value.discovered_at);
+}
+
+function isCoverageRow(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value.source_id === "string" &&
+    isSourceType(value.source_type) &&
+    isLocale(value.name) &&
+    isCoverageStatus(value.status) &&
+    isNullableString(value.published_at) &&
+    isNullableString(value.discovered_at)
+  );
+}
+
+function isSourceFields(value: Record<string, unknown>): boolean {
+  return (
+    typeof value.id === "string" &&
+    isLocale(value.name) &&
+    isSourceType(value.type) &&
+    isLanguage(value.language) &&
+    typeof value.homepage === "string" &&
+    typeof value.enabled === "boolean" &&
+    isNullableString(value.last_fetch_success_at) &&
+    isNullableString(value.last_fetch_failure_at)
+  );
+}
+
+function isByType(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return SOURCE_TYPES.every((type) => {
+    const entry = value[type];
+    return isRecord(entry) && isCount(entry.seen) && isCount(entry.total);
+  });
+}
+
+function isLocale(value: unknown): boolean {
+  return isRecord(value) && typeof value.zhHant === "string" && typeof value.en === "string";
+}
+
+function isLanguage(value: unknown): boolean {
+  return value === undefined || value === "zh-Hant" || value === "en";
+}
+
+function isSourceType(value: unknown): value is SourceType {
+  return typeof value === "string" && SOURCE_TYPES.some((type) => type === value);
+}
+
+function isCoverageStatus(value: unknown): value is CoverageStatus {
+  return typeof value === "string" && COVERAGE_STATUSES.some((status) => status === value);
+}
+
+function isNullableString(value: unknown): boolean {
+  return value === null || typeof value === "string";
+}
+
+function isCount(value: unknown): boolean {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object";
+}

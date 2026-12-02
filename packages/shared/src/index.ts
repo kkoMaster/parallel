@@ -21,25 +21,49 @@ export const SOURCE_TYPES = [
 
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
+export const SOURCE_LANGUAGES = ["zh-Hant", "en"] as const;
+
+export type SourceLanguage = (typeof SOURCE_LANGUAGES)[number];
+
 export type LocaleText = {
   zhHant: string;
   en: string;
 };
 
+/**
+ * Reader-facing marks for the seven publishing forms.
+ * These name the kind of text, not a political camp or a foreign-influence score.
+ */
 export const sourceTypeLabel: Record<SourceType, LocaleText> = {
-  government: { zhHant: "政府機關", en: "Government" },
+  government: { zhHant: "政府稿", en: "Government release" },
   public_broadcaster: { zhHant: "公共廣播", en: "Public broadcaster" },
   commercial_broadcaster: { zhHant: "商業廣播", en: "Commercial broadcaster" },
-  newspaper: { zhHant: "報紙", en: "Newspaper" },
+  newspaper: { zhHant: "報章", en: "Newspaper" },
   digital_news_platform: { zhHant: "數碼新聞平台", en: "Digital news platform" },
   independent_media: { zhHant: "獨立媒體", en: "Independent media" },
-  aggregator: { zhHant: "轉載／聚合", en: "Aggregator" },
+  aggregator: { zhHant: "轉載／聚合", en: "Reprint / aggregation" },
 };
+
+/**
+ * The outlet's own headline.
+ * English sources stay in English. When a feed stored the same original string
+ * in both languages, either field is that original title.
+ */
+export function originalText(language: SourceLanguage | undefined, text: LocaleText): string {
+  if (language === "en") return text.en;
+  if (language === "zh-Hant") return text.zhHant;
+  return text.zhHant === text.en ? text.en : text.zhHant;
+}
 
 export type Source = {
   id: string;
   name: LocaleText;
   type: SourceType;
+  /**
+   * Language of this outlet's original headlines. Not a political label.
+   * Omitted on feed config that has not set one; the feed title is already the original.
+   */
+  language?: SourceLanguage;
   homepage: string;
   /**
    * Outlets that share a group count once for heat, unless countSeparately is set.
@@ -101,7 +125,7 @@ export type StoryCluster = {
   coverage?: SourceCoverage[];
   /**
    * Operator review only. The public catalog leaves this empty.
-   * Same-topic items kept out of the comparison and out of the heat counts.
+   * Filtered advertorials (軟文) stay out of the public reader list and out of the reader denominator.
    */
   filtered: FilteredItem[];
 };
@@ -120,7 +144,7 @@ export type Catalog = {
 export type HeatByType = Record<SourceType, number>;
 
 /**
- * Counts only, split by source type. Not a ranking.
+ * Counts only, split by source type. Not a ranking and not a heat board.
  * A source counts once. Outlets in the same group count once together,
  * using the type of the first configured member that covered the story,
  * unless that member sets countSeparately.
@@ -183,3 +207,21 @@ export interface CatalogAdapter {
 export const EXCERPT_MAX_CHARS = 280;
 export const SUMMARY_MAX_CHARS = 600;
 export const TITLE_MAX_CHARS = 120;
+
+export {
+  COVERAGE_STATUSES,
+  READER_PREVIEW_HEADLINE_LIMIT,
+} from "./reader";
+export type {
+  CoverageStatus,
+  ReaderClaim,
+  ReaderCoverageCounts,
+  ReaderCoverageRow,
+  ReaderEventDetail,
+  ReaderEventSummary,
+  ReaderHeadline,
+  ReaderHeadlinePreview,
+  ReaderSource,
+} from "./reader";
+export { formatHongKongAbsolute, formatHongKongRelative } from "./time";
+export type { ReaderLang } from "./time";

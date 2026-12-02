@@ -22,7 +22,7 @@ A reader should be able to:
 - See original headlines for the same story side by side, including when the accounts differ
 - Read a short excerpt and open the original page
 - See which configured sources covered the story, and which did not
-- See heat counted separately for each source type: government, public broadcaster, newspaper, and independent media
+- See heat counted separately for each source type: government, public broadcaster, commercial broadcaster, newspaper, digital news platform, independent media, and aggregator
 
 Two existing kinds of tool suggest the shape. One groups coverage of a single story and, when the wording differs, puts the original headlines next to each other. The other merges duplicate items from the same outlet, counts heat by source rather than by how often a piece was copied, summarizes with links back to the originals, and keeps advertorials out of the count.
 
@@ -83,13 +83,13 @@ npm run lint
 
 ### Public feeds
 
-`sources.yaml` is operator config. The committed file is `mode: sample`, so `npm run dev` still serves the fictional Hilltown catalog and does not fetch anything. `sources.example.yaml` shows the shape with fictional `example.com` URLs. It is not a roster of real outlets.
+The repository-root `sources.yaml` is operator config. The committed file is `mode: sample`, so `npm run dev` still serves the fictional Hilltown catalog and does not fetch anything. `sources.example.yaml` shows the shape with fictional `example.com` URLs. The API does not read `docs/sources.yaml`; that file is the editorial source-list draft and this branch does not change it.
 
 To poll feeds you choose, copy what you need into `sources.yaml`, replace the placeholder URLs with public RSS or Atom feeds, set `mode: feeds`, and restart the API. The default pace is every 12 minutes from 07:00 until 23:00 Asia/Hong_Kong, and every 60 minutes at night. A failed feed is recorded on `GET /v1/sources` and skipped. The poller does not scrape HTML.
 
 Each story in `GET /v1/catalog` lists every configured source as 已見 (seen), 未見 (not seen), or 無法核對 (could not verify). An outlet with no public RSS stays in that table. Advertorials are left out of the public catalog; `GET /v1/review` shows them to the operator.
 
-Source type is one of `government`, `public_broadcaster`, `commercial_broadcaster`, `newspaper`, `digital_news_platform`, `independent_media`, or `aggregator`. Heat counts each type separately. Outlets that share a `group` count once unless `countSeparately` is true. If you add RTHK yourself, the poller keeps only local Chinese and English news RSS (`clocal` and `elocal` on `rthk.hk`) and skips other language or regional feeds. Do not commit a real source list.
+Source type is one of `government`, `public_broadcaster`, `commercial_broadcaster`, `newspaper`, `digital_news_platform`, `independent_media`, or `aggregator`. Heat counts each type separately. Outlets that share a `group` count once unless `countSeparately` is true. If you add RTHK yourself, the poller keeps only local Chinese and English news RSS (`clocal` and `elocal` on `rthk.hk`) and skips other language or regional feeds. That matches the local feeds already noted in `docs/sources.yaml`; those URLs are not copied into the operator file.
 
 Ports `4318` (web) and `4317` (API) are the defaults. To move the API, set `API_PORT` in the shell and point the web app at it with `API_PROXY_TARGET` in `apps/web/.env.local`. See `.env.example`. You do not need an env file for the defaults.
 
@@ -172,7 +172,7 @@ MIT. See `LICENSE`. The copyright line says "Parallel contributors" so you can r
 - 把同一則新聞的原標題並排看，說法不同時也照原標題放
 - 看一句短摘，並打開原頁
 - 看出已接入的來源裡，誰報了、誰沒報
-- 熱度按來源類型分開計：政府機關、公共廣播、報紙、獨立媒體
+- 熱度按來源類型分開計：政府機關、公共廣播、商業廣播、報紙、數碼新聞平台、獨立媒體、轉載／聚合
 
 做法取自兩類已經在用的工具，但不沿用它們的名字。一類把同一題收成一組，說法不同時把原標題並排。另一類把同一來源的重複稿合併，熱度按來源計、不按轉載次數計，摘要連回原文，廣告稿不計入。
 
@@ -233,13 +233,13 @@ npm run lint
 
 ### 公開 feed
 
-`sources.yaml` 是自架者的設定，不是官方來源名單。庫裡的檔是 `mode: sample`，所以 `npm run dev` 仍提供虛構的山城目錄，不會出去抓取。`sources.example.yaml` 用虛構的 `example.com` 網址示範格式。
+倉庫根目錄的 `sources.yaml` 是自架者的設定。庫裡的檔是 `mode: sample`，所以 `npm run dev` 仍提供虛構的山城目錄，不會出去抓取。`sources.example.yaml` 用虛構的 `example.com` 網址示範格式。API 不讀 `docs/sources.yaml`；那份是編輯用的信源名單草稿，這條分支沒有改它。
 
 要輪詢你自己的 feed，把需要的段落抄進 `sources.yaml`，把佔位網址換成公開的 RSS 或 Atom，把 `mode` 設成 `feeds`，然後重開 API。預設在香港時間 07:00 至 23:00 每 12 分鐘一次，夜間每 60 分鐘。失敗的 feed 記在 `GET /v1/sources`，然後略過。輪詢不會改去抓網頁。
 
 `GET /v1/catalog` 的每一題都會把每個已設定的來源標成已見、未見或無法核對。沒有公開 RSS 的來源仍留在這張表上。廣告稿不進公開目錄；`GET /v1/review` 才給自架者看。
 
-來源類型是 `government`、`public_broadcaster`、`commercial_broadcaster`、`newspaper`、`digital_news_platform`、`independent_media` 或 `aggregator`。熱度按類型分開計。同一個 `group` 的來源預設只計一次，除非設了 `countSeparately`。若你自行加入港台，輪詢只保留 `rthk.hk` 上本地中文和英文新聞 RSS（路徑含 `clocal` 或 `elocal`），其他語言或地區 feed 會略過。不要把真實來源名單交進版本庫。
+來源類型是 `government`、`public_broadcaster`、`commercial_broadcaster`、`newspaper`、`digital_news_platform`、`independent_media` 或 `aggregator`。熱度按類型分開計。同一個 `group` 的來源預設只計一次，除非設了 `countSeparately`。若你自行加入港台，輪詢只保留 `rthk.hk` 上本地中文和英文新聞 RSS（路徑含 `clocal` 或 `elocal`），其他語言或地區 feed 會略過。這和 `docs/sources.yaml` 裡已記下的本地 feed 相同；那些網址沒有抄進自架設定。
 
 預設連接埠是網頁 `4318`、API `4317`。要改 API 連接埠，在殼層設定 `API_PORT`，並在 `apps/web/.env.local` 用 `API_PROXY_TARGET` 指過去。見 `.env.example`。用預設值時不必建 env 檔。
 

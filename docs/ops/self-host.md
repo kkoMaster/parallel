@@ -71,11 +71,13 @@ docker compose -f docs/ops/drafts/docker-compose.yml up --build
 
 ## 現在如何換自己的來源
 
-在收稿適配器完成之前，做法是編輯 `services/api/src/catalog.ts`，然後跑 `npm run check` 並重載 API。細節見 [CONTRIBUTING.md](../../CONTRIBUTING.md)。
+虛構樣本仍在 `services/api/src/catalog.ts`。要改樣本，編輯該檔，然後跑 `npm run check` 並重載 API。細節見 [CONTRIBUTING.md](../../CONTRIBUTING.md)。
 
-每個來源需要：`id`、繁體中文與英文名稱、四種類型之一（`government`、`public_broadcaster`、`newspaper`、`independent_media`）、首頁網址。每則報道需要：該來源的原標題、短摘、原文連結、發稿時間。不要把正文貼進倉庫。
+要輪詢公開 RSS 或 Atom，編輯倉庫根目錄的 `sources.yaml`（預設 `mode: sample`，不會出去抓取）。格式見 `sources.example.yaml`。API 不讀 `docs/sources.yaml`，那份是編輯用的名單草稿。
 
-「未見報道」只適用於你已列入目錄的來源，只表示本站尚未收到，不表示該來源沒有採訪。沒有接入的來源不應出現。
+每個來源需要：`id`、繁體中文與英文名稱、七種類型之一（`government`、`public_broadcaster`、`commercial_broadcaster`、`newspaper`、`digital_news_platform`、`independent_media`、`aggregator`）、首頁網址。每則報道需要：該來源的原標題、短摘、原文連結、發稿時間。不要把正文貼進倉庫。
+
+公開目錄把每個已設定的來源標成已見、未見或無法核對。未見只適用於已成功核對、且這題沒有報道的來源，不表示該來源沒有採訪。沒有接入的來源不應出現。失敗、略過或尚未輪詢的來源是無法核對，不是未見。沒有公開 RSS 的來源仍留在表上。
 
 ## 已過濾軟文誰可以看
 
@@ -83,19 +85,13 @@ docker compose -f docs/ops/drafts/docker-compose.yml up --build
 
 - 已過濾軟文只給營運者與自行架設者檢視，一般使用者須走進階選項。
 
-自行架設時，你是營運者，可以檢視這些項目。給一般使用者看的預設畫面不直接列出它們；一般使用者要看，須走進階選項。起步程式目錄裡標成 `advertorial` 的項目（已排除的廣告稿）屬於這裡說的已過濾軟文。這份說明不改起步程式，也不新增部署或進階選項的設定。`main` 上的樣本頁仍按現有程式顯示該區塊。
+自行架設時，你是營運者，可以檢視這些項目。給一般使用者看的 `GET /v1/catalog` 不列出它們。樣本裡標成 `advertorial` 的項目留在 `GET /v1/review`。頁面還沒有進階入口；自架者直接開這個路徑即可。
 
 ## 日後用設定檔接來源（尚未實作，佔位）
 
-產品方向是讓自架者用設定檔接自己的公開來源，而不必每次改 TypeScript 再重新建置。這**還沒做**。建議以後由 `CatalogAdapter` 讀一份營運者可編輯的檔，例如：
+第一刀已由 `CatalogAdapter` 讀倉庫根目錄的 `sources.yaml`。預設是 `mode: sample`。改成 `mode: feeds` 後只輪詢該檔列出的公開 RSS 或 Atom。沒有用 `config/sources.yaml` 這個佔位路徑，也沒有把 `docs/sources.yaml` 接上 API。
 
-```text
-config/sources.yaml    # 佔位路徑，尚未存在
-```
-
-建議欄位（僅為方向，不是已定格式）：來源 `id`、繁中與英文名稱、類型、是否啟用、公開列表或 RSS 位址、抓取狀態。檔案應掛在 volume，不打進映像。適配器仍只應回傳標題、短摘和連結，不存全文。已過濾軟文誰可以看，不靠這份尚未存在的設定檔，見上一節已確認的決定。
-
-在此實作完成前，請繼續改 `catalog.ts`，不要假設已有 `config/sources.yaml`。
+適配器仍只回傳標題、短摘和連結，不存全文。已過濾軟文誰可以看，見上一節。
 
 ## 公開站與自架不是同一份名單
 

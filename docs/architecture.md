@@ -62,7 +62,7 @@ Advertorials are not in the public catalog. `GET /v1/review` is the operator pat
 
 `CatalogAdapter.load()` still returns the public catalog: headlines, short excerpts, and links. With `sources.yaml` left at `mode: sample`, that catalog is the fictional Hilltown file and nothing is fetched.
 
-Set `mode: feeds` to poll only the public RSS/Atom URLs you list. The default interval is 12 minutes from 07:00 until 23:00 Asia/Hong_Kong, and 60 minutes at night. A failed feed is recorded and skipped. The poller does not scrape HTML. If you configure 香港電台 / RTHK, only local Chinese and English news RSS paths (`clocal`, `elocal` on `rthk.hk`) are requested; other language and regional feeds are skipped. RTHK is not included in this repository.
+Set `mode: feeds` to poll only the public RSS/Atom URLs you list. The default interval is 12 minutes from 07:00 until 23:00 Asia/Hong_Kong, and 60 minutes at night. A failed feed is recorded and skipped. The poller does not scrape HTML. If you configure 香港電台 / RTHK, only local Chinese and English news RSS paths (`clocal`, `elocal` on `rthk.hk`) are requested; other language and regional feeds are skipped. The API reads the repository-root `sources.yaml`, not `docs/sources.yaml`. The editorial list already records those two local feeds; this branch does not copy them into the operator file.
 
 Clustering groups items that share distinctive title words inside a time window, and collapses reprints from the same source so they cannot add a second heat count. It will miss paraphrases. Summaries and wording comparison (說法對照) are not in this cut. Feed stories keep a short placeholder in the summary field. The sample story still has its original summary. There is no hot-topics board.
 
@@ -145,7 +145,7 @@ flowchart LR
 
 `CatalogAdapter.load()` 仍回傳公開目錄：標題、短摘和連結。`sources.yaml` 維持 `mode: sample` 時，目錄就是虛構的山城樣本，不會出去抓取。
 
-把 `mode` 改成 `feeds` 後，只輪詢你列出的公開 RSS／Atom。預設在香港時間 07:00 至 23:00 每 12 分鐘一次，夜間 60 分鐘。失敗的 feed 會記下來並略過，不會改去抓網頁。若你自行加入香港電台，只會請求 `rthk.hk` 上路徑含 `clocal` 或 `elocal` 的本地中文和英文新聞 RSS，其他語言和地區 feed 會略過。本儲存庫沒有把港台寫進來源名單。
+把 `mode` 改成 `feeds` 後，只輪詢你列出的公開 RSS／Atom。預設在香港時間 07:00 至 23:00 每 12 分鐘一次，夜間 60 分鐘。失敗的 feed 會記下來並略過，不會改去抓網頁。若你自行加入香港電台，只會請求 `rthk.hk` 上路徑含 `clocal` 或 `elocal` 的本地中文和英文新聞 RSS，其他語言和地區 feed 會略過。API 讀的是倉庫根目錄的 `sources.yaml`，不是 `docs/sources.yaml`。編輯名單裡已有那兩條本地 feed；這條分支沒有把它們抄進自架設定。
 
 歸類用標題裡的特點詞，並把同一來源的轉載收成一則，避免熱度多計一次。說法差很遠、標題對不上的稿會分不開。這一刀不寫摘要，也不做說法對照。feed 題目的摘要欄只留一句佔位。樣本那一題仍用原來的摘要。沒有熱點榜。
 

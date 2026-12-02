@@ -6,11 +6,13 @@
 
 機器可讀的完整名單見同目錄的 [`sources.yaml`](./sources.yaml)。
 
-## 與起步程式的關係
+## 與起步程式和第一版範圍的關係
 
-倉庫起步程式目前在尚未合併的 [PR #1](https://github.com/kkoMaster/parallel/pull/1)。該起步程式的來源類型正好四種（`government`、`public_broadcaster`、`newspaper`、`independent_media`），熱度以 `heatByType` 按類型分項計算，不合成單一總分。本文件是信源與資料品質的第一版方案，本 pull request 只加入文件與 YAML，不修改起步程式、不改樣本目錄，也不把尚未拍板的類型寫進程式。
+起步程式已由 [PR #1](https://github.com/kkoMaster/parallel/pull/1) 合併進 `main`。該起步程式的來源類型正好四種（`government`、`public_broadcaster`、`newspaper`、`independent_media`），熱度以 `heatByType` 按類型分項計算，不合成單一總分。本文件是信源與資料品質的第一版方案，與 `docs/architecture.md` 並列；本 pull request 只加入文件與 YAML，不修改起步程式、不改樣本目錄，也不把尚未拍板的類型寫進程式。
 
-產品拍板後，再決定如何把本方案接到 `CatalogAdapter` 與自行架設設定。
+產品建議：第一版（v0）介面先做覆蓋與對照（誰有報道、誰沒有、原標題並列、來源類型標示）。熱點榜放下一版。下文熱度公式可先作為草稿定下來，供後端與產品對接，但不阻擋第一版介面，也不要求 v0 實作熱點榜或完整熱度計算。
+
+10 項待決問題正由專案總負責人整理、請負責人拍板。拍板前，現有初稿（本目錄的 Markdown 與 YAML）可先給後端對接。拍板後再決定如何把本方案接到 `CatalogAdapter` 與自行架設設定。
 
 ## 來源類型標示
 

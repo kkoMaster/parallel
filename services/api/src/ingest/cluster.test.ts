@@ -1,0 +1,170 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { heatByType, type Source } from "@parallel/shared";
+import { buildCatalog } from "./build-catalog";
+import { buildStoryDrafts, type FeedItem } from "./cluster";
+import { defaultConfig, type FeedSourceConfig, type IngestConfig } from "./config";
+import { titleOverlap } from "./text";
+
+const windowHours = 36;
+
+function item(partial: Partial<FeedItem> & Pick<FeedItem, "sourceId" | "title" | "url">): FeedItem {
+  return {
+    guid: partial.url,
+    excerpt: partial.excerpt ?? "A short excerpt.",
+    publishedAt: partial.publishedAt ?? "2026-04-14T03:00:00.000Z",
+    ...partial,
+  };
+}
+
+describe("title overlap", () => {
+  it("joins the same footbridge story and leaves a different story alone", () => {
+    assert.ok(
+      titleOverlap(
+        "Greystone footbridge closes for three weeks of repairs",
+        "Greystone bridge shut for three weeks as buses divert",
+      ) >= 2,
+    );
+    assert.ok(
+      titleOverlap(
+        "Greystone footbridge closes for three weeks of repairs",
+        "Shops say the Greystone footbridge closed without notice",
+      ) >= 2,
+    );
+    assert.equal(
+      titleOverlap(
+        "Greystone footbridge closes for three weeks of repairs",
+        "Harbour tunnel toll rises on Friday",
+      ),
+      0,
+    );
+    assert.equal(
+      titleOverlap(
+        "Greystone footbridge closes for three weeks of repairs",
+        "Greystone school closes for repairs",
+      ),
+      0,
+    );
+    assert.ok(titleOverlap("青石行人天橋封閉三週維修", "商戶稱青石行人天橋封閉前未獲通知") >= 2);
+    assert.equal(titleOverlap("青石行人天橋封閉三週維修", "海港隧道周五加價"), 0);
+    assert.equal(titleOverlap("山城市政公布青石天橋封閉", "山城市政公布海港隧道加價"), 0);
+    assert.equal(titleOverlap("Council meets on Monday", "Council meets on Tuesday"), 0);
+  });
+});
+
+describe("clustering", () => {
+  it("keeps original headlines side by side and collapses a same-source reprint", () => {
+    const drafts = buildStoryDrafts(
+      [
+        item({
+          sourceId: "daily",
+          title: "Greystone footbridge closes for three weeks of repairs",
+          url: "https://example.com/daily/a",
+          publishedAt: "2026-04-14T03:00:00.000Z",
+        }),
+        item({
+          sourceId: "daily",
+          title: "Reprint: Greystone footbridge closes for three weeks of repairs",
+          url: "https://example.com/daily/b",
+          publishedAt: "2026-04-14T08:00:00.000Z",
+        }),
+        item({
+          sourceId: "radio",
+          title: "Greystone bridge shut for three weeks as buses divert",
+          url: "https://example.com/radio/a",
+          publishedAt: "2026-04-14T01:15:00.000Z",
+        }),
+        item({
+          sourceId: "daily",
+          title: "Harbour tunnel toll rises on Friday",
+          url: "https://example.com/daily/harbour",
+          publishedAt: "2026-04-14T06:00:00.000Z",
+        }),
+      ],
+      [],
+      windowHours,
+    );
+    const footbridge = drafts.find((draft) => draft.news.some((entry) => entry.url.endsWith("/radio/a")));
+    assert.ok(footbridge);
+    assert.deepEqual(
+      footbridge.news.map((entry) => entry.sourceId).sort(),
+      ["daily", "radio"],
+    );
+    assert.equal(footbridge.news.filter((entry) => entry.sourceId === "daily").length, 1);
+    assert.equal(footbridge.news.find((entry) => entry.sourceId === "daily")?.url, "https://example.com/daily/a");
+    assert.equal(drafts.length, 2);
+  });
+});
+
+describe("heat and advertorials", () => {
+  const sources: FeedSourceConfig[] = [
+    source("info", "government"),
+    source("radio", "public_broadcaster"),
+    source("wave", "commercial_broadcaster"),
+    source("daily", "newspaper", "hilltown-desk"),
+    source("net", "digital_news_platform", "hilltown-desk"),
+    source("wire", "aggregator", "hilltown-desk", true),
+    source("lane", "independent_media"),
+  ];
+
+  it("counts each type separately and counts a group once unless overridden", () => {
+    const catalog = buildCatalog(config(sources), [
+      item({ sourceId: "info", title: "Greystone footbridge closes for three weeks of repairs", url: "https://example.com/info" }),
+      item({ sourceId: "radio", title: "Greystone bridge shut for three weeks as buses divert", url: "https://example.com/radio" }),
+      item({ sourceId: "wave", title: "Greystone footbridge closes and buses divert", url: "https://example.com/wave" }),
+      item({ sourceId: "daily", title: "Greystone footbridge closes for three weeks of repairs", url: "https://example.com/daily" }),
+      item({ sourceId: "net", title: "Greystone footbridge closes for three weeks of repairs", url: "https://example.com/net" }),
+      item({ sourceId: "wire", title: "Greystone footbridge closes for three weeks of repairs", url: "https://example.com/wire" }),
+      item({ sourceId: "lane", title: "Shops say the Greystone footbridge closed without notice", url: "https://example.com/lane" }),
+    ]);
+    assert.equal(catalog.clusters.length, 1);
+    const heat = heatByType(catalog.clusters[0]!, catalog.sources);
+    assert.equal(heat.government, 1);
+    assert.equal(heat.public_broadcaster, 1);
+    assert.equal(heat.commercial_broadcaster, 1);
+    assert.equal(heat.newspaper, 1);
+    assert.equal(heat.digital_news_platform, 0);
+    assert.equal(heat.aggregator, 1);
+    assert.equal(heat.independent_media, 1);
+    assert.equal(Object.keys(heat).length, 7);
+  });
+
+  it("keeps an advertorial out of coverage items", () => {
+    const catalog = buildCatalog(config([...sources, source("shop", "newspaper")]), [
+      item({ sourceId: "daily", title: "Greystone footbridge closes for three weeks of repairs", url: "https://example.com/daily" }),
+      item({
+        sourceId: "shop",
+        title: "【廣告】Greystone footbridge shop discount during the closure",
+        url: "https://example.com/shop/advertorial/deal",
+      }),
+    ]);
+    const cluster = catalog.clusters[0];
+    assert.ok(cluster);
+    assert.equal(cluster.items.some((entry) => entry.sourceId === "shop"), false);
+    assert.equal(cluster.filtered.length, 1);
+    assert.equal(cluster.filtered[0]?.reason, "advertorial");
+    const heat = heatByType(cluster, catalog.sources);
+    assert.equal(heat.newspaper, 1);
+  });
+});
+
+function source(
+  id: string,
+  type: Source["type"],
+  group?: string,
+  countSeparately = false,
+): FeedSourceConfig {
+  return {
+    id,
+    name: { zhHant: id, en: id },
+    type,
+    homepage: `https://example.com/${id}`,
+    feeds: [`https://example.com/${id}/feed.xml`],
+    group,
+    countSeparately,
+  };
+}
+
+function config(sources: FeedSourceConfig[]): IngestConfig {
+  return { ...defaultConfig(), mode: "feeds", sources };
+}

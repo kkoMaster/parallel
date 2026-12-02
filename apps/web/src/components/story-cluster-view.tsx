@@ -3,6 +3,7 @@ import {
   heatByType,
   sourceTypeLabel,
   type Catalog,
+  type CoverageState,
   type StoryCluster,
 } from "@parallel/shared";
 import { Badge } from "@/components/ui/badge";
@@ -29,8 +30,9 @@ export function StoryClusterView({
   const items = [...cluster.items].sort((a, b) => a.publishedAt.localeCompare(b.publishedAt));
   const heat = heatByType(cluster, sources);
   const headlines = new Set(items.map((item) => item.headline[lang].trim()));
-  const filteredIds = new Set(cluster.filtered.map((item) => item.sourceId));
   const coveredIds = new Set(items.map((item) => item.sourceId));
+  const stateById = new Map(cluster.coverage?.map((entry) => [entry.sourceId, entry.state]));
+  const hasFiltered = cluster.filtered.length > 0;
 
   return (
     <article className="space-y-10">
@@ -53,7 +55,7 @@ export function StoryClusterView({
 
       <section aria-labelledby="heat-heading" className="space-y-3">
         <SectionKicker index="01" id="heat-heading" title={c.heatTitle} />
-        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-4 xl:grid-cols-7">
           {SOURCE_TYPES.map((type) => (
             <li key={type} className="bg-card px-3 py-3">
               <p className="text-xs text-muted-foreground">{textOf(lang, sourceTypeLabel[type])}</p>
@@ -125,19 +127,20 @@ export function StoryClusterView({
         <ul className="divide-y overflow-hidden rounded-lg border bg-card">
           {SOURCE_TYPES.map((type) => {
             const ofType = sources.filter((source) => source.type === type);
-            const covered = ofType.filter((source) => coveredIds.has(source.id));
-            const missing = ofType.filter(
-              (source) => !coveredIds.has(source.id) && !filteredIds.has(source.id),
-            );
+            const namesFor = (state: CoverageState) =>
+              ofType
+                .filter((source) => coverageStateOf(source.id, stateById, coveredIds) === state)
+                .map((source) => textOf(lang, source.name));
             return (
-              <li key={type} className="grid gap-3 px-4 py-4 sm:grid-cols-[11rem_1fr_1fr] sm:items-start">
+              <li key={type} className="grid gap-3 px-4 py-4 lg:grid-cols-[9rem_1fr_1fr_1fr] lg:items-start">
                 <SourceTypeBadge type={type} lang={lang} />
                 {ofType.length === 0 ? (
-                  <p className="text-sm text-muted-foreground sm:col-span-2">{c.noneOfType}</p>
+                  <p className="text-sm text-muted-foreground lg:col-span-3">{c.noneOfType}</p>
                 ) : (
                   <>
-                    <NameList label={c.covered} names={covered.map((source) => textOf(lang, source.name))} empty={c.none} lang={lang} />
-                    <NameList label={c.didNotCover} names={missing.map((source) => textOf(lang, source.name))} empty={c.none} lang={lang} />
+                    <NameList label={c.seen} names={namesFor("seen")} empty={c.none} lang={lang} />
+                    <NameList label={c.notSeen} names={namesFor("not_seen")} empty={c.none} lang={lang} />
+                    <NameList label={c.unverified} names={namesFor("unverified")} empty={c.none} lang={lang} />
                   </>
                 )}
               </li>
@@ -146,6 +149,7 @@ export function StoryClusterView({
         </ul>
       </section>
 
+      {hasFiltered ? (
       <section aria-labelledby="filtered-heading" className="space-y-3">
         <SectionKicker index="04" id="filtered-heading" title={c.filteredTitle} />
         <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{c.filteredNote}</p>
@@ -187,11 +191,12 @@ export function StoryClusterView({
           </ul>
         )}
       </section>
+      ) : null}
 
       <Separator />
 
       <section aria-labelledby="sources-heading" className="space-y-3">
-        <SectionKicker index="05" id="sources-heading" title={`${c.sourcesTitle} · ${sources.length}`} />
+        <SectionKicker index={hasFiltered ? "05" : "04"} id="sources-heading" title={`${c.sourcesTitle} · ${sources.length}`} />
         <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
           {c.sourcesNote}{" "}
           <code className="rounded bg-muted px-1.5 py-0.5 text-[0.85em]">{catalogFile}</code>
@@ -222,6 +227,16 @@ export function StoryClusterView({
       </section>
     </article>
   );
+}
+
+function coverageStateOf(
+  sourceId: string,
+  states: Map<string, CoverageState>,
+  coveredIds: Set<string>,
+): CoverageState {
+  const listed = states.get(sourceId);
+  if (listed) return listed;
+  return coveredIds.has(sourceId) ? "seen" : "not_seen";
 }
 
 function SectionKicker({ index, id, title }: { index: string; id: string; title: string }) {

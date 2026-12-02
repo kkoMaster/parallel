@@ -1,43 +1,33 @@
 import { serve } from "@hono/node-server";
-import { Hono } from "hono";
-import { cors } from "hono/cors";
-import { secureHeaders } from "hono/secure-headers";
 import { StaticCatalogAdapter } from "./adapter";
 import { sampleCatalog } from "./catalog";
+import { loadSourcesFile } from "./ingest/config";
+import { FeedCatalogAdapter } from "./ingest/feed-adapter";
+import { resolveRepoPath } from "./ingest/paths";
 import { assertCatalog } from "./invariants";
+import { createApp } from "./server";
+import type { ServingAdapter } from "./serving";
 
 assertCatalog(sampleCatalog);
 
-const adapter = new StaticCatalogAdapter(sampleCatalog);
-const app = new Hono();
+const config = loadSourcesFile();
+const adapter: ServingAdapter =
+  config.mode === "feeds"
+    ? new FeedCatalogAdapter(config, resolveRepoPath(process.env.FEED_STORE ?? "data/feed-store.json"))
+    : new StaticCatalogAdapter(sampleCatalog);
 
-app.use(
-  "*",
-  secureHeaders({
-    crossOriginResourcePolicy: "cross-origin",
-  }),
-);
-app.use("*", cors());
-
-app.get("/health", (c) => c.json({ ok: true }));
-
-app.get("/v1/catalog", async (c) => {
-  const catalog = await adapter.load();
-  return c.json(catalog);
-});
-
-app.notFound((c) => c.json({ error: "not_found" }, 404));
+if (adapter instanceof FeedCatalogAdapter) adapter.start();
 
 const port = readPort(process.env.API_PORT ?? "4317");
 
 serve(
   {
-    fetch: app.fetch,
+    fetch: createApp(adapter).fetch,
     hostname: "0.0.0.0",
     port,
   },
   (info) => {
-    console.log(`Parallel API  http://127.0.0.1:${info.port}`);
+    console.log(`Parallel API  http://127.0.0.1:${info.port}  mode=${config.mode}`);
   },
 );
 

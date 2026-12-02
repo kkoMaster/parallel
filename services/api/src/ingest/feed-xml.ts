@@ -1,0 +1,220 @@
+import { plainFragment } from "./text";
+
+export type ParsedFeedItem = {
+  guid: string;
+  url: string;
+  title: string;
+  excerpt: string;
+  publishedAt: string | null;
+};
+
+export type ParsedFeed = {
+  kind: "rss" | "atom" | "unknown";
+  items: ParsedFeedItem[];
+};
+
+type Element = {
+  name: string;
+  attrs: Record<string, string>;
+  inner: string;
+};
+
+const TITLE_MAX = 300;
+
+/**
+ * Read RSS 2.0 or Atom into metadata.
+ * Description/summary is the excerpt. content:encoded is used only when those
+ * are missing, and only as a short plain-text fragment. The raw document is not returned.
+ */
+export function parseFeedXml(xml: string): ParsedFeed {
+  const source = xml.replace(/^\uFEFF/, "");
+  const kind = detectKind(source);
+  const tag = kind === "atom" ? "entry" : "item";
+  if (kind === "unknown") return { kind, items: [] };
+  const blocks = extractBlocks(source, tag);
+  const items: ParsedFeedItem[] = [];
+  for (const block of blocks) {
+    const item = readItem(block, kind);
+    if (item) items.push(item);
+  }
+  return { kind, items };
+}
+
+export function toIso(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const time = Date.parse(trimmed);
+  if (Number.isNaN(time)) return null;
+  return new Date(time).toISOString();
+}
+
+function detectKind(xml: string): ParsedFeed["kind"] {
+  const head = xml.slice(0, 2000).toLowerCase();
+  if (head.includes("<feed") || head.includes(":feed")) return "atom";
+  if (head.includes("<rss") || head.includes("<channel") || head.includes("<rdf:rdf")) return "rss";
+  if (xml.toLowerCase().includes("<entry")) return "atom";
+  if (xml.toLowerCase().includes("<item")) return "rss";
+  return "unknown";
+}
+
+function readItem(block: string, kind: ParsedFeed["kind"]): ParsedFeedItem | null {
+  const elements = topLevelElements(block);
+  const title = plainFragment(textOf(elements, ["title"]), TITLE_MAX);
+  if (!title) return null;
+  const url = kind === "atom" ? atomLink(elements) : textOf(elements, ["link"]);
+  if (!isHttp(url)) return null;
+  const guidRaw = textOf(elements, ["guid", "id"]);
+  const guid = guidRaw.trim() || url;
+  const publishedAt = toIso(textOf(elements, ["pubdate", "published", "updated", "date"]));
+  const description = textOf(elements, ["description", "summary"]);
+  const fallback = description.trim() ? "" : textOf(elements, ["encoded", "content"]);
+  const excerpt = plainFragment(description.trim() ? description : fallback);
+  return { guid, url: url.trim(), title, excerpt, publishedAt };
+}
+
+function textOf(elements: Element[], names: string[]): string {
+  const wanted = new Set(names);
+  for (const element of elements) {
+    if (wanted.has(element.name)) return element.inner;
+  }
+  return "";
+}
+
+function atomLink(elements: Element[]): string {
+  const links = elements.filter((element) => element.name === "link");
+  const ranked = [...links].sort((a, b) => linkRank(a) - linkRank(b));
+  for (const link of ranked) {
+    const href = link.attrs.href ?? "";
+    if (isHttp(href)) return href;
+    if (isHttp(link.inner)) return link.inner.trim();
+  }
+  return "";
+}
+
+function linkRank(link: Element): number {
+  const rel = (link.attrs.rel ?? "alternate").toLowerCase();
+  if (rel === "alternate") return 0;
+  if (rel === "self" || rel === "enclosure" || rel === "replies") return 2;
+  return 1;
+}
+
+function isHttp(value: string): boolean {
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function topLevelElements(block: string): Element[] {
+  const elements: Element[] = [];
+  let index = 0;
+  while (index < block.length) {
+    const next = findSpecial(block, index);
+    if (!next || next.kind === "end") break;
+    if (next.kind !== "start") {
+      index = next.end;
+      continue;
+    }
+    const parsed = readElement(block, next.start);
+    if (!parsed) break;
+    elements.push(parsed.element);
+    index = parsed.end;
+  }
+  return elements;
+}
+
+function extractBlocks(xml: string, tag: string): string[] {
+  const blocks: string[] = [];
+  let index = 0;
+  while (index < xml.length) {
+    const next = findSpecial(xml, index);
+    if (!next) break;
+    if (next.kind === "start" && localName(xml.slice(next.start, next.tagEnd)) === tag) {
+      const parsed = readElement(xml, next.start);
+      if (!parsed) break;
+      blocks.push(parsed.element.inner);
+      index = parsed.end;
+      continue;
+    }
+    index = next.end;
+  }
+  return blocks;
+}
+
+type Special =
+  | { kind: "start" | "end" | "skip"; start: number; end: number; tagEnd: number };
+
+function findSpecial(source: string, from: number): Special | null {
+  let index = from;
+  while (index < source.length) {
+    const start = source.indexOf("<", index);
+    if (start < 0) return null;
+    if (source.startsWith("<!--", start)) {
+      const end = source.indexOf("-->", start + 4);
+      return { kind: "skip", start, end: end < 0 ? source.length : end + 3, tagEnd: start };
+    }
+    if (source.startsWith("<![CDATA[", start)) {
+      const end = source.indexOf("]]>", start + 9);
+      return { kind: "skip", start, end: end < 0 ? source.length : end + 3, tagEnd: start };
+    }
+    if (source.startsWith("<!", start) || source.startsWith("<?", start)) {
+      const end = source.indexOf(">", start + 2);
+      return { kind: "skip", start, end: end < 0 ? source.length : end + 1, tagEnd: start };
+    }
+    const tagEnd = source.indexOf(">", start + 1);
+    if (tagEnd < 0) return null;
+    const kind = source[start + 1] === "/" ? "end" : "start";
+    return { kind, start, end: tagEnd + 1, tagEnd: tagEnd + 1 };
+  }
+  return null;
+}
+
+function readElement(source: string, start: number): { element: Element; end: number } | null {
+  const tagEnd = source.indexOf(">", start + 1);
+  if (tagEnd < 0) return null;
+  const startTag = source.slice(start, tagEnd + 1);
+  const name = localName(startTag);
+  const attrs = parseAttrs(startTag);
+  if (startTag.endsWith("/>") || name === "") {
+    return { element: { name, attrs, inner: "" }, end: tagEnd + 1 };
+  }
+  let depth = 1;
+  let index = tagEnd + 1;
+  while (index < source.length && depth > 0) {
+    const next = findSpecial(source, index);
+    if (!next) return null;
+    if (next.kind === "start" && localName(source.slice(next.start, next.tagEnd)) === name) {
+      depth += 1;
+    } else if (next.kind === "end" && localName(source.slice(next.start, next.tagEnd)) === name) {
+      depth -= 1;
+      if (depth === 0) {
+        return {
+          element: { name, attrs, inner: source.slice(tagEnd + 1, next.start) },
+          end: next.end,
+        };
+      }
+    }
+    index = next.end;
+  }
+  return null;
+}
+
+function localName(tag: string): string {
+  const raw = tag.replace(/^<\/?/, "").replace(/\/?>$/, "").trim().split(/\s+/)[0] ?? "";
+  const colon = raw.lastIndexOf(":");
+  const name = colon >= 0 ? raw.slice(colon + 1) : raw;
+  return name.toLowerCase();
+}
+
+function parseAttrs(startTag: string): Record<string, string> {
+  const attrs: Record<string, string> = {};
+  const pattern = /([:\w-]+)\s*=\s*("([^"]*)"|'([^']*)')/g;
+  for (const match of startTag.matchAll(pattern)) {
+    const key = match[1]?.toLowerCase();
+    if (!key) continue;
+    attrs[key] = (match[3] ?? match[4] ?? "").trim();
+  }
+  return attrs;
+}

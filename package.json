@@ -13,6 +13,7 @@
     "dev:api": "npm run dev -w @parallel/api",
     "dev:web": "npm run dev -w @parallel/web",
     "check": "npm run check -w @parallel/api",
+    "test": "npm run test -w @parallel/api",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint -w @parallel/web"
   },

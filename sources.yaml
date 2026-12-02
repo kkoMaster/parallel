@@ -1,0 +1,14 @@
+# Parallel feed configuration.
+# 並報的 feed 設定。
+#
+# mode: sample  → serve the fictional Hilltown catalog. This is the default.
+#                 `npm run dev` does not fetch anything.
+# mode: feeds   → poll only the public RSS/Atom URLs listed under sources.
+#
+# Copy patterns from sources.example.yaml. Do not put article text or a real outlet roster here.
+# An outlet with no public RSS can omit `feed`; it still appears in the coverage table.
+# Restart the API after you edit it (save does not reload this file by itself).
+
+mode: sample
+
+sources: []

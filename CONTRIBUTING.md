@@ -41,16 +41,17 @@ Use the Source Control panel in VS Code or Cursor if you prefer it to the git CL
 | Change | Place |
 | --- | --- |
 | Sample sources, headlines, excerpts, links | `services/api/src/catalog.ts` |
+| Operator RSS/Atom config (not a real roster) | `sources.yaml`, with `sources.example.yaml` as the shape |
 | Rules the catalog must follow | `services/api/src/invariants.ts` |
 | Shared types, heat counting | `packages/shared/src/index.ts` |
 | HTTP API | `services/api/src/index.ts` |
 | Page layout and copy | `apps/web/src/components/`, `apps/web/src/lib/copy.ts` |
 
-Put a new source adapter behind `CatalogAdapter` in `packages/shared`. Keep `StaticCatalogAdapter` working so `npm run dev` still shows the sample.
+Put a new source adapter behind `CatalogAdapter` in `packages/shared`. Keep `StaticCatalogAdapter` working so `npm run dev` still shows the sample when `sources.yaml` is `mode: sample`.
 
 ### Catalog rules
 
-- Source type is only `government`, `public_broadcaster`, `newspaper`, or `independent_media`.
+- Source type is only `government`, `public_broadcaster`, `commercial_broadcaster`, `newspaper`, `digital_news_platform`, `independent_media`, or `aggregator`.
 - Do not add political-lean or spectrum fields. `npm run check` rejects names such as `lean` and `spectrum`.
 - Do not paste a full article into the catalog, a commit, or a fixture. An excerpt must stay at or under 280 characters in each language.
 - One source appears once per story. Merge duplicates instead of listing them twice.
@@ -110,16 +111,17 @@ npm run lint
 | 改什麼 | 放哪 |
 | --- | --- |
 | 樣本來源、標題、短摘、連結 | `services/api/src/catalog.ts` |
+| 自架者的 RSS／Atom 設定（不是真實名單） | `sources.yaml`，格式見 `sources.example.yaml` |
 | 目錄必須遵守的規則 | `services/api/src/invariants.ts` |
 | 共用型別、熱度計算 | `packages/shared/src/index.ts` |
 | HTTP API | `services/api/src/index.ts` |
 | 頁面版面和文案 | `apps/web/src/components/`、`apps/web/src/lib/copy.ts` |
 
-新的來源接頭實作 `packages/shared` 裡的 `CatalogAdapter`。請維持 `StaticCatalogAdapter` 可用，讓 `npm run dev` 仍然看得到樣本。
+新的來源接頭實作 `packages/shared` 裡的 `CatalogAdapter`。請維持 `StaticCatalogAdapter` 可用，讓 `sources.yaml` 在 `mode: sample` 時，`npm run dev` 仍然看得到樣本。
 
 ### 目錄規則
 
-- 來源類型只限 `government`、`public_broadcaster`、`newspaper`、`independent_media`。
+- 來源類型只限 `government`、`public_broadcaster`、`commercial_broadcaster`、`newspaper`、`digital_news_platform`、`independent_media`、`aggregator`。
 - 不要加政治傾向或光譜欄位。`npm run check` 會拒絕 `lean`、`spectrum` 這類名稱。
 - 不要把新聞全文貼進目錄、提交或測試資料。每種語言的短摘不得超過 280 字。
 - 同一題裡，一個來源只出現一次。重複稿請合併，不要列兩次。

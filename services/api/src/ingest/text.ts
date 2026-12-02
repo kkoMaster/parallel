@@ -1,0 +1,184 @@
+import { EXCERPT_MAX_CHARS } from "@parallel/shared";
+
+const EN_STOP = new Set([
+  "that",
+  "this",
+  "with",
+  "from",
+  "have",
+  "were",
+  "will",
+  "after",
+  "before",
+  "today",
+  "tomorrow",
+  "three",
+  "weeks",
+  "week",
+  "says",
+  "said",
+  "say",
+  "report",
+  "reports",
+  "update",
+  "live",
+  "closes",
+  "closed",
+  "closing",
+  "close",
+  "opens",
+  "opened",
+  "open",
+  "repairs",
+  "repair",
+  "without",
+  "notice",
+  "during",
+  "their",
+  "they",
+  "them",
+  "been",
+  "into",
+  "over",
+  "under",
+  "about",
+  "would",
+  "could",
+  "should",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+  "morning",
+  "afternoon",
+  "evening",
+  "night",
+  "official",
+  "release",
+  "city",
+  "town",
+  "local",
+  "news",
+  "story",
+  "more",
+  "than",
+  "when",
+  "what",
+  "where",
+  "which",
+  "while",
+  "again",
+  "first",
+  "second",
+  "year",
+  "years",
+  "meets",
+  "meet",
+  "reprint",
+  "republished",
+  "updated",
+]);
+
+/** Shared boilerplate bigrams. Kept out of the overlap count. */
+const CJK_STOP = new Set([
+  "山城",
+  "城市",
+  "市政",
+  "政府",
+  "公布",
+  "表示",
+  "今日",
+  "昨日",
+  "進行",
+  "新聞",
+  "工作",
+  "開始",
+  "將於",
+  "以及",
+  "本港",
+  "香港",
+]);
+
+const HEADS = ["bridge", "school", "tunnel", "street", "river", "market", "station", "ferry"];
+
+export function truncateChars(value: string, max: number): string {
+  if (value.length <= max) return value;
+  let end = max - 1;
+  const before = value.charCodeAt(end - 1);
+  if (before >= 0xd800 && before <= 0xdbff) end -= 1;
+  if (end < 1) return value.slice(0, max);
+  return `${value.slice(0, end)}…`;
+}
+
+export function stripHtml(value: string): string {
+  return value
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<\/p>/gi, " ")
+    .replace(/<[^>]+>/g, " ");
+}
+
+export function decodeEntities(value: string): string {
+  const withoutCdata = value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
+  return withoutCdata
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_match, digits: string) => fromCodePoint(Number(digits)))
+    .replace(/&#x([0-9a-f]+);/gi, (_match, hex: string) => fromCodePoint(Number.parseInt(hex, 16)))
+    .replace(/&amp;/g, "&");
+}
+
+export function plainFragment(value: string, max = EXCERPT_MAX_CHARS): string {
+  const plain = stripHtml(decodeEntities(value)).replace(/\s+/g, " ").trim();
+  return truncateChars(plain, max);
+}
+
+/** Shared distinctive tokens. 0 means the titles should not be treated as the same story. */
+export function titleOverlap(left: string, right: string): number {
+  const a = tokenSet(left);
+  const b = tokenSet(right);
+  let shared = 0;
+  for (const token of a) {
+    if (b.has(token)) shared += 1;
+  }
+  return shared >= 2 ? shared : 0;
+}
+
+export function tokenSet(value: string): Set<string> {
+  const tokens = new Set<string>();
+  const source = value.normalize("NFKC").toLowerCase();
+  const parts = source.match(/[a-z0-9]+|[\u3400-\u9fff]+/g) ?? [];
+  for (const part of parts) {
+    if (/^[a-z0-9]+$/.test(part)) {
+      if (part.length < 4 || EN_STOP.has(part)) continue;
+      tokens.add(part);
+      if (part.length >= 8) {
+        for (const head of HEADS) {
+          if (part.endsWith(head) && part !== head) tokens.add(head);
+        }
+      }
+      continue;
+    }
+    const chars = Array.from(part);
+    for (let index = 0; index < chars.length - 1; index += 1) {
+      const bigram = `${chars[index]}${chars[index + 1]}`;
+      if (!CJK_STOP.has(bigram)) tokens.add(bigram);
+    }
+  }
+  return tokens;
+}
+
+function fromCodePoint(code: number): string {
+  if (!Number.isInteger(code) || code < 0 || code > 0x10ffff) return "";
+  try {
+    return String.fromCodePoint(code);
+  } catch {
+    return "";
+  }
+}

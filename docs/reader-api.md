@@ -14,6 +14,8 @@ This cut leads with original headlines and a coverage table. `summary` is a shor
 | GET | `/v1/sources` | operator view from the catalog or `sources.yaml` (`mode`, `sources`, `feeds`). Unchanged. |
 | GET | `/v1/events` | `{ "events", "sources" }` projected from that same catalog |
 | GET | `/v1/events/:id` | `ReaderEventDetail` |
+| GET | `/v1/events/:id/filtered` | filtered advertorials for that event. Not included in the event list or the detail payload. |
+| GET | `/v1/filtered` | every filtered advertorial on this instance, for the operator settings page. |
 | PATCH | `/v1/sources/:id` | name, type, or enabled override for an id that already exists. Does not edit `sources.yaml`. |
 | DELETE | `/v1/source-settings` | clears those overrides |
 
@@ -40,6 +42,8 @@ These live in `services/api/src/reader-draft.ts` until a fetcher exists. They ar
 
 `title` is a string in `language` (`zh-Hant` or `en`). An English-language source is sent as its English headline. The reader does not send the other language as a stand-in.
 
+`zh_summary` is a Traditional Chinese summary for an English-language source, copied from that item's excerpt when the text is already Chinese. It is null when there is no reliable Traditional Chinese summary. The API does not translate it. Chinese sources send null.
+
 List previews are the three latest original headlines by `published_at`. The detail table lists every seen headline, earliest first.
 
 ## Coverage
@@ -48,7 +52,7 @@ List previews are the three latest original headlines by `published_at`. The det
 
 Each row status is the catalog state: `seen`, `not_seen`, or `unverified`. In sample mode every configured source counts as checked, so a missing item is `not_seen`. In feeds mode a failed, skipped, or not-yet-polled feed is `unverified`, never `not_seen`.
 
-`total` counts enabled sources on this instance, minus advertorials filtered out of that event. Those items are not in `headlines`, not in `coverage`, and not in the list previews. `not_seen` only means this instance has not received the item.
+`total` counts enabled sources on this instance, minus advertorials filtered out of that event. Those items are not in `headlines`, not in `coverage`, and not in the list previews. `not_seen` only means this instance has not received the item. A general reader loads them only from `GET /v1/events/:id/filtered` after opening the advanced option. Operators and self-hosters can read `GET /v1/filtered`. Neither route stores article text.
 
 ## Summary and claims
 
@@ -81,6 +85,8 @@ A disabled source leaves the denominator. Fetch times are not editable on this r
 | GET | `/v1/sources` | 目錄或 `sources.yaml` 的營運視圖（`mode`、`sources`、`feeds`）。不改。 |
 | GET | `/v1/events` | 從同一份目錄投影的 `{ "events", "sources" }` |
 | GET | `/v1/events/:id` | `ReaderEventDetail` |
+| GET | `/v1/events/:id/filtered` | 該則已過濾的軟文。不在事件列表，也不在詳情主體裡。 |
+| GET | `/v1/filtered` | 這個執行個體全部已過濾軟文，供來源設定頁使用。 |
 | PATCH | `/v1/sources/:id` | 只覆寫已經存在的來源的名稱、類型或啟用狀態。不改 `sources.yaml`。 |
 | DELETE | `/v1/source-settings` | 清除那些覆寫 |
 
@@ -107,6 +113,8 @@ PATCH 和 DELETE 寫入 `data/reader-source-settings.json`。該檔不進 git，
 
 `title` 是 `language`（`zh-Hant` 或 `en`）下的原標題字串。英文來源送出英文原標題。讀者介面不以另一種語言的譯文代替。
 
+`zh_summary` 是英文來源的繁體中文摘要，只在短摘本來就是中文時，從該則短摘抄過來。沒有可靠的繁體摘要時是 null。介面不另寫譯文。中文來源送 null。
+
 列表預覽是按 `published_at` 最新的三則原標題。詳情表列出全部已見標題，由早到晚。
 
 ## 覆蓋
@@ -115,7 +123,7 @@ PATCH 和 DELETE 寫入 `data/reader-source-settings.json`。該檔不進 git，
 
 每一列的狀態就是目錄的三態：`seen`、`not_seen`、`unverified`。sample 模式把已設定的來源都當成已核對，所以沒有稿件是 `not_seen`。feeds 模式裡，失敗、略過或尚未輪詢是 `unverified`，不會寫成 `not_seen`。
 
-`total` 是這個執行個體已啟用的來源，再扣掉該題被濾掉的軟文。那些項目不在 `headlines`、不在 `coverage`、也不在列表預覽裡。`not_seen` 只表示這個執行個體尚未收到。
+`total` 是這個執行個體已啟用的來源，再扣掉該題被濾掉的軟文。那些項目不在 `headlines`、不在 `coverage`、也不在列表預覽裡。`not_seen` 只表示這個執行個體尚未收到。一般使用者要打開進階選項，才會讀 `GET /v1/events/:id/filtered`。營運者與自行架設者可讀 `GET /v1/filtered`。兩條路由都不存放全文。
 
 ## 摘要和說法
 

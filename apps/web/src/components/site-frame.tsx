@@ -46,7 +46,13 @@ export function SiteFrame({ children }: { children: ReactNode }) {
         </div>
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 pb-4 sm:px-6">
           <Suspense fallback={<div className="min-h-11" />}>
-            <SiteNav label={c.navLabel} events={c.navEvents} sources={c.navSources} settings={c.navSettings} />
+            <SiteNav
+              label={c.navLabel}
+              events={c.navEvents}
+              sources={c.navSources}
+              about={c.navAbout}
+              settings={c.navSettings}
+            />
           </Suspense>
           <p className="text-sm text-muted-foreground">{c.volunteerLine}</p>
           <div className="mast-rule" aria-hidden="true" />
@@ -70,17 +76,20 @@ function SiteNav({
   label,
   events,
   sources,
+  about,
   settings,
 }: {
   label: string;
   events: string;
   sources: string;
+  about: string;
   settings: string;
 }) {
   const pathname = usePathname();
   const links = [
     { href: "/", label: events, current: pathname === "/" || pathname.startsWith("/events") },
     { href: "/sources", label: sources, current: pathname === "/sources" },
+    { href: "/about", label: about, current: pathname === "/about" },
     { href: "/settings/sources", label: settings, current: pathname.startsWith("/settings") },
   ];
 

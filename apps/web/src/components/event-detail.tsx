@@ -3,14 +3,17 @@
 import {
   SOURCE_TYPES,
   originalText,
+  reliableTraditionalSummary,
   sourceTypeLabel,
   type ReaderCoverageRow,
   type ReaderEventDetail,
+  type ReaderHeadline,
 } from "@parallel/shared";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { CoverageMarks } from "@/components/coverage-marks";
+import { AdvancedFiltered } from "@/components/filtered-items";
 import { HongKongTime } from "@/components/hong-kong-time";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/reader-state";
 import { copy, textOf, type Copy, type Lang } from "@/lib/reader-copy";
@@ -68,6 +71,7 @@ export function EventDetail() {
       </div>
 
       <LaterSlots event={event} lang={lang} copy={c} />
+      <AdvancedFiltered eventId={event.id} lang={lang} />
     </article>
   );
 }
@@ -87,70 +91,83 @@ function HeadlineTable({
         {c.headlinesTitle}
       </h2>
       <p className="text-sm leading-6 text-muted-foreground">{c.headlinesNote}</p>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[44rem] border-collapse text-left text-sm">
-          <caption className="sr-only">{c.headlinesTitle}</caption>
-          <thead>
-            <tr className="border-b border-border text-xs text-muted-foreground">
-              <th scope="col" className="py-2 pr-3 font-medium">
-                {c.columnType}
-              </th>
-              <th scope="col" className="py-2 pr-3 font-medium">
-                {c.columnSource}
-              </th>
-              <th scope="col" className="py-2 pr-3 font-medium">
-                {c.columnTitle}
-              </th>
-              <th scope="col" className="py-2 pr-3 font-medium">
-                {c.columnPublished}
-              </th>
-              <th scope="col" className="py-2 pr-3 font-medium">
-                {c.columnDiscovered}
-              </th>
-              <th scope="col" className="py-2 font-medium">
-                {c.columnAction}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {event.headlines.map((item) => (
-                <tr key={item.source_id} className="border-b border-border align-top">
-                  <td className="py-3 pr-3 whitespace-nowrap">{textOf(lang, sourceTypeLabel[item.source_type])}</td>
-                  <td className="py-3 pr-3 font-medium">{textOf(lang, item.name)}</td>
-                  <td className="py-3 pr-3">
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-serif text-base leading-snug underline decoration-border underline-offset-4 hover:decoration-foreground"
-                    >
-                      <span lang={item.language}>{item.title}</span>
-                    </a>
-                  </td>
-                  <td className="py-3 pr-3 whitespace-nowrap">
-                    <HongKongTime iso={item.published_at} lang={lang} />
-                  </td>
-                  <td className="py-3 pr-3 whitespace-nowrap">
-                    {item.discovered_at ? <HongKongTime iso={item.discovered_at} lang={lang} /> : c.noRecord}
-                  </td>
-                  <td className="py-3 whitespace-nowrap">
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center font-medium underline decoration-border underline-offset-4"
-                    >
-                      {c.openOriginal}
-                      <span aria-hidden="true"> ↗</span>
-                    </a>
-                  </td>
-                </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ol className="divide-y border-y border-border">
+        {event.headlines.map((item) => (
+          <HeadlineRow key={item.source_id} item={item} lang={lang} copy={c} />
+        ))}
+      </ol>
     </section>
   );
+}
+
+function HeadlineRow({ item, lang, copy: c }: { item: ReaderHeadline; lang: Lang; copy: Copy }) {
+  return (
+    <li className="grid gap-2 py-4 text-sm sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-4">
+      <div className="space-y-1">
+        <p>
+          <span className="text-muted-foreground sm:sr-only">{c.columnType} </span>
+          {textOf(lang, sourceTypeLabel[item.source_type])}
+        </p>
+        <p className="font-medium">
+          <span className="font-normal text-muted-foreground sm:sr-only">{c.columnSource} </span>
+          {textOf(lang, item.name)}
+        </p>
+      </div>
+      <div className="min-w-0 space-y-1">
+        {item.language === "en" ? <p className="text-xs text-muted-foreground">{c.englishTitleLabel}</p> : null}
+        <a
+          href={item.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block font-serif text-lg leading-snug underline decoration-border underline-offset-4 hover:decoration-foreground"
+        >
+          <span lang={item.language}>{item.title}</span>
+        </a>
+        <EnglishSummary item={item} copy={c} showAbsence />
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
+          <span>
+            {c.columnPublished} <HongKongTime iso={item.published_at} lang={lang} />
+          </span>
+          <span>
+            {c.columnDiscovered}{" "}
+            {item.discovered_at ? <HongKongTime iso={item.discovered_at} lang={lang} /> : c.noRecord}
+          </span>
+        </p>
+        <p>
+          <a
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center font-medium text-foreground underline decoration-border underline-offset-4"
+          >
+            {c.openOriginal}
+            <span aria-hidden="true"> ↗</span>
+          </a>
+        </p>
+      </div>
+    </li>
+  );
+}
+
+function EnglishSummary({
+  item,
+  copy: c,
+  showAbsence,
+}: {
+  item: { language?: string; zh_summary: string | null };
+  copy: Copy;
+  showAbsence: boolean;
+}) {
+  if (item.language !== "en") return null;
+  if (item.zh_summary) {
+    return (
+      <p className="text-sm leading-6">
+        <span className="text-muted-foreground">{c.zhSummaryLabel}</span> {item.zh_summary}
+      </p>
+    );
+  }
+  if (!showAbsence) return null;
+  return <p className="text-sm leading-6 text-muted-foreground">{c.noZhSummary}</p>;
 }
 
 function CoverageTable({
@@ -169,7 +186,7 @@ function CoverageTable({
       </h2>
       <p className="text-sm leading-6">{c.coverageNote(event.total)}</p>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[18rem] border-collapse text-left text-sm">
+        <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">{c.coverageTitle}</caption>
           <thead>
             <tr className="border-b border-border text-xs text-muted-foreground">
@@ -197,7 +214,15 @@ function CoverageTable({
                     </td>
                   </tr>
                 ) : (
-                  rows.map((row) => <CoverageRow key={row.source_id} row={row} lang={lang} copy={c} />)
+                  rows.map((row) => (
+                    <CoverageRow
+                      key={row.source_id}
+                      row={row}
+                      lang={lang}
+                      copy={c}
+                      url={event.headlines.find((item) => item.source_id === row.source_id)?.url}
+                    />
+                  ))
                 )}
               </tbody>
             );
@@ -208,12 +233,33 @@ function CoverageTable({
   );
 }
 
-function CoverageRow({ row, lang, copy: c }: { row: ReaderCoverageRow; lang: Lang; copy: Copy }) {
+function CoverageRow({
+  row,
+  lang,
+  copy: c,
+  url,
+}: {
+  row: ReaderCoverageRow;
+  lang: Lang;
+  copy: Copy;
+  url?: string;
+}) {
   return (
     <tr className="border-b border-border align-top">
       <td className="py-2.5 pr-3">{textOf(lang, row.name)}</td>
       <td className="py-2.5">
-        <span className={row.status === "seen" ? "font-medium" : undefined}>{c.status[row.status]}</span>
+        <span className={row.status === "seen" ? "font-medium" : "text-muted-foreground"}>{c.status[row.status]}</span>
+        {row.status === "seen" && url ? (
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 flex min-h-11 items-center font-medium underline decoration-border underline-offset-4"
+          >
+            {c.openOriginal}
+            <span aria-hidden="true"> ↗</span>
+          </a>
+        ) : null}
       </td>
     </tr>
   );
@@ -228,18 +274,17 @@ function LaterSlots({
   lang: Lang;
   copy: Copy;
 }) {
-  const summaryText = textOf(lang, event.summary).trim();
   return (
-    <div className="grid gap-4 border-t border-border pt-6 md:grid-cols-2">
-      <section id="summary-slot" data-slot="summary" aria-labelledby="summary-heading" className="rounded-lg border border-dashed border-border px-4 py-3">
+    <div className="grid gap-4 border-t border-border pt-6 lg:grid-cols-2">
+      <section id="summary-slot" data-slot="summary" aria-labelledby="summary-heading" className="rounded-lg border border-border bg-card px-4 py-4">
         <h2 id="summary-heading" className="font-serif text-xl">
           {c.summaryTitle}
         </h2>
-        <p className="mt-2 text-sm leading-6">{summaryText || c.summarySlot}</p>
+        <SummaryBody event={event} lang={lang} copy={c} />
         <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.summaryLinks}</p>
         <OriginalLinks event={event} lang={lang} copy={c} />
       </section>
-      <section id="claims-slot" data-slot="claims" aria-labelledby="claims-heading" className="rounded-lg border border-dashed border-border px-4 py-3">
+      <section id="claims-slot" data-slot="claims" aria-labelledby="claims-heading" className="rounded-lg border border-border bg-card px-4 py-4">
         <h2 id="claims-heading" className="font-serif text-xl">
           {c.claimsTitle}
         </h2>
@@ -250,15 +295,14 @@ function LaterSlots({
             <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.claimsNote}</p>
             <ul className="mt-3 space-y-4">
               {event.claims.map((claim) => (
-                <li key={claim.id} className="space-y-2 text-sm leading-6">
+                <li key={claim.id} className="space-y-3 text-sm leading-6">
                   {claim.source_ids.map((sourceId) => {
                     const item = event.headlines.find((headline) => headline.source_id === sourceId);
                     const name = item ? textOf(lang, item.name) : sourceId;
-                    const line = item ? originalText(item.language, claim.text) : textOf(lang, claim.text);
                     return (
                       <div key={sourceId} className="space-y-1">
                         <p className="font-medium">{name}</p>
-                        <p lang={item?.language}>{line}</p>
+                        <ClaimWording item={item} text={claim.text} copy={c} />
                         {item ? (
                           <a
                             href={item.url}
@@ -281,6 +325,67 @@ function LaterSlots({
       </section>
     </div>
   );
+}
+
+function SummaryBody({ event, lang, copy: c }: { event: ReaderEventDetail; lang: Lang; copy: Copy }) {
+  const zh = reliableTraditionalSummary(event.summary.zhHant);
+  const en = event.summary.en.trim();
+  const enIsChinese = Boolean(zh) && en === zh;
+  if (lang === "zhHant") {
+    if (zh) return <p className="mt-2 text-base leading-7">{zh}</p>;
+    return (
+      <div className="mt-2 space-y-2">
+        <p className="text-sm leading-6">{c.noZhSummary}</p>
+        {en ? (
+          <p className="text-sm leading-6">
+            <span className="text-muted-foreground">{c.originalWording}</span> <span lang="en">{en}</span>
+          </p>
+        ) : (
+          <p className="text-sm leading-6">{c.summarySlot}</p>
+        )}
+      </div>
+    );
+  }
+  if (en && !enIsChinese) return <p className="mt-2 text-base leading-7" lang="en">{en}</p>;
+  if (zh) {
+    return (
+      <div className="mt-2 space-y-1">
+        <p className="text-sm text-muted-foreground">{c.zhSummaryLabel}</p>
+        <p className="text-base leading-7">{zh}</p>
+      </div>
+    );
+  }
+  return <p className="mt-2 text-sm leading-6">{c.summarySlot}</p>;
+}
+
+function ClaimWording({
+  item,
+  text,
+  copy: c,
+}: {
+  item: ReaderHeadline | undefined;
+  text: ReaderEventDetail["claims"][number]["text"];
+  copy: Copy;
+}) {
+  if (item?.language === "en") {
+    const zh = reliableTraditionalSummary(text.zhHant);
+    return (
+      <div className="space-y-1">
+        {zh ? (
+          <p>
+            <span className="text-muted-foreground">{c.zhSummaryLabel}</span> {zh}
+          </p>
+        ) : (
+          <p className="text-muted-foreground">{c.noZhSummary}</p>
+        )}
+        <p lang="en">
+          <span className="text-muted-foreground">{c.originalWording}</span> {text.en}
+        </p>
+      </div>
+    );
+  }
+  const line = item ? originalText(item.language, text) : textOf("zhHant", text);
+  return <p lang={item?.language}>{line}</p>;
 }
 
 function OriginalLinks({

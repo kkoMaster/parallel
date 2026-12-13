@@ -80,9 +80,17 @@ function EventCard({ event, lang }: { event: ReaderEventSummary; lang: "zhHant" 
                 rel="noopener noreferrer"
                 className="block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
               >
+                {item.language === "en" ? (
+                  <span className="text-xs text-muted-foreground">{c.englishTitleLabel}</span>
+                ) : null}
                 <span lang={item.language} className="block font-serif text-xl leading-snug text-balance">
                   {item.title}
                 </span>
+                {item.zh_summary ? (
+                  <span className="mt-2 block text-sm leading-6">
+                    <span className="text-muted-foreground">{c.zhSummaryLabel}</span> {item.zh_summary}
+                  </span>
+                ) : null}
                 <span className="mt-1 inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4">
                   {c.openOriginal}
                   <span aria-hidden="true"> ↗</span>

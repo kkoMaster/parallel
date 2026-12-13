@@ -5,7 +5,7 @@ import { readerClaims, sharedSummary, type ClaimSource } from "./claims";
 import { buildCatalog } from "./ingest/build-catalog";
 import type { FeedItem } from "./ingest/cluster";
 import { defaultConfig, type FeedSourceConfig, type IngestConfig } from "./ingest/config";
-import type { Source } from "@parallel/shared";
+import { reliableTraditionalSummary, type Source } from "@parallel/shared";
 
 const line = (zhHant: string, en = zhHant) => ({ zhHant, en });
 
@@ -52,6 +52,18 @@ describe("reader claims", () => {
       claims.map((claim) => claim.id),
       ["headline-daily", "headline-radio"],
     );
+  });
+});
+
+describe("traditional chinese summaries", () => {
+  it("keeps Chinese text and does not treat copied English as a translation", () => {
+    assert.equal(
+      reliableTraditionalSummary("北岸線上走到斑馬線兩端，都有路緣石。"),
+      "北岸線上走到斑馬線兩端，都有路緣石。",
+    );
+    assert.equal(reliableTraditionalSummary("Shops say the hoardings appeared this morning."), null);
+    assert.equal(reliableTraditionalSummary("（這個 feed 項目沒有短摘。）"), null);
+    assert.equal(reliableTraditionalSummary("  "), null);
   });
 });
 

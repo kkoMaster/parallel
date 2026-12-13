@@ -56,6 +56,17 @@ describe("GET /v1/catalog", () => {
       claim.source_ids.includes("northbank-online"),
     );
     assert.equal(english?.text.en, "Northbank Online walked the crossing and found curbs at both ends.");
+    const northbank = event.headlines.find(
+      (row: { source_id: string; language?: string; title?: string; zh_summary?: string | null }) =>
+        row.source_id === "northbank-online",
+    );
+    assert.equal(northbank?.language, "en");
+    assert.equal(northbank?.title, "The diversion never says how a wheelchair gets across");
+    assert.equal(northbank?.zh_summary, "北岸線上走到斑馬線兩端，都有路緣石。");
+    const release = event.headlines.find(
+      (row: { source_id: string; zh_summary?: string | null }) => row.source_id === "hilltown-info",
+    );
+    assert.equal(release?.zh_summary, null);
     assert.equal(JSON.stringify(event).includes("opening-discount"), false);
     assert.equal(JSON.stringify(event).includes("verdict"), false);
   });
@@ -72,5 +83,27 @@ describe("GET /v1/catalog", () => {
     assert.equal(sources.mode, "sample");
     assert.equal(sources.sources.length, sampleCatalog.sources.length);
     assert.equal(JSON.stringify(sources).includes("opening-discount"), false);
+  });
+
+  it("keeps filtered advertorials off the event list and on the advanced route", async () => {
+    const app = createApp(new StaticCatalogAdapter(sampleCatalog));
+    const list = await (await app.request("/v1/events")).json();
+    assert.equal(JSON.stringify(list).includes("opening-discount"), false);
+    const hidden = await app.request("/v1/events/sample-greystone-footbridge/filtered");
+    assert.equal(hidden.status, 200);
+    const body = await hidden.json();
+    assert.equal(body.items.length, 1);
+    assert.equal(body.items[0].source_id, "bridgefront-life");
+    assert.equal(body.items[0].reason, "advertorial");
+    assert.equal(body.items[0].title, "青石天橋旁新舖開幕，維修期間出示此稿可打折");
+    assert.equal(body.items[0].url, "https://example.com/sample/bridgefront-life/opening-discount");
+    assert.equal("body" in body.items[0], false);
+    const ferry = await (await app.request("/v1/events/sample-weekend-ferry/filtered")).json();
+    assert.equal(ferry.items.length, 0);
+    const missing = await app.request("/v1/events/missing-event/filtered");
+    assert.equal(missing.status, 404);
+    const all = await (await app.request("/v1/filtered")).json();
+    assert.equal(all.items.length, 1);
+    assert.equal(all.items[0].event_id, "sample-greystone-footbridge");
   });
 });

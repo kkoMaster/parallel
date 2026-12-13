@@ -85,7 +85,7 @@ docker compose -f docs/ops/drafts/docker-compose.yml up --build
 
 - 已過濾軟文只給營運者與自行架設者檢視，一般使用者須走進階選項。
 
-自行架設時，你是營運者，可以檢視這些項目。給一般使用者看的 `GET /v1/catalog` 不列出它們。樣本裡標成 `advertorial` 的項目留在 `GET /v1/review`。頁面還沒有進階入口；自架者直接開這個路徑即可。
+自行架設時，你是營運者，可以在來源設定頁檢視這些項目，也可以讀 `GET /v1/filtered` 與 `GET /v1/review`。給一般使用者看的事件列表不列出它們。一般使用者要在事件頁打開進階選項，才會讀 `GET /v1/events/:id/filtered`。這些路由只有標題和連結，沒有全文。
 
 ## 日後用設定檔接來源（尚未實作，佔位）
 

@@ -2,6 +2,7 @@
 
 import { SOURCE_TYPES, sourceTypeLabel, type ReaderSource, type SourceType } from "@parallel/shared";
 import { useEffect, useState } from "react";
+import { OperatorFiltered } from "@/components/filtered-items";
 import { HongKongTime } from "@/components/hong-kong-time";
 import { ErrorBlock, LoadingBlock } from "@/components/reader-state";
 import { Button } from "@/components/ui/button";
@@ -131,6 +132,7 @@ export function SourceSettings() {
         </Button>
         {pageMessage ? <p className="text-sm">{pageMessage}</p> : null}
       </header>
+      <OperatorFiltered lang={lang} />
       <ul className="divide-y overflow-hidden rounded-lg border border-border bg-card">
         {sources.map((source) => {
           const draft = drafts[source.id];

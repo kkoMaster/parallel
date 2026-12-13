@@ -3,11 +3,13 @@ import {
   SOURCE_TYPES,
   coverageStates,
   originalText,
+  reliableTraditionalSummary,
   type Catalog,
   type ReaderCoverageCounts,
   type ReaderCoverageRow,
   type ReaderEventDetail,
   type ReaderEventSummary,
+  type ReaderFilteredItem,
   type ReaderHeadline,
   type ReaderSource,
   type Source,
@@ -76,6 +78,7 @@ export function projectEventList(
           name: item.name,
           title: item.title,
           language: item.language,
+          zh_summary: item.zh_summary,
           url: item.url,
           published_at: item.published_at,
         })),
@@ -114,6 +117,8 @@ export function projectEventDetail(
           name: source.name,
           title: originalText(source.language, item.headline),
           language: source.language,
+          zh_summary:
+            source.language === "en" ? reliableTraditionalSummary(item.excerpt.zhHant) : null,
           url: item.url,
           published_at: item.publishedAt,
           discovered_at: discovered[item.sourceId] ?? null,
@@ -159,6 +164,33 @@ export function projectEventDetail(
     coverage,
     ...counts,
   };
+}
+
+/** Advertorial headlines for the advanced option and the operator settings page. */
+export function projectFilteredItems(
+  review: Catalog,
+  sources: readonly ReaderSource[],
+): ReaderFilteredItem[] {
+  const byId = new Map(sources.map((source) => [source.id, source]));
+  const items: ReaderFilteredItem[] = [];
+  for (const cluster of review.clusters) {
+    for (const item of cluster.filtered) {
+      const source = byId.get(item.sourceId);
+      if (!source || item.reason !== "advertorial") continue;
+      items.push({
+        event_id: cluster.id,
+        source_id: source.id,
+        source_type: source.type,
+        name: source.name,
+        title: originalText(source.language, item.headline),
+        language: source.language,
+        url: item.url,
+        published_at: item.publishedAt,
+        reason: "advertorial",
+      });
+    }
+  }
+  return items;
 }
 
 function filteredIdsByEvent(review: Catalog): Map<string, Set<string>> {

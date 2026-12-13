@@ -95,8 +95,11 @@ export function readerDraftErrors(catalog: Catalog, draft: ReaderDraft): string[
   if (northbank?.language !== "en" || northbank.title !== english) {
     errors.push("an English-language source must keep its original English headline");
   }
+  if (northbank?.zh_summary !== "北岸線上走到斑馬線兩端，都有路緣石。") {
+    errors.push("an English source must keep its existing Traditional Chinese summary, not a new translation");
+  }
   const release = footbridge.headlines.find((row) => row.source_id === "hilltown-info");
-  if (!release || release.language !== "zh-Hant" || release.title.startsWith("Release:")) {
+  if (!release || release.language !== "zh-Hant" || release.title.startsWith("Release:") || release.zh_summary !== null) {
     errors.push("a Chinese source must keep its original Chinese headline");
   }
   if (!footbridge.by_type.aggregator || Object.keys(footbridge.by_type).length !== 7) {

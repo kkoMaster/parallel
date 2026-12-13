@@ -55,6 +55,23 @@ export function originalText(language: SourceLanguage | undefined, text: LocaleT
   return text.zhHant === text.en ? text.en : text.zhHant;
 }
 
+const NOT_A_SUMMARY = new Set([
+  "（這個 feed 項目沒有短摘。）",
+  "這一版只並排原標題，不另寫摘要。",
+]);
+
+/**
+ * A Traditional Chinese summary only when the text is already Chinese.
+ * English copied into the Chinese field, and placeholder sentences, are not summaries.
+ * This does not translate anything.
+ */
+export function reliableTraditionalSummary(text: string): string | null {
+  const trimmed = text.trim();
+  if (!trimmed || NOT_A_SUMMARY.has(trimmed)) return null;
+  if (!/\p{Script=Han}/u.test(trimmed)) return null;
+  return trimmed;
+}
+
 export type Source = {
   id: string;
   name: LocaleText;
@@ -219,6 +236,7 @@ export type {
   ReaderCoverageRow,
   ReaderEventDetail,
   ReaderEventSummary,
+  ReaderFilteredItem,
   ReaderHeadline,
   ReaderHeadlinePreview,
   ReaderSource,

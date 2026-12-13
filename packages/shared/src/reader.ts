@@ -41,8 +41,27 @@ export type ReaderHeadlinePreview = {
   /** Original headline in `language`. Not a translation into the other language. */
   title: string;
   language?: SourceLanguage;
+  /**
+   * Traditional Chinese summary for an English-language source, copied from that
+   * item's excerpt when the text is already Chinese. Null when there is none.
+   * Never a generated translation. Chinese sources leave this null.
+   */
+  zh_summary: string | null;
   url: string;
   published_at: string;
+};
+
+/** Filtered advertorial. Headline and link only. Not part of the public event list. */
+export type ReaderFilteredItem = {
+  event_id: string;
+  source_id: string;
+  source_type: SourceType;
+  name: LocaleText;
+  title: string;
+  language?: SourceLanguage;
+  url: string;
+  published_at: string;
+  reason: "advertorial";
 };
 
 export type ReaderHeadline = ReaderHeadlinePreview & {

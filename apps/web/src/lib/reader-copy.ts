@@ -9,6 +9,7 @@ export type Copy = {
   navLabel: string;
   navEvents: string;
   navSources: string;
+  navAbout: string;
   navSettings: string;
   eventsTitle: string;
   seenLine: (seen: number, total: number, independent: number) => string;
@@ -51,6 +52,10 @@ export type Copy = {
   summarySlot: string;
   summarySample: string;
   summaryLinks: string;
+  zhSummaryLabel: string;
+  englishTitleLabel: string;
+  noZhSummary: string;
+  originalWording: string;
   claimsTitle: string;
   claimsSlot: string;
   claimsNote: string;
@@ -58,6 +63,12 @@ export type Copy = {
   excerptNote: string;
   filteredTitle: string;
   filteredNote: string;
+  filteredAdvanced: string;
+  filteredAdvancedLead: string;
+  filteredEmptyEvent: string;
+  filteredEmptyCatalog: string;
+  filteredOperatorLead: string;
+  filteredOpenEvent: string;
   advertorial: string;
   notFoundTitle: string;
   notFoundBody: string;
@@ -98,11 +109,12 @@ export const copy: Record<Lang, Copy> = {
     tagline: "把各來源的原標題並排，並標明這個執行個體有沒有收到",
     samplePill: "樣本資料",
     langLabel: "語言",
-    volunteerLine: "無酬義務計劃。請核對原文。",
+    volunteerLine: "未付費志願、開源項目。請核對原文。",
     fictional: "樣本是虛構的山城市，連結指向 example.com，不是真實報道。",
     navLabel: "頁面",
     navEvents: "事件",
     navSources: "來源",
+    navAbout: "關於",
     navSettings: "來源設定",
     eventsTitle: "事件",
     seenLine: (seen, total, independent) =>
@@ -120,8 +132,8 @@ export const copy: Record<Lang, Copy> = {
     errorHealth: "然後打開健康檢查，應該看到 {\"ok\":true}。",
     retry: "再試一次",
     footer:
-      "並報是無酬的義務計劃，不是新聞機構。請核對各來源的原文。這裡列出原標題和這個執行個體的覆蓋，不存放全文。",
-    footerSample: "樣本寫在 services/api/src/catalog.ts。",
+      "並報（Parallel）是未付費志願、開源的新聞對照項目，不是新聞機構。請核對各來源的原文。這裡列出原標題和這個執行個體的覆蓋，不存放全文。",
+    footerSample: "樣本目錄檔案：",
     backToEvents: "返回事件",
     headlinesTitle: "原標題對照",
     headlinesNote:
@@ -148,14 +160,25 @@ export const copy: Record<Lang, Copy> = {
     summaryTitle: "摘要",
     summarySlot: "這則沒有可合併的摘要。請打開下面的原文。",
     summarySample: "目錄裡的樣本說明",
-    summaryLinks: "摘要連回各篇原文。請以原文為準。",
+    summaryLinks: "摘要由未付費志願項目整理，連回各篇原文。請以原文為準。",
+    zhSummaryLabel: "繁體摘要",
+    englishTitleLabel: "英文原標題",
+    noZhSummary: "沒有可靠的繁體中文摘要，這裡不另寫譯文。",
+    originalWording: "原文",
     claimsTitle: "說法對照",
     claimsSlot: "這些來源的表述沒有實質差別，所以這裡不另列。",
     claimsNote: "各來源的表述不一致。下面是他們自己的字句，並連回原文。這裡不下結論，也不另寫一個版本。",
     excerptTitle: "短摘",
     excerptNote: "短摘只是片段，不是全文。請打開原文。",
     filteredTitle: "已排除",
-    filteredNote: "標成廣告稿的項目單獨列出，不放進原標題對照，也不算未見報道。",
+    filteredNote:
+      "這些是已過濾的軟文。一般列表不出現，也不算未見報道。一般使用者要在事件頁打開進階選項才看得到；營運者與自行架設者可在來源設定查看。",
+    filteredAdvanced: "進階選項：已過濾的軟文",
+    filteredAdvancedLead: "預設不載入。打開後只顯示標題和原文連結，沒有全文。",
+    filteredEmptyEvent: "這則沒有已過濾的軟文。",
+    filteredEmptyCatalog: "這份目錄沒有已過濾的軟文。",
+    filteredOperatorLead: "營運者與自行架設者可在這裡查看已過濾的軟文。一般讀者的事件列表不出現這些項目。",
+    filteredOpenEvent: "回到該則事件的進階選項",
     advertorial: "廣告稿",
     notFoundTitle: "沒有這個事件",
     notFoundBody: "這份目錄裡找不到對應的事件。",
@@ -175,7 +198,7 @@ export const copy: Record<Lang, Copy> = {
     settingsFile:
       "名稱、類型和啟用狀態只覆寫這台機器上的讀者分母，重啟後仍在，不進 git，也不改 sources.yaml。來源仍是目錄裡的那一份。抓取時間在 sample 模式是草稿，在 feeds 模式來自公開 RSS 輪詢，不能在這裡改。",
     settingsBroken:
-      "如果設定覆寫壞了，刪掉 data/reader-source-settings.json，即可回到目錄。來源名單仍是這份目錄，不是另一份名單。",
+      "如果設定覆寫壞了，刪掉下面這個檔案，即可回到目錄。來源名單仍是這份目錄，不是另一份名單。",
     typeLabel: "類型",
     typeRequired: "類型必填。類型只描述發布形式，不是政治光譜。",
     nameZh: "名稱（中文）",
@@ -197,11 +220,12 @@ export const copy: Record<Lang, Copy> = {
     tagline: "Original headlines side by side, and whether this instance received them",
     samplePill: "Sample data",
     langLabel: "Language",
-    volunteerLine: "Unpaid volunteer project. Check the original articles.",
+    volunteerLine: "Unpaid volunteer, open-source project. Check the original articles.",
     fictional: "The sample is fictional Hilltown. Links go to example.com and are not real reporting.",
     navLabel: "Pages",
     navEvents: "Events",
     navSources: "Sources",
+    navAbout: "About",
     navSettings: "Source settings",
     eventsTitle: "Events",
     seenLine: (seen, total, independent) =>
@@ -219,8 +243,8 @@ export const copy: Record<Lang, Copy> = {
     errorHealth: "Then open the health check. You should see {\"ok\":true}.",
     retry: "Try again",
     footer:
-      "Parallel is an unpaid volunteer project, not a newsroom. Please check each source's original article. This page lists original headlines and this instance's coverage. It does not store full text.",
-    footerSample: "The sample lives in services/api/src/catalog.ts.",
+      "Parallel is an unpaid volunteer, open-source project for comparing news. It is not a newsroom. Please check each source's original article. This page lists original headlines and this instance's coverage. It does not store full text.",
+    footerSample: "Sample catalog file:",
     backToEvents: "Back to events",
     headlinesTitle: "Original headlines",
     headlinesNote:
@@ -247,7 +271,12 @@ export const copy: Record<Lang, Copy> = {
     summaryTitle: "Summary",
     summarySlot: "There is no single summary to show. Open the originals below.",
     summarySample: "Sample note from the catalog",
-    summaryLinks: "The summary links back to each original. The original is the article.",
+    summaryLinks:
+      "This unpaid volunteer project prepared the summary and links each original. The original is the article.",
+    zhSummaryLabel: "Traditional Chinese summary",
+    englishTitleLabel: "English original title",
+    noZhSummary: "There is no reliable Traditional Chinese summary, so this page does not write a translation.",
+    originalWording: "Original",
     claimsTitle: "Claim comparison",
     claimsSlot: "These accounts do not materially differ, so nothing is listed here.",
     claimsNote:
@@ -256,7 +285,14 @@ export const copy: Record<Lang, Copy> = {
     excerptNote: "An excerpt is a fragment, not the article. Open the original.",
     filteredTitle: "Excluded",
     filteredNote:
-      "Items marked as advertorials are listed on their own. They are not in the headline table, and they are not “not received”.",
+      "These are filtered advertorials. They stay out of the general list, and they are not “not received”. General readers open Advanced on an event. Operators and self-hosters can read them in source settings.",
+    filteredAdvanced: "Advanced: filtered advertorials",
+    filteredAdvancedLead: "Nothing loads until this is opened. It shows titles and original links only, not the article.",
+    filteredEmptyEvent: "This event has no filtered advertorial.",
+    filteredEmptyCatalog: "This catalog has no filtered advertorial.",
+    filteredOperatorLead:
+      "Operators and self-hosters can read filtered advertorials here. They do not appear in the general event list.",
+    filteredOpenEvent: "Open this event's advanced option",
     advertorial: "Advertorial",
     notFoundTitle: "No such event",
     notFoundBody: "This catalog has no event with that id.",
@@ -278,7 +314,7 @@ export const copy: Record<Lang, Copy> = {
     settingsFile:
       "Name, type, and enabled state override the reader denominator on this machine. They survive a restart, are not committed, and do not edit sources.yaml. The source list is still the catalog. Fetch times come from the sample draft, or from the public RSS poller in feeds mode, and cannot be edited here.",
     settingsBroken:
-      "If the override file is unreadable, delete data/reader-source-settings.json to return to the catalog. That file is not a second source list.",
+      "If the override file is unreadable, delete the file below to return to the catalog. That file is not a second source list.",
     typeLabel: "Type",
     typeRequired: "Type is required. It names the publishing form, not a political spectrum.",
     nameZh: "名稱（中文）",

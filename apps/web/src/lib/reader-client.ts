@@ -4,12 +4,14 @@ import {
   type CoverageStatus,
   type ReaderEventDetail,
   type ReaderEventSummary,
+  type ReaderFilteredItem,
   type ReaderSource,
   type SourceType,
 } from "@parallel/shared";
 
 export type ReaderEventList = { events: ReaderEventSummary[]; sources: ReaderSource[] };
 export type ReaderSourceList = { sources: ReaderSource[] };
+export type ReaderFilteredList = { items: ReaderFilteredItem[] };
 
 export function isEventList(value: unknown): value is ReaderEventList {
   return (
@@ -40,6 +42,10 @@ export function isSourceList(value: unknown): value is ReaderSourceList {
 
 export function isSource(value: unknown): value is ReaderSource {
   return isRecord(value) && isSourceFields(value);
+}
+
+export function isFilteredList(value: unknown): value is ReaderFilteredList {
+  return isRecord(value) && Array.isArray(value.items) && value.items.every(isFilteredItem);
 }
 
 export function reasonsOf(value: unknown): string[] {
@@ -95,6 +101,7 @@ function isPreview(value: unknown): boolean {
     isLocale(value.name) &&
     typeof value.title === "string" &&
     isLanguage(value.language) &&
+    (value.zh_summary === null || typeof value.zh_summary === "string") &&
     typeof value.url === "string" &&
     typeof value.published_at === "string"
   );
@@ -135,6 +142,21 @@ function isByType(value: unknown): boolean {
     const entry = value[type];
     return isRecord(entry) && isCount(entry.seen) && isCount(entry.total);
   });
+}
+
+function isFilteredItem(value: unknown): value is ReaderFilteredItem {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value.event_id === "string" &&
+    typeof value.source_id === "string" &&
+    isSourceType(value.source_type) &&
+    isLocale(value.name) &&
+    typeof value.title === "string" &&
+    isLanguage(value.language) &&
+    typeof value.url === "string" &&
+    typeof value.published_at === "string" &&
+    value.reason === "advertorial"
+  );
 }
 
 function isLocale(value: unknown): boolean {

@@ -3,7 +3,7 @@ import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import { resolveRepoPath } from "./ingest/paths";
 import { readerDraft } from "./reader-draft";
-import { buildReaderSources, projectEventDetail, projectEventList } from "./reader-project";
+import { buildReaderSources, projectEventDetail, projectEventList, projectFilteredItems } from "./reader-project";
 import { parseSourcePatch } from "./source-patch";
 import { SourceSettingsStore } from "./source-settings-store";
 import type { ServingAdapter } from "./serving";
@@ -42,12 +42,26 @@ export function createApp(adapter: ServingAdapter, options?: { settingsFile?: st
     return c.json({ events: viewed.events, sources: viewed.sources });
   });
 
+  app.get("/v1/events/:id/filtered", async (c) => {
+    const viewed = await readerView(adapter, settings);
+    if (!viewed.ok) return c.json({ error: "settings_unreadable" }, 500);
+    const id = c.req.param("id");
+    if (!viewed.eventsDetail.some((item) => item.id === id)) return c.json({ error: "not_found" }, 404);
+    return c.json({ items: viewed.filtered.filter((item) => item.event_id === id) });
+  });
+
   app.get("/v1/events/:id", async (c) => {
     const viewed = await readerView(adapter, settings);
     if (!viewed.ok) return c.json({ error: "settings_unreadable" }, 500);
     const event = viewed.eventsDetail.find((item) => item.id === c.req.param("id"));
     if (!event) return c.json({ error: "not_found" }, 404);
     return c.json(event);
+  });
+
+  app.get("/v1/filtered", async (c) => {
+    const viewed = await readerView(adapter, settings);
+    if (!viewed.ok) return c.json({ error: "settings_unreadable" }, 500);
+    return c.json({ items: viewed.filtered });
   });
 
   app.patch("/v1/sources/:id", async (c) => {
@@ -102,6 +116,7 @@ async function readerView(adapter: ServingAdapter, settings: SourceSettingsStore
       eventsDetail: catalog.clusters.map((cluster) =>
         projectEventDetail(cluster, sources, filtered.get(cluster.id) ?? new Set(), readerDraft.discovered_at[cluster.id] ?? {}),
       ),
+      filtered: projectFilteredItems(review, sources),
     };
   } catch {
     return { ok: false as const };

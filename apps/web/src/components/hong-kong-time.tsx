@@ -17,7 +17,7 @@ export function HongKongTime({
   return (
     <time dateTime={iso}>
       <span className="tabular-nums">{absolute}</span>
-      {relative ? <span className="ml-2 text-muted-foreground">{relative}</span> : null}
+      {relative ? <span className="text-muted-foreground"> · {relative}</span> : null}
     </time>
   );
 }

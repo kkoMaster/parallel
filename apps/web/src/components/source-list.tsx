@@ -35,57 +35,47 @@ export function SourceList() {
           </Link>
         </p>
       </header>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
-          <caption className="sr-only">{c.sourcesTitle}</caption>
-          <thead>
-            <tr className="border-b border-border text-xs text-muted-foreground">
-              <th scope="col" className="py-2 pr-3 font-medium">
-                {c.columnSource}
-              </th>
-              <th scope="col" className="py-2 pr-3 font-medium">
-                {c.columnType}
-              </th>
-              <th scope="col" className="py-2 pr-3 font-medium">
-                {c.columnStatus}
-              </th>
-              <th scope="col" className="py-2 pr-3 font-medium">
-                {c.lastSuccess}
-              </th>
-              <th scope="col" className="py-2 pr-3 font-medium">
-                {c.lastFailure}
-              </th>
-              <th scope="col" className="py-2 font-medium">
-                {c.homepage}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {state.data.sources.map((source) => (
-              <SourceRow key={source.id} source={source} lang={lang} copy={c} />
-            ))}
-          </tbody>
-        </table>
+      <div className="hidden border-b border-border pb-2 text-xs text-muted-foreground lg:grid lg:grid-cols-[minmax(0,1.2fr)_7rem_5rem_8rem_8rem_6rem] lg:gap-x-3">
+        <span>{c.columnSource}</span>
+        <span>{c.columnType}</span>
+        <span>{c.columnStatus}</span>
+        <span>{c.lastSuccess}</span>
+        <span>{c.lastFailure}</span>
+        <span>{c.homepage}</span>
       </div>
+      <ul className="divide-y border-b border-border">
+        {state.data.sources.map((source) => (
+          <SourceRow key={source.id} source={source} lang={lang} copy={c} />
+        ))}
+      </ul>
     </section>
   );
 }
 
 function SourceRow({ source, lang, copy: c }: { source: ReaderSource; lang: Lang; copy: Copy }) {
   return (
-    <tr className="border-b border-border align-top">
-      <th scope="row" className="py-3 pr-3 text-left font-medium">
+    <li className="grid gap-2 py-4 text-sm lg:grid-cols-[minmax(0,1.2fr)_7rem_5rem_8rem_8rem_6rem] lg:gap-x-3">
+      <p className="font-medium">
+        <span className="font-normal text-muted-foreground lg:sr-only">{c.columnSource} </span>
         {textOf(lang, source.name)}
-      </th>
-      <td className="py-3 pr-3">{textOf(lang, sourceTypeLabel[source.type])}</td>
-      <td className="py-3 pr-3">{source.enabled ? c.enabled : c.disabled}</td>
-      <td className="py-3 pr-3 whitespace-nowrap">
+      </p>
+      <p>
+        <span className="text-muted-foreground lg:sr-only">{c.columnType} </span>
+        {textOf(lang, sourceTypeLabel[source.type])}
+      </p>
+      <p>
+        <span className="text-muted-foreground lg:sr-only">{c.columnStatus} </span>
+        {source.enabled ? c.enabled : c.disabled}
+      </p>
+      <p>
+        <span className="text-muted-foreground lg:sr-only">{c.lastSuccess} </span>
         <FetchTime iso={source.last_fetch_success_at} lang={lang} empty={c.noRecord} />
-      </td>
-      <td className="py-3 pr-3 whitespace-nowrap">
+      </p>
+      <p>
+        <span className="text-muted-foreground lg:sr-only">{c.lastFailure} </span>
         <FetchTime iso={source.last_fetch_failure_at} lang={lang} empty={c.noRecord} />
-      </td>
-      <td className="py-3">
+      </p>
+      <p>
         <a
           href={source.homepage}
           target="_blank"
@@ -95,8 +85,8 @@ function SourceRow({ source, lang, copy: c }: { source: ReaderSource; lang: Lang
           {c.homepage}
           <span aria-hidden="true"> ↗</span>
         </a>
-      </td>
-    </tr>
+      </p>
+    </li>
   );
 }
 

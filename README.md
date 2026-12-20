@@ -4,7 +4,7 @@ A free, self-hosted starter for comparing news coverage of the same story.
 
 並報 is an open-source skeleton for a site that asks: for this story, what did each source actually publish? It is unpaid software. This version does not call a paid host. The sample page runs on your machine.
 
-This repository is a scaffold for a small team. It is not a finished news product. One fictional story is included so you can clone the repo, run it, and see the comparison layout. Then replace the sample with sources you choose.
+This repository is a scaffold for a small team. It is not a finished news product. The default reader pages poll the public RSS and Atom feeds recorded in `docs/sources.yaml`. A fictional Hilltown sample remains available for tests and self-hosting.
 
 The name is 並報 / Parallel.
 
@@ -26,7 +26,7 @@ A reader should be able to:
 
 Two existing kinds of tool suggest the shape. One groups coverage of a single story and, when the wording differs, puts the original headlines next to each other. The other merges duplicate items from the same outlet, counts heat by source rather than by how often a piece was copied, summarizes with links back to the originals, and keeps advertorials out of the count.
 
-This starter also leaves room for what a once-a-day morning briefing misses. Official copy should not drown other source types, because heat is split by type and is not one blended score or a ranking. Daytime stories should be able to sit beside the morning ones. The sample timestamps run from morning through the afternoon. Optional RSS/Atom ingest is described under Public feeds. The fictional sample stays the default.
+This starter also leaves room for what a once-a-day morning briefing misses. Official copy should not drown other source types, because heat is split by type and is not one blended score or a ranking. Daytime stories should be able to sit beside the morning ones. Public RSS/Atom ingest is described under Public feeds. The default reader uses the editorial list.
 
 ### What this version contains
 
@@ -35,7 +35,7 @@ This starter also leaves room for what a once-a-day morning briefing misses. Off
 - `packages/shared` — types shared by the web app and the API
 - `docs/architecture.md` — how the pieces fit, and what we refuse to store
 
-The sample outlets are fictional (Hilltown / 山城市). Links point at `example.com` and are placeholders.
+The default catalog is built from public feeds on the editorial list. The sample outlets, kept for tests, are fictional (Hilltown / 山城市). Sample links point at `example.com` and are placeholders.
 
 ### What this version does not do
 
@@ -83,13 +83,13 @@ npm run lint
 
 ### Public feeds
 
-The repository-root `sources.yaml` is operator config. The committed file is `mode: sample`, so `npm run dev` still serves the fictional Hilltown catalog and does not fetch anything. `sources.example.yaml` shows the shape with fictional `example.com` URLs. The API does not read `docs/sources.yaml`; that file is the editorial source-list draft and this branch does not change it.
+The repository-root `sources.yaml` is operator config. The committed file is `mode: feeds` with `roster: editorial`, so `npm run dev` polls only the public RSS and Atom URLs recorded for default outlets in `docs/sources.yaml`. Outlets with no recorded public supply stay in the coverage table as 無法核對. `sources.example.yaml` shows a self-hosted shape with fictional `example.com` URLs. Set `mode: sample` to serve the fictional Hilltown catalog without fetching.
 
-To poll feeds you choose, copy what you need into `sources.yaml`, replace the placeholder URLs with public RSS or Atom feeds, set `mode: feeds`, and restart the API. The default pace is every 12 minutes from 07:00 until 23:00 Asia/Hong_Kong, and every 60 minutes at night. A failed feed is recorded on `GET /v1/sources` and skipped. The poller does not scrape HTML.
+To poll feeds you choose, remove `roster: editorial`, copy what you need into `sources.yaml`, replace the placeholder URLs with public RSS or Atom feeds, set `mode: feeds`, and restart the API. The default pace is every 12 minutes from 07:00 until 23:00 Asia/Hong_Kong, and every 60 minutes at night. A failed feed is recorded on `GET /v1/sources` and skipped. The poller does not scrape HTML.
 
 Each story in `GET /v1/catalog` lists every configured source as 已見 (seen), 未見 (not seen), or 無法核對 (could not verify). An outlet with no public RSS stays in that table. Advertorials are left out of the public catalog; `GET /v1/review` shows them to the operator.
 
-Source type is one of `government`, `public_broadcaster`, `commercial_broadcaster`, `newspaper`, `digital_news_platform`, `independent_media`, or `aggregator`. Heat counts each type separately. Outlets that share a `group` count once unless `countSeparately` is true. If you add RTHK yourself, the poller keeps only local Chinese and English news RSS (`clocal` and `elocal` on `rthk.hk`) and skips other language or regional feeds. That matches the local feeds already noted in `docs/sources.yaml`; those URLs are not copied into the operator file.
+Source type is one of `government`, `public_broadcaster`, `commercial_broadcaster`, `newspaper`, `digital_news_platform`, `independent_media`, or `aggregator`. Heat counts each type separately. Outlets that share a `group` count once unless `countSeparately` is true. If RTHK is on the list, the poller keeps only local Chinese and English news RSS (`clocal` and `elocal` on `rthk.hk`) and skips other language or regional feeds. The default editorial roster already records those two local feeds.
 
 Ports `4318` (web) and `4317` (API) are the defaults. To move the API, set `API_PORT` in the shell and point the web app at it with `API_PROXY_TARGET` in `apps/web/.env.local`. See `.env.example`. You do not need an env file for the defaults.
 
@@ -176,7 +176,7 @@ MIT. See `LICENSE`. The copyright line says "Parallel contributors" so you can r
 
 做法取自兩類已經在用的工具，但不沿用它們的名字。一類把同一題收成一組，說法不同時把原標題並排。另一類把同一來源的重複稿合併，熱度按來源計、不按轉載次數計，摘要連回原文，廣告稿不計入。
 
-這一版也留下「一天只在早上出一次」時容易漏掉的位置。官方稿不該蓋過其他類型，所以熱度按類型拆開，不合成一個總分，也不做排名。白天的稿應該能跟早上的稿放在一起。樣本的發稿時間從早上排到下午。可選的 RSS／Atom 接法寫在「公開 feed」。預設仍是虛構樣本。
+這一版也留下「一天只在早上出一次」時容易漏掉的位置。官方稿不該蓋過其他類型，所以熱度按類型拆開，不合成一個總分，也不做排名。白天的稿應該能跟早上的稿放在一起。公開 RSS／Atom 接法寫在「公開 feed」。預設讀者頁使用編輯名單上的公開供應。
 
 ### 這一版有什麼
 
@@ -185,7 +185,7 @@ MIT. See `LICENSE`. The copyright line says "Parallel contributors" so you can r
 - `packages/shared`：網頁和 API 共用的型別
 - `docs/architecture.md`：各部份怎麼接，以及我們不存什麼
 
-樣本媒體是虛構的山城市。連結都指向 `example.com`，只是佔位。
+預設目錄來自編輯名單上的公開 feed。測試用的樣本媒體仍是虛構的山城市，連結指向 `example.com`，只是佔位。
 
 ### 這一版故意不做的事
 
@@ -233,13 +233,13 @@ npm run lint
 
 ### 公開 feed
 
-倉庫根目錄的 `sources.yaml` 是自架者的設定。庫裡的檔是 `mode: sample`，所以 `npm run dev` 仍提供虛構的山城目錄，不會出去抓取。`sources.example.yaml` 用虛構的 `example.com` 網址示範格式。API 不讀 `docs/sources.yaml`；那份是編輯用的信源名單草稿，這條分支沒有改它。
+倉庫根目錄的 `sources.yaml` 是自架者的設定。庫裡的檔是 `mode: feeds` 且 `roster: editorial`，所以 `npm run dev` 只輪詢 `docs/sources.yaml` 裡預設出口已記錄的公開 RSS 或 Atom。沒有公開供應的出口仍留在覆蓋表，狀態是無法核對。`sources.example.yaml` 用虛構的 `example.com` 網址示範自行架設的格式。把 `mode` 設成 `sample` 可改回虛構山城目錄，並且不抓取。
 
-要輪詢你自己的 feed，把需要的段落抄進 `sources.yaml`，把佔位網址換成公開的 RSS 或 Atom，把 `mode` 設成 `feeds`，然後重開 API。預設在香港時間 07:00 至 23:00 每 12 分鐘一次，夜間每 60 分鐘。失敗的 feed 記在 `GET /v1/sources`，然後略過。輪詢不會改去抓網頁。
+要輪詢你自己的 feed，刪去 `roster: editorial`，把需要的段落抄進 `sources.yaml`，把佔位網址換成公開的 RSS 或 Atom，把 `mode` 設成 `feeds`，然後重開 API。預設在香港時間 07:00 至 23:00 每 12 分鐘一次，夜間每 60 分鐘。失敗的 feed 記在 `GET /v1/sources`，然後略過。輪詢不會改去抓網頁。
 
 `GET /v1/catalog` 的每一題都會把每個已設定的來源標成已見、未見或無法核對。沒有公開 RSS 的來源仍留在這張表上。廣告稿不進公開目錄；`GET /v1/review` 才給自架者看。
 
-來源類型是 `government`、`public_broadcaster`、`commercial_broadcaster`、`newspaper`、`digital_news_platform`、`independent_media` 或 `aggregator`。熱度按類型分開計。同一個 `group` 的來源預設只計一次，除非設了 `countSeparately`。若你自行加入港台，輪詢只保留 `rthk.hk` 上本地中文和英文新聞 RSS（路徑含 `clocal` 或 `elocal`），其他語言或地區 feed 會略過。這和 `docs/sources.yaml` 裡已記下的本地 feed 相同；那些網址沒有抄進自架設定。
+來源類型是 `government`、`public_broadcaster`、`commercial_broadcaster`、`newspaper`、`digital_news_platform`、`independent_media` 或 `aggregator`。熱度按類型分開計。同一個 `group` 的來源預設只計一次，除非設了 `countSeparately`。若名單裡有港台，輪詢只保留 `rthk.hk` 上本地中文和英文新聞 RSS（路徑含 `clocal` 或 `elocal`），其他語言或地區 feed 會略過。預設編輯名單已記下那兩條本地 feed。
 
 預設連接埠是網頁 `4318`、API `4317`。要改 API 連接埠，在殼層設定 `API_PORT`，並在 `apps/web/.env.local` 用 `API_PROXY_TARGET` 指過去。見 `.env.example`。用預設值時不必建 env 檔。
 

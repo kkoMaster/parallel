@@ -1,7 +1,9 @@
 # Example only. The outlets and URLs are fictional placeholders on example.com.
 # 這是例子。媒體和網址都是 example.com 上的虛構佔位，不是真實新聞來源名單，也不是熱點榜。
 #
-# `sources.yaml` ships as `mode: sample`, so the fictional catalog keeps loading.
+# `sources.yaml` ships as `mode: feeds` with `roster: editorial`, so the default
+# reader polls the public feeds recorded in docs/sources.yaml.
+# To serve the fictional sample, set `mode: sample`.
 # To poll feeds you choose:
 # 1. Copy the blocks you need into sources.yaml.
 # 2. Replace every example.com URL with a public RSS or Atom feed.

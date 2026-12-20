@@ -3,9 +3,11 @@ export type Lang = "zhHant" | "en";
 export type Copy = {
   tagline: string;
   samplePill: string;
+  livePill: string;
   langLabel: string;
   volunteerLine: string;
   fictional: string;
+  liveNote: string;
   navLabel: string;
   navEvents: string;
   navSources: string;
@@ -20,6 +22,7 @@ export type Copy = {
   moreHeadlines: (count: number) => string;
   noEventsTitle: string;
   noEventsBody: string;
+  noEventsBodyLive: string;
   loading: string;
   errorTitle: string;
   errorLead: string;
@@ -27,6 +30,7 @@ export type Copy = {
   retry: string;
   footer: string;
   footerSample: string;
+  footerLive: string;
   backToEvents: string;
   headlinesTitle: string;
   headlinesNote: string;
@@ -108,9 +112,11 @@ export const copy: Record<Lang, Copy> = {
   zhHant: {
     tagline: "把各來源的原標題並排，並標明這個執行個體有沒有收到",
     samplePill: "樣本資料",
+    livePill: "公開報道",
     langLabel: "語言",
     volunteerLine: "未付費志願、開源項目。請核對原文。",
     fictional: "樣本是虛構的山城市，連結指向 example.com，不是真實報道。",
+    liveNote: "標題、連結、來源名稱和時間來自名單內新聞網站的公開報道。請打開原文核對。沒有公開供應的出口標為無法核對。",
     navLabel: "頁面",
     navEvents: "事件",
     navSources: "來源",
@@ -126,6 +132,7 @@ export const copy: Record<Lang, Copy> = {
     moreHeadlines: (count) => `另有 ${count} 則原標題`,
     noEventsTitle: "還沒有事件",
     noEventsBody: "目錄裡還沒有同題。加入來源、原標題和連結。不要貼上全文。",
+    noEventsBodyLive: "這個執行個體還沒有從公開供應收到可列出的報道。請稍後再試，並核對來源頁的抓取紀錄。",
     loading: "正在讀取",
     errorTitle: "讀不到資料",
     errorLead: "確認 API 有在跑。在儲存庫根目錄執行：",
@@ -134,6 +141,7 @@ export const copy: Record<Lang, Copy> = {
     footer:
       "並報（Parallel）是未付費志願、開源的新聞對照項目，不是新聞機構。請核對各來源的原文。這裡列出原標題和這個執行個體的覆蓋，不存放全文。",
     footerSample: "樣本目錄檔案：",
+    footerLive: "預設來源名單：",
     backToEvents: "返回事件",
     headlinesTitle: "原標題對照",
     headlinesNote:
@@ -219,9 +227,12 @@ export const copy: Record<Lang, Copy> = {
   en: {
     tagline: "Original headlines side by side, and whether this instance received them",
     samplePill: "Sample data",
+    livePill: "Public reports",
     langLabel: "Language",
     volunteerLine: "Unpaid volunteer, open-source project. Check the original articles.",
     fictional: "The sample is fictional Hilltown. Links go to example.com and are not real reporting.",
+    liveNote:
+      "Headlines, links, source names, and times come from public reports on the listed news sites. Open the original to check. Outlets with no public supply are marked could not verify.",
     navLabel: "Pages",
     navEvents: "Events",
     navSources: "Sources",
@@ -237,6 +248,8 @@ export const copy: Record<Lang, Copy> = {
     moreHeadlines: (count) => `${count} more original headlines`,
     noEventsTitle: "No events yet",
     noEventsBody: "The catalog has no story yet. Add sources, original headlines, and links. Do not paste full articles.",
+    noEventsBodyLive:
+      "This instance has not yet received reports from the public feeds. Try again shortly, and check the fetch record on the sources page.",
     loading: "Loading",
     errorTitle: "The data did not load",
     errorLead: "Check that the API is running. From the repository root:",
@@ -245,6 +258,7 @@ export const copy: Record<Lang, Copy> = {
     footer:
       "Parallel is an unpaid volunteer, open-source project for comparing news. It is not a newsroom. Please check each source's original article. This page lists original headlines and this instance's coverage. It does not store full text.",
     footerSample: "Sample catalog file:",
+    footerLive: "Default source list:",
     backToEvents: "Back to events",
     headlinesTitle: "Original headlines",
     headlinesNote:

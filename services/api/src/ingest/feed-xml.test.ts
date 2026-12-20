@@ -66,4 +66,56 @@ describe("parseFeedXml", () => {
     assert.equal(parsed.kind, "unknown");
     assert.deepEqual(parsed.items, []);
   });
+
+  it("resolves a relative item link against the feed URL", () => {
+    const parsed = parseFeedXml(
+      `<?xml version="1.0"?>
+      <rss version="2.0"><channel>
+        <item>
+          <title>天氣寒冷市民應注意健康</title>
+          <link>/tc/media/116/110661.html</link>
+          <pubDate>Sat, 19 Dec 2026 00:00:00 +0800</pubDate>
+          <description>一段短摘。</description>
+        </item>
+      </channel></rss>`,
+      "https://www.chp.gov.hk/rss/pressreleases_zh_tw_RSS.xml",
+    );
+    assert.equal(parsed.items[0]?.url, "https://www.chp.gov.hk/tc/media/116/110661.html");
+    assert.equal(parsed.items[0]?.title, "天氣寒冷市民應注意健康");
+  });
+
+  it("still reads WordPress RSS that mentions a feed-additions namespace", () => {
+    const parsed = parseFeedXml(`<?xml version="1.0"?>
+      <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+        <channel>
+          <atom:link href="https://hongkongfp.com/feed/" rel="self" type="application/rss+xml" />
+          <site xmlns="com-wordpress:feed-additions:1">1</site>
+          <item>
+            <title>Harbourfront walkway to open next week</title>
+            <link>https://hongkongfp.com/2026/12/20/harbourfront-walkway/</link>
+            <pubDate>Sun, 20 Dec 2026 03:50:21 +0000</pubDate>
+            <description>A short line from the feed.</description>
+          </item>
+        </channel>
+      </rss>`);
+    assert.equal(parsed.kind, "rss");
+    assert.equal(parsed.items.length, 1);
+    assert.equal(parsed.items[0]?.title, "Harbourfront walkway to open next week");
+  });
+
+  it("reads a CDATA link and date instead of inventing a current timestamp", () => {
+    const parsed = parseFeedXml(
+      `<?xml version="1.0"?>
+      <rss version="2.0"><channel>
+        <item>
+          <title><![CDATA[再增32宗本地確診]]></title>
+          <link><![CDATA[http://orientaldaily.on.cc/cnt/news/20200711/00174_001.html]]></link>
+          <pubDate><![CDATA[Sat, 11 Jul 2020 00:00:00 EDT]]></pubDate>
+        </item>
+      </channel></rss>`,
+      "https://orientaldaily.on.cc/rss/news.xml",
+    );
+    assert.equal(parsed.items[0]?.url, "http://orientaldaily.on.cc/cnt/news/20200711/00174_001.html");
+    assert.equal(parsed.items[0]?.publishedAt, "2020-07-11T04:00:00.000Z");
+  });
 });

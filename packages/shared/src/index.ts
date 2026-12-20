@@ -55,6 +55,19 @@ export function originalText(language: SourceLanguage | undefined, text: LocaleT
   return text.zhHant === text.en ? text.en : text.zhHant;
 }
 
+/**
+ * Language of one original headline. Mixed-language outlets keep each title
+ * in the script it was published in. This does not translate.
+ */
+export function headlineLanguage(
+  sourceLanguage: SourceLanguage | undefined,
+  title: string,
+): SourceLanguage | undefined {
+  if (/\p{Script=Han}/u.test(title)) return "zh-Hant";
+  if (/[A-Za-z]/.test(title)) return "en";
+  return sourceLanguage;
+}
+
 const NOT_A_SUMMARY = new Set([
   "（這個 feed 項目沒有短摘。）",
   "這一版只並排原標題，不另寫摘要。",

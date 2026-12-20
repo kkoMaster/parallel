@@ -8,21 +8,24 @@ import { HongKongTime } from "@/components/hong-kong-time";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/reader-state";
 import { copy, textOf } from "@/lib/reader-copy";
 import { isEventList } from "@/lib/reader-client";
+import { useCatalogMode } from "@/lib/use-catalog-mode";
 import { useLang } from "@/lib/use-lang";
 import { useReader } from "@/lib/use-reader";
 
 export function EventList() {
   const { lang } = useLang();
   const c = copy[lang];
+  const mode = useCatalogMode();
   const [attempt, setAttempt] = useState(0);
   const state = useReader("/backend/v1/events", isEventList, attempt);
+  const live = (state.status === "ready" ? state.data.origin : undefined) === "feeds" || mode === "feeds";
 
   if (state.status === "loading") return <LoadingBlock label={c.loading} />;
   if (state.status === "error" || state.status === "not_found") {
     return <ErrorBlock copy={c} onRetry={() => setAttempt((value) => value + 1)} />;
   }
   if (state.data.events.length === 0) {
-    return <EmptyBlock title={c.noEventsTitle} body={c.noEventsBody} />;
+    return <EmptyBlock title={c.noEventsTitle} body={live ? c.noEventsBodyLive : c.noEventsBody} />;
   }
 
   return (
@@ -31,7 +34,7 @@ export function EventList() {
         <h2 id="events-heading" className="font-serif text-2xl">
           {c.eventsTitle}
         </h2>
-        <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{c.fictional}</p>
+        <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{live ? c.liveNote : c.fictional}</p>
       </header>
       <div className="divide-y border-y border-border">
         {state.data.events.map((event) => (

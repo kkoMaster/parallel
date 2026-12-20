@@ -6,12 +6,15 @@ export function presentCatalog(
   verifiedSourceIds: ReadonlySet<string>,
   visibility: "public" | "review",
 ): Catalog {
-  return {
-    ...catalog,
-    clusters: catalog.clusters.map((cluster) => ({
+  const clusters = catalog.clusters
+    .filter((cluster) => visibility === "review" || cluster.items.length > 0)
+    .map((cluster) => ({
       ...cluster,
       coverage: coverageStates(cluster, catalog.sources, verifiedSourceIds),
       filtered: visibility === "public" ? [] : cluster.filtered,
-    })),
+    }));
+  return {
+    ...catalog,
+    clusters,
   };
 }

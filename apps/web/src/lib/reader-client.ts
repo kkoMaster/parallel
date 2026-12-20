@@ -9,13 +9,18 @@ import {
   type SourceType,
 } from "@parallel/shared";
 
-export type ReaderEventList = { events: ReaderEventSummary[]; sources: ReaderSource[] };
+export type ReaderEventList = {
+  origin?: "sample" | "feeds";
+  events: ReaderEventSummary[];
+  sources: ReaderSource[];
+};
 export type ReaderSourceList = { sources: ReaderSource[] };
 export type ReaderFilteredList = { items: ReaderFilteredItem[] };
 
 export function isEventList(value: unknown): value is ReaderEventList {
   return (
     isRecord(value) &&
+    (value.origin === undefined || value.origin === "sample" || value.origin === "feeds") &&
     Array.isArray(value.events) &&
     value.events.every(isEventSummary) &&
     Array.isArray(value.sources) &&

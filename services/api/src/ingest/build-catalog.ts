@@ -82,6 +82,7 @@ function toSource(source: FeedSourceConfig): Source {
     id: source.id,
     name: source.name,
     type: source.type,
+    language: source.language,
     homepage: source.homepage,
     group: source.group,
     countSeparately: source.countSeparately || undefined,

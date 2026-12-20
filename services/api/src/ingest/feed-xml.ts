@@ -1,5 +1,5 @@
 import { EXCERPT_MAX_CHARS, SUMMARY_MAX_CHARS } from "@parallel/shared";
-import { cleanSummary, plainFragment } from "./text";
+import { cleanSummary, decodeEntities, plainFragment } from "./text";
 
 export type ParsedFeedItem = {
   guid: string;
@@ -30,7 +30,7 @@ const TITLE_MAX = 300;
  * only when those are missing, and only as a short plain-text snippet.
  * The raw document is not returned.
  */
-export function parseFeedXml(xml: string): ParsedFeed {
+export function parseFeedXml(xml: string, baseUrl?: string): ParsedFeed {
   const source = xml.replace(/^\uFEFF/, "");
   const kind = detectKind(source);
   const tag = kind === "atom" ? "entry" : "item";
@@ -38,7 +38,7 @@ export function parseFeedXml(xml: string): ParsedFeed {
   const blocks = extractBlocks(source, tag);
   const items: ParsedFeedItem[] = [];
   for (const block of blocks) {
-    const item = readItem(block, kind);
+    const item = readItem(block, kind, baseUrl);
     if (item) items.push(item);
   }
   return { kind, items };
@@ -54,29 +54,30 @@ export function toIso(raw: string): string | null {
 
 function detectKind(xml: string): ParsedFeed["kind"] {
   const head = xml.slice(0, 2000).toLowerCase();
-  if (head.includes("<feed") || head.includes(":feed")) return "atom";
   if (head.includes("<rss") || head.includes("<channel") || head.includes("<rdf:rdf")) return "rss";
-  if (xml.toLowerCase().includes("<entry")) return "atom";
+  if (/<(?:[a-z0-9]+:)?feed[\s>]/.test(head)) return "atom";
   if (xml.toLowerCase().includes("<item")) return "rss";
+  if (xml.toLowerCase().includes("<entry")) return "atom";
   return "unknown";
 }
 
-function readItem(block: string, kind: ParsedFeed["kind"]): ParsedFeedItem | null {
+function readItem(block: string, kind: ParsedFeed["kind"], baseUrl?: string): ParsedFeedItem | null {
   const elements = topLevelElements(block);
   const title = plainFragment(textOf(elements, ["title"]), TITLE_MAX);
   if (!title) return null;
-  const url = kind === "atom" ? atomLink(elements) : textOf(elements, ["link"]);
-  if (!isHttp(url)) return null;
-  const guidRaw = textOf(elements, ["guid", "id"]);
-  const guid = guidRaw.trim() || url;
-  const publishedAt = toIso(textOf(elements, ["pubdate", "published", "updated", "date"]));
+  const rawUrl = kind === "atom" ? atomLink(elements, baseUrl) : fieldText(textOf(elements, ["link"]));
+  const url = resolveHttpUrl(rawUrl, baseUrl);
+  if (!url) return null;
+  const guidRaw = fieldText(textOf(elements, ["guid", "id"]));
+  const guid = guidRaw || url;
+  const publishedAt = toIso(fieldText(textOf(elements, ["pubdate", "published", "updated", "date"])));
   const description = textOf(elements, ["description", "summary"]);
   const fallback = description.trim() ? "" : textOf(elements, ["encoded", "content"]);
   const raw = description.trim() ? description : fallback;
   const excerpt = plainFragment(raw);
   const summaryCap = description.trim() ? SUMMARY_MAX_CHARS : EXCERPT_MAX_CHARS;
   const summary = cleanSummary(raw, summaryCap);
-  return { guid, url: url.trim(), title, excerpt, summary, publishedAt };
+  return { guid, url, title, excerpt, summary, publishedAt };
 }
 
 function textOf(elements: Element[], names: string[]): string {
@@ -87,13 +88,14 @@ function textOf(elements: Element[], names: string[]): string {
   return "";
 }
 
-function atomLink(elements: Element[]): string {
+function atomLink(elements: Element[], baseUrl?: string): string {
   const links = elements.filter((element) => element.name === "link");
   const ranked = [...links].sort((a, b) => linkRank(a) - linkRank(b));
   for (const link of ranked) {
-    const href = link.attrs.href ?? "";
-    if (isHttp(href)) return href;
-    if (isHttp(link.inner)) return link.inner.trim();
+    const href = fieldText(link.attrs.href ?? "");
+    if (resolveHttpUrl(href, baseUrl)) return href;
+    const inner = fieldText(link.inner);
+    if (resolveHttpUrl(inner, baseUrl)) return inner;
   }
   return "";
 }
@@ -105,12 +107,20 @@ function linkRank(link: Element): number {
   return 1;
 }
 
-function isHttp(value: string): boolean {
+function fieldText(value: string): string {
+  return decodeEntities(value).replace(/\s+/g, " ").trim();
+}
+
+function resolveHttpUrl(value: string, baseUrl?: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
   try {
-    const url = new URL(value.trim());
-    return url.protocol === "http:" || url.protocol === "https:";
+    const url = baseUrl ? new URL(trimmed, baseUrl) : new URL(trimmed);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return "";
+    if (url.username || url.password) return "";
+    return url.toString();
   } catch {
-    return false;
+    return "";
   }
 }
 

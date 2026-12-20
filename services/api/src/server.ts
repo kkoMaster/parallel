@@ -39,7 +39,8 @@ export function createApp(adapter: ServingAdapter, options?: { settingsFile?: st
   app.get("/v1/events", async (c) => {
     const viewed = await readerView(adapter, settings);
     if (!viewed.ok) return c.json({ error: "settings_unreadable" }, 500);
-    return c.json({ events: viewed.events, sources: viewed.sources });
+    const catalog = await adapter.load();
+    return c.json({ origin: catalog.origin ?? adapter.operatorView().mode, events: viewed.events, sources: viewed.sources });
   });
 
   app.get("/v1/events/:id/filtered", async (c) => {

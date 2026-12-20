@@ -1,8 +1,9 @@
 import { readFileSync, existsSync } from "node:fs";
 import { parse } from "yaml";
-import { SOURCE_TYPES, type SourceType } from "@parallel/shared";
+import { SOURCE_LANGUAGES, SOURCE_TYPES, type SourceLanguage, type SourceType } from "@parallel/shared";
 import { FORBIDDEN_KEYS } from "../invariants";
 import type { AdvertorialConfig, AdvertorialRule } from "./advertorial";
+import { loadEditorialSources } from "./editorial";
 import { resolveRepoPath } from "./paths";
 import { assertHttpUrl } from "./url";
 
@@ -13,6 +14,7 @@ export type FeedSourceConfig = {
   id: string;
   name: { zhHant: string; en: string };
   type: SourceType;
+  language?: SourceLanguage;
   homepage: string;
   /** Public RSS/Atom URLs. Empty when the outlet has no public feed; it still stays in the catalog. */
   feeds: string[];
@@ -22,6 +24,8 @@ export type FeedSourceConfig = {
 
 export type IngestConfig = {
   mode: "sample" | "feeds";
+  /** When editorial, sources come from docs/sources.yaml rather than this file. */
+  roster?: "editorial";
   sources: FeedSourceConfig[];
   poll: {
     daytimeIntervalMinutes: number;
@@ -41,6 +45,7 @@ export type IngestConfig = {
 };
 
 const sourceTypes = new Set<string>(SOURCE_TYPES);
+const sourceLanguages = new Set<string>(SOURCE_LANGUAGES);
 
 export function defaultConfig(): IngestConfig {
   return {
@@ -56,7 +61,7 @@ export function defaultConfig(): IngestConfig {
       timeoutMs: 15_000,
       backoffInitialMs: 60_000,
       backoffMaxMs: 3_600_000,
-      retainDays: 7,
+      retainDays: 14,
       clusterWindowHours: 36,
       tickMs: 30_000,
     },
@@ -71,7 +76,12 @@ export function defaultConfig(): IngestConfig {
 export function loadSourcesFile(file = process.env.SOURCES_FILE ?? "sources.yaml"): IngestConfig {
   const path = resolveRepoPath(file);
   if (!existsSync(path)) return defaultConfig();
-  return parseSourcesYaml(readFileSync(path, "utf8"), path);
+  return resolveIngestConfig(parseSourcesYaml(readFileSync(path, "utf8"), path));
+}
+
+export function resolveIngestConfig(config: IngestConfig): IngestConfig {
+  if (config.mode !== "feeds" || config.roster !== "editorial") return config;
+  return { ...config, sources: loadEditorialSources() };
 }
 
 export function parseSourcesYaml(text: string, label = "sources.yaml"): IngestConfig {
@@ -83,12 +93,14 @@ export function parseSourcesYaml(text: string, label = "sources.yaml"): IngestCo
   if (mode !== "sample" && mode !== "feeds") {
     throw new Error(`${label} mode must be sample or feeds`);
   }
+  const roster = readRoster(root.roster, `${label} roster`);
   const sources = root.sources === undefined ? [] : asArray(root.sources, `${label} sources`);
   const poll = root.poll === undefined ? {} : asRecord(root.poll, `${label} poll`);
   const advertorial =
     root.advertorial === undefined ? {} : asRecord(root.advertorial, `${label} advertorial`);
   const config: IngestConfig = {
     mode,
+    roster,
     sources: sources.map((entry, index) => readSource(entry, `${label} sources[${index}]`)),
     poll: {
       daytimeIntervalMinutes: readInt(poll.daytimeIntervalMinutes, base.poll.daytimeIntervalMinutes, `${label} poll.daytimeIntervalMinutes`, 5, 180),
@@ -133,6 +145,7 @@ function readSource(value: unknown, label: string): FeedSourceConfig {
   if (!sourceTypes.has(type)) {
     throw new Error(`${label}.type must be one of ${SOURCE_TYPES.join(", ")}`);
   }
+  const language = readLanguage(record.language, `${label}.language`);
   const homepage = requiredString(record.homepage, `${label}.homepage`);
   assertHttpUrl(homepage, `${label}.homepage`);
   const group = record.group === undefined ? undefined : requiredString(record.group, `${label}.group`);
@@ -143,6 +156,7 @@ function readSource(value: unknown, label: string): FeedSourceConfig {
     id,
     name: { zhHant, en },
     type: type as SourceType,
+    language,
     homepage,
     feeds: readFeeds(record, label),
     group,
@@ -169,6 +183,22 @@ function readFeeds(record: Record<string, unknown>, label: string): string[] {
 
 function idOk(value: string): boolean {
   return /^[a-z0-9][a-z0-9-]{0,63}$/.test(value);
+}
+
+function readRoster(value: unknown, label: string): "editorial" | undefined {
+  if (value === undefined) return undefined;
+  const roster = requiredString(value, label);
+  if (roster !== "editorial") throw new Error(`${label} must be editorial`);
+  return roster;
+}
+
+function readLanguage(value: unknown, label: string): SourceLanguage | undefined {
+  if (value === undefined) return undefined;
+  const language = requiredString(value, label);
+  if (!sourceLanguages.has(language)) {
+    throw new Error(`${label} must be zh-Hant or en`);
+  }
+  return language as SourceLanguage;
 }
 
 function readAdvertorial(record: Record<string, unknown>, label: string): AdvertorialConfig {

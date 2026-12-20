@@ -46,7 +46,8 @@ describe("title overlap", () => {
       ),
       0,
     );
-    assert.ok(titleOverlap("青石行人天橋封閉三週維修", "商戶稱青石行人天橋封閉前未獲通知") >= 2);
+    assert.ok(titleOverlap("青石行人天橋封閉三週維修", "商戶稱青石行人天橋封閉前未獲通知") >= 4);
+    assert.equal(titleOverlap("警方拘捕兩人涉危險駕駛", "警方拘捕一人涉店鋪盜竊"), 0);
     assert.equal(titleOverlap("青石行人天橋封閉三週維修", "海港隧道周五加價"), 0);
     assert.equal(titleOverlap("山城市政公布青石天橋封閉", "山城市政公布海港隧道加價"), 0);
     assert.equal(titleOverlap("Council meets on Monday", "Council meets on Tuesday"), 0);

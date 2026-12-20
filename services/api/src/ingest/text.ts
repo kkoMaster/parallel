@@ -169,7 +169,28 @@ export function titleOverlap(left: string, right: string): number {
   for (const token of a) {
     if (b.has(token)) shared += 1;
   }
+  const leftCjk = (left.match(/[\u3400-\u9fff]/g) ?? []).length;
+  const rightCjk = (right.match(/[\u3400-\u9fff]/g) ?? []).length;
+  const bothCjk = leftCjk >= 4 && rightCjk >= 4;
+  if (bothCjk) {
+    if (shared < 4 || longestCjkRun(left, right) < 5) return 0;
+    return shared;
+  }
   return shared >= 2 ? shared : 0;
+}
+
+function longestCjkRun(left: string, right: string): number {
+  const a = Array.from(left.normalize("NFKC")).filter((char) => /[\u3400-\u9fff]/.test(char));
+  const b = Array.from(right.normalize("NFKC")).filter((char) => /[\u3400-\u9fff]/.test(char));
+  let best = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    for (let j = 0; j < b.length; j += 1) {
+      let length = 0;
+      while (a[i + length] && a[i + length] === b[j + length]) length += 1;
+      if (length > best) best = length;
+    }
+  }
+  return best;
 }
 
 export function tokenSet(value: string): Set<string> {

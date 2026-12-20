@@ -2,6 +2,7 @@ import {
   READER_PREVIEW_HEADLINE_LIMIT,
   SOURCE_TYPES,
   coverageStates,
+  headlineLanguage,
   originalText,
   reliableTraditionalSummary,
   type Catalog,
@@ -54,6 +55,7 @@ export function projectEventList(
 ): ReaderEventSummary[] {
   const filtered = filteredIdsByEvent(review);
   return catalog.clusters
+    .filter((cluster) => cluster.items.length > 0)
     .map((cluster) => {
       const detail = projectEventDetail(
         cluster,
@@ -110,15 +112,17 @@ export function projectEventDetail(
     .flatMap((item) => {
       const source = byId.get(item.sourceId);
       if (!source) return [];
+      const title = originalText(source.language, item.headline);
+      const language = headlineLanguage(source.language, title);
       return [
         {
           source_id: source.id,
           source_type: source.type,
           name: source.name,
-          title: originalText(source.language, item.headline),
-          language: source.language,
+          title,
+          language,
           zh_summary:
-            source.language === "en" ? reliableTraditionalSummary(item.excerpt.zhHant) : null,
+            language === "en" ? reliableTraditionalSummary(item.excerpt.zhHant) : null,
           url: item.url,
           published_at: item.publishedAt,
           discovered_at: discovered[item.sourceId] ?? null,
@@ -183,7 +187,7 @@ export function projectFilteredItems(
         source_type: source.type,
         name: source.name,
         title: originalText(source.language, item.headline),
-        language: source.language,
+        language: headlineLanguage(source.language, originalText(source.language, item.headline)),
         url: item.url,
         published_at: item.publishedAt,
         reason: "advertorial",

@@ -5,13 +5,17 @@ import { usePathname } from "next/navigation";
 import { Suspense, useEffect, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { copy } from "@/lib/reader-copy";
+import { useCatalogMode } from "@/lib/use-catalog-mode";
 import { useLang } from "@/lib/use-lang";
 
 const catalogFile = "services/api/src/catalog.ts";
+const rosterFile = "docs/sources.yaml";
 
 export function SiteFrame({ children }: { children: ReactNode }) {
   const { lang, choose } = useLang();
   const c = copy[lang];
+  const mode = useCatalogMode();
+  const sample = mode === "sample";
 
   useEffect(() => {
     document.documentElement.lang = lang === "zhHant" ? "zh-Hant" : "en";
@@ -33,7 +37,11 @@ export function SiteFrame({ children }: { children: ReactNode }) {
             <p className="mt-2 max-w-xl text-sm text-muted-foreground">{c.tagline}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-border px-3 py-1 text-xs">{c.samplePill}</span>
+            {mode === "unknown" ? null : (
+              <span className="rounded-full border border-border px-3 py-1 text-xs">
+                {sample ? c.samplePill : c.livePill}
+              </span>
+            )}
             <div role="group" aria-label={c.langLabel} className="flex gap-2">
               <LangButton active={lang === "zhHant"} onClick={() => choose("zhHant")}>
                 中文
@@ -62,10 +70,17 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       <footer className="border-t border-border">
         <div className="mx-auto max-w-6xl space-y-2 px-4 py-6 text-sm leading-6 text-muted-foreground sm:px-6">
           <p>{c.footer}</p>
-          <p>
-            {c.footerSample}{" "}
-            <code className="rounded bg-muted px-1.5 py-0.5 text-[0.85em] text-foreground">{catalogFile}</code>
-          </p>
+          {mode === "unknown" ? null : sample ? (
+            <p>
+              {c.footerSample}{" "}
+              <code className="rounded bg-muted px-1.5 py-0.5 text-[0.85em] text-foreground">{catalogFile}</code>
+            </p>
+          ) : (
+            <p>
+              {c.footerLive}{" "}
+              <code className="rounded bg-muted px-1.5 py-0.5 text-[0.85em] text-foreground">{rosterFile}</code>
+            </p>
+          )}
         </div>
       </footer>
     </div>

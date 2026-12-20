@@ -10,7 +10,7 @@
 
 - 兩個行程：Next.js 網頁（預設 4318）與 Hono API（預設 4317）。
 - 頁面經由 `/backend/*` 讀 `GET /v1/catalog`。健康檢查：`GET /health`，應回傳 `{"ok":true}`。
-- 目錄目前是 `services/api/src/catalog.ts` 裡的靜態樣本（虛構「山城市」，連結為 `example.com` 佔位）。沒有資料庫，也還沒有即時收稿或排程。
+- 預設目錄來自 `docs/sources.yaml` 已記錄的公開 RSS／Atom。虛構「山城市」樣本仍留在 `services/api/src/catalog.ts`，供 `mode: sample` 使用。沒有資料庫伺服器。feed 元資料寫在本機 `data/`。
 - 不存新聞全文，不標政治傾向或立場光譜，不用「不同國家」或境外勢力等架構分類來源。
 
 ## 需求
@@ -73,7 +73,7 @@ docker compose -f docs/ops/drafts/docker-compose.yml up --build
 
 虛構樣本仍在 `services/api/src/catalog.ts`。要改樣本，編輯該檔，然後跑 `npm run check` 並重載 API。細節見 [CONTRIBUTING.md](../../CONTRIBUTING.md)。
 
-要輪詢公開 RSS 或 Atom，編輯倉庫根目錄的 `sources.yaml`（預設 `mode: sample`，不會出去抓取）。格式見 `sources.example.yaml`。API 不讀 `docs/sources.yaml`，那份是編輯用的名單草稿。
+預設 `sources.yaml` 是 `mode: feeds` 且 `roster: editorial`，會輪詢 `docs/sources.yaml` 裡預設出口已記錄的公開 RSS 或 Atom。要改回虛構樣本，把 `mode` 設成 `sample`。自行架設自己的 feed 時，格式見 `sources.example.yaml`，並刪去 `roster: editorial`。
 
 每個來源需要：`id`、繁體中文與英文名稱、七種類型之一（`government`、`public_broadcaster`、`commercial_broadcaster`、`newspaper`、`digital_news_platform`、`independent_media`、`aggregator`）、首頁網址。每則報道需要：該來源的原標題、短摘、原文連結、發稿時間。不要把正文貼進倉庫。
 
@@ -89,7 +89,7 @@ docker compose -f docs/ops/drafts/docker-compose.yml up --build
 
 ## 日後用設定檔接來源（尚未實作，佔位）
 
-第一刀已由 `CatalogAdapter` 讀倉庫根目錄的 `sources.yaml`。預設是 `mode: sample`。改成 `mode: feeds` 後只輪詢該檔列出的公開 RSS 或 Atom。沒有用 `config/sources.yaml` 這個佔位路徑，也沒有把 `docs/sources.yaml` 接上 API。
+`CatalogAdapter` 讀倉庫根目錄的 `sources.yaml`。預設是 `mode: feeds` 且 `roster: editorial`，來源與公開供應以 `docs/sources.yaml` 為準。沒有用 `config/sources.yaml` 這個佔位路徑。
 
 適配器仍只回傳標題、短摘和連結，不存全文。已過濾軟文誰可以看，見上一節。
 

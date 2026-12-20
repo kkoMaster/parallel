@@ -23,7 +23,14 @@ const TITLE_MARKERS = [
   "[sponsored]",
 ];
 
-const URL_MARKERS = ["/advertorial/", "/advertorials/", "/sponsored/", "/sponsored-content/"];
+const URL_MARKERS = [
+  "/advertorial/",
+  "/advertorials/",
+  "/sponsored/",
+  "/sponsored-content/",
+  "/lifetips/",
+  "/hot-place/",
+];
 
 /**
  * Hand labels and obvious markers. Not a classifier.

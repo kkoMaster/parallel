@@ -30,7 +30,7 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
       },
       {
         heading: "自行架設",
-        body: "此為自行架設實例，來源由架設者設定。公開營運網站與自行架設共用同一套讀者頁。樣本資料是虛構的山城市，不是公開站的監測名單。",
+        body: "此為自行架設實例，來源由架設者設定。公開營運網站與自行架設共用同一套讀者頁。預設讀者名單來自 docs/sources.yaml 已記錄的出口與公開供應。樣本模式仍可改回虛構的山城市，供測試或自行架設使用。",
       },
     ],
     note: "一般讀者列表不展示已過濾的軟文。一般使用者可在事件頁打開進階選項，查看標題與原文連結。營運者與自行架設者可在來源設定查看。這裡不另開「已隱藏」內容流，也不存放全文。",
@@ -60,7 +60,7 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
       },
       {
         heading: "Self-hosting",
-        body: "This is a self-hosted instance. Sources are set by the person who runs it. A public site and a self-hosted instance share the same reader pages. The sample is fictional Hilltown. It is not a public monitoring list.",
+        body: "This is a self-hosted instance. Sources are set by the person who runs it. A public site and a self-hosted instance share the same reader pages. The default reader list uses the outlets and public feeds recorded in docs/sources.yaml. Sample mode can still serve fictional Hilltown for tests or a self-hosted demo.",
       },
     ],
     note: "The general reader list does not show filtered advertorials. A general reader can open Advanced on an event to see the title and the link. Operators and self-hosters can read them in source settings. There is no separate hidden-items feed, and the page does not store the article.",

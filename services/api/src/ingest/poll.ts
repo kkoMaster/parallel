@@ -36,6 +36,13 @@ export async function pollFeeds(input: {
   const store = input.store;
   const polled: string[] = [];
   const skipped: string[] = [];
+  const jobs: Array<() => Promise<void>> = [];
+  let writes = Promise.resolve();
+  const writeStore = async (): Promise<void> => {
+    if (!input.onStore) return;
+    writes = writes.then(() => input.onStore?.(store));
+    await writes;
+  };
   for (const source of input.config.sources) {
     const plan = partitionFeeds(source);
     for (const skip of plan.skipped) {
@@ -44,19 +51,36 @@ export async function pollFeeds(input: {
       skipped.push(source.id);
     }
     for (const url of plan.poll) {
-      const key = feedKey(source.id, url);
-      const record = store.feeds[key] ?? emptyRecord();
-      if (record.nextAttemptAt && Date.parse(record.nextAttemptAt) > input.now.getTime()) {
-        skipped.push(source.id);
-        store.feeds[key] = record;
-        continue;
-      }
-      store.feeds[key] = await pollOne(url, record, input.config, input.now, fetchImpl);
-      polled.push(source.id);
-      if (input.onStore) await input.onStore(store);
+      jobs.push(async () => {
+        const key = feedKey(source.id, url);
+        const record = store.feeds[key] ?? emptyRecord();
+        if (record.nextAttemptAt && Date.parse(record.nextAttemptAt) > input.now.getTime()) {
+          skipped.push(source.id);
+          store.feeds[key] = record;
+          return;
+        }
+        store.feeds[key] = await pollOne(url, record, input.config, input.now, fetchImpl);
+        polled.push(source.id);
+        await writeStore();
+      });
     }
   }
+  await runPool(jobs, 4);
   return { store, polled, skipped };
+}
+
+async function runPool(jobs: Array<() => Promise<void>>, limit: number): Promise<void> {
+  let next = 0;
+  async function worker(): Promise<void> {
+    while (next < jobs.length) {
+      const index = next;
+      next += 1;
+      const job = jobs[index];
+      if (job) await job();
+    }
+  }
+  const workers = Array.from({ length: Math.min(limit, jobs.length) }, () => worker());
+  await Promise.all(workers);
 }
 
 function skippedRecord(
@@ -124,7 +148,7 @@ async function pollOne(
         response.status,
       );
     }
-    const parsed = parseFeedXml(body);
+    const parsed = parseFeedXml(body, response.url || url);
     if (parsed.kind === "unknown") {
       return fail(
         next,
@@ -136,7 +160,8 @@ async function pollOne(
       );
     }
     const incoming = parsed.items
-      .map((item) => sealItem(item, now))
+      .filter((item) => item.publishedAt)
+      .map((item) => sealItem(item))
       .filter((item) => isHttp(item.url));
     next.items = mergeFeedItems(record.items, incoming, config.poll.retainDays, now);
     return succeed(next, now, config, 200);
@@ -193,7 +218,6 @@ function sealItem(
     summary: string;
     publishedAt: string | null;
   },
-  now: Date,
 ): StoredItem {
   return {
     guid: item.guid.slice(0, 500),
@@ -201,7 +225,7 @@ function sealItem(
     title: truncateChars(plainFragment(item.title, TITLE_MAX), TITLE_MAX),
     excerpt: plainFragment(item.excerpt),
     summary: cleanSummary(item.summary),
-    publishedAt: item.publishedAt ?? now.toISOString(),
+    publishedAt: item.publishedAt ?? "",
   };
 }
 

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { FoldText } from "@/components/fold-text";
 import { HongKongTime } from "@/components/hong-kong-time";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/reader-state";
 import { copy } from "@/lib/reader-copy";
@@ -42,9 +43,23 @@ export function FollowingList() {
               </span>
               <span className="text-muted-foreground">{c.itemCount(thread.item_count)}</span>
             </p>
-            <p lang={thread.latest_language} className="font-serif text-[1.45rem] leading-snug tracking-tight sm:text-[1.7rem]">
-              {thread.latest_title}
-            </p>
+            <FoldText label={thread.latest_language === "en" ? c.englishTitleLabel : c.zhOriginalLabel}>
+              <p lang={thread.latest_language} className="font-serif text-[1.45rem] leading-snug tracking-tight sm:text-[1.7rem]">
+                {thread.latest_title}
+              </p>
+            </FoldText>
+            {thread.latest_language === "en" ? (
+              <FoldText label={c.translationLabel}>
+                {thread.latest_zh_translation ? (
+                  <p className="text-sm leading-6">
+                    <span lang="zh-Hant">{thread.latest_zh_translation}</span>
+                    <span className="mt-1 block text-xs text-muted-foreground">{c.translationNote}</span>
+                  </p>
+                ) : (
+                  <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
+                )}
+              </FoldText>
+            ) : null}
             <p className="text-sm text-muted-foreground">
               {c.latestPublished}{" "}
               {thread.latest_published_at ? (

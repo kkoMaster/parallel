@@ -3,6 +3,7 @@ import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import { resolveRepoPath } from "./ingest/paths";
 import { readerDraft } from "./reader-draft";
+import { attachReaderTranslations } from "./attach-translations";
 import { buildFollowThreads, followSummaries } from "./follow";
 import { buildReaderSources, projectEventDetail, projectEventList, projectFilteredItems } from "./reader-project";
 import { parseSourcePatch } from "./source-patch";
@@ -129,7 +130,7 @@ async function readerView(adapter: ServingAdapter, settings: SourceSettingsStore
     const filtered = new Map(
       review.clusters.map((cluster) => [cluster.id, new Set(cluster.filtered.map((item) => item.sourceId))]),
     );
-    return {
+    const view = {
       ok: true as const,
       sources,
       events: projectEventList(catalog, review, sources, readerDraft),
@@ -139,6 +140,8 @@ async function readerView(adapter: ServingAdapter, settings: SourceSettingsStore
       filtered: projectFilteredItems(review, sources),
       following: buildFollowThreads(catalog, sources),
     };
+    await attachReaderTranslations(view);
+    return view;
   } catch {
     return { ok: false as const };
   }

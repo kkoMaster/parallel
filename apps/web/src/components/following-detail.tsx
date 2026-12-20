@@ -4,6 +4,7 @@ import type { ReaderFollowDetail, ReaderFollowItem } from "@parallel/shared";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import { FoldText } from "@/components/fold-text";
 import { SourceTypeBadge } from "@/components/source-type-badge";
 import { HongKongTime } from "@/components/hong-kong-time";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/reader-state";
@@ -38,9 +39,23 @@ export function FollowingDetail() {
           </Link>
         </p>
         <p className="page-kicker">{thread.status === "following" ? c.followingStatus : c.concludedStatus}</p>
-        <h2 lang={thread.latest_language} className="font-serif text-[1.7rem] leading-snug tracking-tight sm:text-3xl">
-          {thread.latest_title}
-        </h2>
+        <FoldText label={thread.latest_language === "en" ? c.englishTitleLabel : c.zhOriginalLabel}>
+          <h2 lang={thread.latest_language} className="font-serif text-[1.7rem] leading-snug tracking-tight sm:text-3xl">
+            {thread.latest_title}
+          </h2>
+        </FoldText>
+        {thread.latest_language === "en" ? (
+          <FoldText label={c.translationLabel}>
+            {thread.latest_zh_translation ? (
+              <p className="text-sm leading-6">
+                <span lang="zh-Hant">{thread.latest_zh_translation}</span>
+                <span className="mt-1 block text-xs text-muted-foreground">{c.translationNote}</span>
+              </p>
+            ) : (
+              <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
+            )}
+          </FoldText>
+        ) : null}
         <p className="text-sm text-muted-foreground">
           {c.latestPublished}{" "}
           {thread.latest_published_at ? <HongKongTime iso={thread.latest_published_at} lang={lang} withRelative /> : c.noPublished}
@@ -94,10 +109,20 @@ function Timeline({
                 <span className="font-medium">{textOf(lang, item.name)}</span>
                 <HongKongTime iso={item.published_at} lang={lang} />
               </p>
-              <a href={item.url} target="_blank" rel="noopener noreferrer" className="reader-link block font-serif text-[1.35rem] leading-snug">
-                <span lang={item.language}>{item.title}</span>
-              </a>
-              {usableExcerpt(item.excerpt) ? <p className="claim-quote text-sm">{usableExcerpt(item.excerpt)}</p> : null}
+              <FoldText label={item.language === "en" ? c.englishTitleLabel : c.zhOriginalLabel}>
+                <a href={item.url} target="_blank" rel="noopener noreferrer" className="reader-link block font-serif text-[1.35rem] leading-snug">
+                  <span lang={item.language}>{item.title}</span>
+                </a>
+              </FoldText>
+              {item.language === "en" ? <TranslationLine text={item.zh_translation} copy={c} /> : null}
+              {usableExcerpt(item.excerpt) ? (
+                <FoldText label={item.language === "en" ? c.originalWording : c.zhOriginalLabel}>
+                  <p className="claim-quote text-sm" lang={item.language}>{usableExcerpt(item.excerpt)}</p>
+                </FoldText>
+              ) : null}
+              {item.language === "en" && usableExcerpt(item.excerpt) ? (
+                <TranslationLine text={item.excerpt_zh_translation} copy={c} />
+              ) : null}
               <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4">
                 {c.openOriginal}
                 <span aria-hidden="true"> ↗</span>
@@ -139,7 +164,7 @@ function Claims({ thread, lang, copy: c }: { thread: ReaderFollowDetail; lang: L
         <ul className="space-y-4">
           {thread.claims.map((claim) => (
             <li key={claim.id} className="space-y-2">
-              <p className="claim-quote">{lang === "en" ? claim.text.en || claim.text.zhHant : claim.text.zhHant || claim.text.en}</p>
+              <ClaimLines claim={claim} lang={lang} copy={c} />
               <p className="text-sm text-muted-foreground">
                 {claim.source_ids
                   .map((sourceId) => {
@@ -168,10 +193,20 @@ function ReportBody({ thread, lang, copy: c }: { thread: ReaderFollowDetail; lan
               <p className="text-sm text-muted-foreground">
                 {textOf(lang, item.name)} · <HongKongTime iso={item.published_at} lang={lang} />
               </p>
-              <p lang={item.language} className="font-serif text-xl leading-snug">
-                {item.title}
-              </p>
-              {usableExcerpt(item.excerpt) ? <p className="claim-quote text-sm">{usableExcerpt(item.excerpt)}</p> : null}
+              <FoldText label={item.language === "en" ? c.englishTitleLabel : c.zhOriginalLabel}>
+                <p lang={item.language} className="font-serif text-xl leading-snug">
+                  {item.title}
+                </p>
+              </FoldText>
+              {item.language === "en" ? <TranslationLine text={item.zh_translation} copy={c} /> : null}
+              {usableExcerpt(item.excerpt) ? (
+                <FoldText label={item.language === "en" ? c.originalWording : c.zhOriginalLabel}>
+                  <p className="claim-quote text-sm" lang={item.language}>{usableExcerpt(item.excerpt)}</p>
+                </FoldText>
+              ) : null}
+              {item.language === "en" && usableExcerpt(item.excerpt) ? (
+                <TranslationLine text={item.excerpt_zh_translation} copy={c} />
+              ) : null}
               <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4">
                 {c.openOriginal}
                 <span aria-hidden="true"> ↗</span>
@@ -187,9 +222,12 @@ function ReportBody({ thread, lang, copy: c }: { thread: ReaderFollowDetail; lan
             <li key={`headline-${item.url}`} className="text-sm leading-6">
               <span className="font-medium">{textOf(lang, item.name)}</span>
               <span className="text-muted-foreground"> · </span>
-              <a href={item.url} target="_blank" rel="noopener noreferrer" className="reader-link underline decoration-border underline-offset-4">
-                <span lang={item.language}>{item.title}</span>
-              </a>
+              <FoldText label={item.language === "en" ? c.englishTitleLabel : c.zhOriginalLabel}>
+                <a href={item.url} target="_blank" rel="noopener noreferrer" className="reader-link underline decoration-border underline-offset-4">
+                  <span lang={item.language}>{item.title}</span>
+                </a>
+              </FoldText>
+              {item.language === "en" ? <TranslationLine text={item.zh_translation} copy={c} /> : null}
             </li>
           ))}
         </ul>
@@ -210,9 +248,7 @@ function ReportBody({ thread, lang, copy: c }: { thread: ReaderFollowDetail; lan
                     })
                     .join("、")}
                 </p>
-                <p className="claim-quote">
-                  {lang === "en" ? claim.text.en || claim.text.zhHant : claim.text.zhHant || claim.text.en}
-                </p>
+                <ClaimLines claim={claim} lang={lang} copy={c} />
               </li>
             ))}
           </ul>
@@ -247,9 +283,12 @@ function ReportBody({ thread, lang, copy: c }: { thread: ReaderFollowDetail; lan
                 <p className="text-sm text-muted-foreground">
                   {textOf(lang, item.name)} · <HongKongTime iso={item.published_at} lang={lang} />
                 </p>
-                <a href={item.url} target="_blank" rel="noopener noreferrer" className="reader-link font-serif text-lg leading-snug underline decoration-border underline-offset-4">
-                  <span lang={item.language}>{item.title}</span>
-                </a>
+                <FoldText label={item.language === "en" ? c.englishTitleLabel : c.zhOriginalLabel}>
+                  <a href={item.url} target="_blank" rel="noopener noreferrer" className="reader-link font-serif text-lg leading-snug underline decoration-border underline-offset-4">
+                    <span lang={item.language}>{item.title}</span>
+                  </a>
+                </FoldText>
+                {item.language === "en" ? <TranslationLine text={item.zh_translation} copy={c} /> : null}
               </li>
             ))}
           </ol>
@@ -269,6 +308,50 @@ function ReportBody({ thread, lang, copy: c }: { thread: ReaderFollowDetail; lan
         </ul>
       </section>
     </div>
+  );
+}
+
+function TranslationLine({ text, copy: c }: { text: string | null; copy: Copy }) {
+  return (
+    <FoldText label={c.translationLabel}>
+      {text ? (
+        <p className="text-sm leading-6">
+          <span lang="zh-Hant">{text}</span>
+          <span className="mt-1 block text-xs text-muted-foreground">{c.translationNote}</span>
+        </p>
+      ) : (
+        <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
+      )}
+    </FoldText>
+  );
+}
+
+function ClaimLines({
+  claim,
+  lang,
+  copy: c,
+}: {
+  claim: ReaderFollowDetail["claims"][number];
+  lang: Lang;
+  copy: Copy;
+}) {
+  const english = claim.text.en || claim.text.zhHant;
+  const chinese = claim.text.zhHant || claim.text.en;
+  const isEnglish = /[A-Za-z]/.test(english) && !/\p{Script=Han}/u.test(english);
+  if (isEnglish) {
+    return (
+      <div className="space-y-2">
+        <FoldText label={c.originalWording}>
+          <p className="claim-quote" lang="en">{english}</p>
+        </FoldText>
+        <TranslationLine text={claim.zh_translation} copy={c} />
+      </div>
+    );
+  }
+  return (
+    <FoldText label={c.zhOriginalLabel}>
+      <p className="claim-quote">{lang === "en" ? english : chinese}</p>
+    </FoldText>
   );
 }
 

@@ -47,6 +47,12 @@ export type ReaderHeadlinePreview = {
    * Never a generated translation. Chinese sources leave this null.
    */
   zh_summary: string | null;
+  /**
+   * Traditional Chinese translation of an English original title.
+   * Null when the title is not English, or when the local translator could not translate it.
+   * This is not the outlet's own Chinese headline.
+   */
+  zh_translation: string | null;
   url: string;
   published_at: string;
 };
@@ -59,6 +65,7 @@ export type ReaderFilteredItem = {
   name: LocaleText;
   title: string;
   language?: SourceLanguage;
+  zh_translation: string | null;
   url: string;
   published_at: string;
   reason: "advertorial";
@@ -100,6 +107,8 @@ export type ReaderClaim = {
   id: string;
   text: LocaleText;
   source_ids: string[];
+  /** Translation of English claim wording. Null when the wording is not English or could not be translated. */
+  zh_translation: string | null;
 };
 
 export type ReaderEventSummary = ReaderCoverageCounts & {
@@ -118,6 +127,8 @@ export type ReaderFollowItem = {
   title: string;
   language?: SourceLanguage;
   excerpt: string;
+  zh_translation: string | null;
+  excerpt_zh_translation: string | null;
   url: string;
   published_at: string;
 };
@@ -129,6 +140,7 @@ export type ReaderFollowSummary = {
   /** Latest original headline. Not a site-written title. */
   latest_title: string;
   latest_language?: SourceLanguage;
+  latest_zh_translation: string | null;
   item_count: number;
   source_count: number;
   /**
@@ -161,6 +173,8 @@ export type ReaderEventDetail = ReaderCoverageCounts & {
    * Both strings empty means there is no single usable summary to show.
    */
   summary: LocaleText;
+  /** Translation of an English summary. Null when the summary is not English or could not be translated. */
+  summary_zh_translation: string | null;
   claims: ReaderClaim[];
   headlines: ReaderHeadline[];
   coverage: ReaderCoverageRow[];

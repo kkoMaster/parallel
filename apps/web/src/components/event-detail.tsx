@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import { FoldText } from "@/components/fold-text";
 import { CoverageMarks } from "@/components/coverage-marks";
 import { AdvancedFiltered } from "@/components/filtered-items";
 import { SourceTypeBadge } from "@/components/source-type-badge";
@@ -159,15 +160,28 @@ function HeadlineRow({
         </p>
       </div>
       <div className="min-w-0 space-y-2">
-        {item.language === "en" ? <p className="text-xs text-muted-foreground">{c.englishTitleLabel}</p> : null}
-        <a
-          href={item.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="reader-link block font-serif text-[1.35rem] leading-snug tracking-tight underline decoration-border underline-offset-4 sm:text-[1.5rem]"
-        >
-          <span lang={item.language}>{item.title}</span>
-        </a>
+        <FoldText label={item.language === "en" ? c.englishTitleLabel : c.zhOriginalLabel}>
+          <a
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="reader-link block font-serif text-[1.35rem] leading-snug tracking-tight underline decoration-border underline-offset-4 sm:text-[1.5rem]"
+          >
+            <span lang={item.language}>{item.title}</span>
+          </a>
+        </FoldText>
+        {item.language === "en" ? (
+          <FoldText label={c.translationLabel}>
+            {item.zh_translation ? (
+              <p className="text-sm leading-6">
+                <span lang="zh-Hant">{item.zh_translation}</span>
+                <span className="mt-1 block text-xs text-muted-foreground">{c.translationNote}</span>
+              </p>
+            ) : (
+              <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
+            )}
+          </FoldText>
+        ) : null}
         <EnglishSummary item={item} copy={c} showAbsence />
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
           <span>
@@ -207,9 +221,9 @@ function EnglishSummary({
   if (item.language !== "en") return null;
   if (item.zh_summary) {
     return (
-      <p className="text-sm leading-6">
-        <span className="text-muted-foreground">{c.zhSummaryLabel}</span> {item.zh_summary}
-      </p>
+      <FoldText label={c.zhSummaryLabel}>
+        <p className="text-sm leading-6">{item.zh_summary}</p>
+      </FoldText>
     );
   }
   if (!showAbsence) return null;
@@ -331,7 +345,7 @@ function LaterSlots({
         <h2 id="summary-heading" className="mt-1 font-serif text-2xl">
           {c.summaryTitle}
         </h2>
-        <SummaryBody event={event} lang={lang} copy={c} />
+        <SummaryBody event={event} copy={c} />
         <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.summaryLinks}</p>
         <OriginalLinks event={event} lang={lang} copy={c} />
       </section>
@@ -354,7 +368,7 @@ function LaterSlots({
                     return (
                       <div key={sourceId} className="space-y-1">
                         <p className="font-medium">{name}</p>
-                        <ClaimWording item={item} text={claim.text} copy={c} />
+                        <ClaimWording item={item} text={claim.text} translation={claim.zh_translation} copy={c} />
                         {item ? (
                           <a
                             href={item.url}
@@ -379,30 +393,35 @@ function LaterSlots({
   );
 }
 
-function SummaryBody({ event, lang, copy: c }: { event: ReaderEventDetail; lang: Lang; copy: Copy }) {
+function SummaryBody({ event, copy: c }: { event: ReaderEventDetail; copy: Copy }) {
   const zh = reliableTraditionalSummary(event.summary.zhHant);
   const en = event.summary.en.trim();
   const enIsChinese = Boolean(zh) && en === zh;
-  if (lang === "zhHant") {
-    if (zh) return <p className="claim-quote mt-3">{zh}</p>;
-    if (en) {
-      return (
-        <div className="mt-2 space-y-2">
-          <p className="text-sm leading-6">{c.noZhSummary}</p>
-          <p className="claim-quote text-sm">
-            <span className="text-muted-foreground">{c.originalWording}</span> <span lang="en">{en}</span>
-          </p>
-        </div>
-      );
-    }
-    return <p className="mt-2 text-sm leading-6">{c.summarySlot}</p>;
-  }
-  if (en && !enIsChinese) return <p className="claim-quote mt-3" lang="en">{en}</p>;
   if (zh) {
     return (
-      <div className="mt-2 space-y-1">
-        <p className="text-sm text-muted-foreground">{c.zhSummaryLabel}</p>
-        <p className="claim-quote">{zh}</p>
+      <div className="mt-3">
+        <FoldText label={c.zhOriginalLabel}>
+          <p className="claim-quote">{zh}</p>
+        </FoldText>
+      </div>
+    );
+  }
+  if (en && !enIsChinese) {
+    return (
+      <div className="mt-2 space-y-2">
+        <FoldText label={c.originalWording}>
+          <p className="claim-quote text-sm" lang="en">{en}</p>
+        </FoldText>
+        <FoldText label={c.translationLabel}>
+          {event.summary_zh_translation ? (
+            <p className="text-sm leading-6">
+              <span lang="zh-Hant">{event.summary_zh_translation}</span>
+              <span className="mt-1 block text-xs text-muted-foreground">{c.translationNote}</span>
+            </p>
+          ) : (
+            <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
+          )}
+        </FoldText>
       </div>
     );
   }
@@ -412,34 +431,47 @@ function SummaryBody({ event, lang, copy: c }: { event: ReaderEventDetail; lang:
 function ClaimWording({
   item,
   text,
+  translation,
   copy: c,
 }: {
   item: ReaderHeadline | undefined;
   text: ReaderEventDetail["claims"][number]["text"];
+  translation: string | null;
   copy: Copy;
 }) {
   if (item?.language === "en") {
     const zh = reliableTraditionalSummary(text.zhHant);
+    const english = text.en || text.zhHant;
     return (
-      <div className="space-y-1">
+      <div className="space-y-2">
         {zh ? (
-          <p className="claim-quote">
-            <span className="text-muted-foreground">{c.zhSummaryLabel}</span> {zh}
-          </p>
-        ) : (
-          <p className="text-muted-foreground">{c.noZhSummary}</p>
-        )}
-        <p className="claim-quote" lang="en">
-          <span className="text-muted-foreground">{c.originalWording}</span> {text.en}
-        </p>
+          <FoldText label={c.zhSummaryLabel}>
+            <p className="claim-quote">{zh}</p>
+          </FoldText>
+        ) : null}
+        <FoldText label={c.originalWording}>
+          <p className="claim-quote" lang="en">{english}</p>
+        </FoldText>
+        <FoldText label={c.translationLabel}>
+          {translation ? (
+            <p className="text-sm leading-6">
+              <span lang="zh-Hant">{translation}</span>
+              <span className="mt-1 block text-xs text-muted-foreground">{c.translationNote}</span>
+            </p>
+          ) : (
+            <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
+          )}
+        </FoldText>
       </div>
     );
   }
   const line = item ? originalText(item.language, text) : textOf("zhHant", text);
   return (
-    <p className="claim-quote" lang={item?.language}>
-      {line}
-    </p>
+    <FoldText label={c.zhOriginalLabel}>
+      <p className="claim-quote" lang={item?.language}>
+        {line}
+      </p>
+    </FoldText>
   );
 }
 

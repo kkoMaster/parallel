@@ -3,6 +3,7 @@
 import { type ReaderEventSummary } from "@parallel/shared";
 import Link from "next/link";
 import { useState } from "react";
+import { FoldText } from "@/components/fold-text";
 import { CoverageMarks } from "@/components/coverage-marks";
 import { SourceTypeBadge } from "@/components/source-type-badge";
 import { HongKongTime } from "@/components/hong-kong-time";
@@ -114,27 +115,43 @@ function EventCard({
               <SourceTypeBadge type={item.source_type} lang={lang} />
               <span className="font-medium">{textOf(lang, item.name)}</span>
             </p>
+            <FoldText label={item.language === "en" ? c.englishTitleLabel : c.zhOriginalLabel}>
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="reader-link block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                <span lang={item.language} className="block font-serif text-[1.45rem] leading-snug tracking-tight text-balance sm:text-[1.7rem]">
+                  {item.title}
+                </span>
+              </a>
+            </FoldText>
+            {item.language === "en" ? (
+              <FoldText label={c.translationLabel}>
+                {item.zh_translation ? (
+                  <p className="text-sm leading-6">
+                    <span lang="zh-Hant">{item.zh_translation}</span>
+                    <span className="mt-1 block text-xs text-muted-foreground">{c.translationNote}</span>
+                  </p>
+                ) : (
+                  <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
+                )}
+              </FoldText>
+            ) : null}
+            {item.zh_summary ? (
+              <FoldText label={c.zhSummaryLabel}>
+                <p className="text-sm leading-6">{item.zh_summary}</p>
+              </FoldText>
+            ) : null}
             <a
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="reader-link block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4"
             >
-              {item.language === "en" ? (
-                <span className="text-xs text-muted-foreground">{c.englishTitleLabel}</span>
-              ) : null}
-              <span lang={item.language} className="mt-1 block font-serif text-[1.45rem] leading-snug tracking-tight text-balance sm:text-[1.7rem]">
-                {item.title}
-              </span>
-              {item.zh_summary ? (
-                <span className="mt-2 block text-sm leading-6">
-                  <span className="text-muted-foreground">{c.zhSummaryLabel}</span> {item.zh_summary}
-                </span>
-              ) : null}
-              <span className="mt-1 inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4">
-                {c.openOriginal}
-                <span aria-hidden="true"> ↗</span>
-              </span>
+              {c.openOriginal}
+              <span aria-hidden="true"> ↗</span>
             </a>
           </li>
         ))}

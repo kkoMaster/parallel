@@ -70,7 +70,7 @@ Not built:
 
 - a ranking or hot-topics board
 - a perfect advertorial classifier
-- a translation of feed summaries
+- rewriting a feed summary into another language and presenting it as the source text
 
 ### Self-hosting this starter
 
@@ -153,7 +153,7 @@ flowchart LR
 
 - 熱點榜或任何排名
 - 一個可靠的廣告稿分類器
-- 把 feed 摘要翻譯成另一種語言
+- 把 feed 摘要改寫成另一種語言，並當成來源原文
 
 ### 自託管這一版
 

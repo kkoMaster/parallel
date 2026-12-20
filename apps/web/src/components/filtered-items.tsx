@@ -3,6 +3,7 @@
 import { sourceTypeLabel, type ReaderFilteredItem } from "@parallel/shared";
 import Link from "next/link";
 import { useState } from "react";
+import { FoldText } from "@/components/fold-text";
 import { HongKongTime } from "@/components/hong-kong-time";
 import { copy, textOf, type Copy, type Lang } from "@/lib/reader-copy";
 import { isFilteredList } from "@/lib/reader-client";
@@ -37,14 +38,28 @@ export function FilteredList({
             </span>
             <span>{c.advertorial}</span>
           </p>
-          <a
-            href={item.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block font-serif text-lg leading-snug underline decoration-border underline-offset-4"
-          >
-            <span lang={item.language}>{item.title}</span>
-          </a>
+          <FoldText label={item.language === "en" ? c.englishTitleLabel : c.zhOriginalLabel}>
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block font-serif text-lg leading-snug underline decoration-border underline-offset-4"
+            >
+              <span lang={item.language}>{item.title}</span>
+            </a>
+          </FoldText>
+          {item.language === "en" ? (
+            <FoldText label={c.translationLabel}>
+              {item.zh_translation ? (
+                <p>
+                  <span lang="zh-Hant">{item.zh_translation}</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">{c.translationNote}</span>
+                </p>
+              ) : (
+                <p className="text-muted-foreground">{c.translationMissing}</p>
+              )}
+            </FoldText>
+          ) : null}
           <p className="text-muted-foreground">
             <HongKongTime iso={item.published_at} lang={lang} />
           </p>

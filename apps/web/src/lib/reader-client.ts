@@ -38,6 +38,7 @@ export function isEventDetail(value: unknown): value is ReaderEventDetail {
   if (!isRecord(value) || !isEventCore(value)) return false;
   return (
     isLocale(value.summary) &&
+    isOptionalText(value.summary_zh_translation) &&
     Array.isArray(value.claims) &&
     value.claims.every(isClaim) &&
     Array.isArray(value.headlines) &&
@@ -117,6 +118,7 @@ function isFollowSummary(value: unknown): value is ReaderFollowSummary {
     (value.latest_published_at === null || typeof value.latest_published_at === "string") &&
     typeof value.latest_title === "string" &&
     isLanguage(value.latest_language) &&
+    isOptionalText(value.latest_zh_translation) &&
     isCount(value.item_count) &&
     isCount(value.source_count) &&
     isCount(value.activity) &&
@@ -135,6 +137,8 @@ function isFollowItem(value: unknown): boolean {
     typeof value.title === "string" &&
     isLanguage(value.language) &&
     typeof value.excerpt === "string" &&
+    isOptionalText(value.zh_translation) &&
+    isOptionalText(value.excerpt_zh_translation) &&
     typeof value.url === "string" &&
     typeof value.published_at === "string"
   );
@@ -146,7 +150,8 @@ function isClaim(value: unknown): boolean {
     typeof value.id === "string" &&
     isLocale(value.text) &&
     Array.isArray(value.source_ids) &&
-    value.source_ids.every((sourceId) => typeof sourceId === "string")
+    value.source_ids.every((sourceId) => typeof sourceId === "string") &&
+    isOptionalText(value.zh_translation)
   );
 }
 
@@ -175,6 +180,7 @@ function isPreview(value: unknown): boolean {
     typeof value.title === "string" &&
     isLanguage(value.language) &&
     (value.zh_summary === null || typeof value.zh_summary === "string") &&
+    isOptionalText(value.zh_translation) &&
     typeof value.url === "string" &&
     typeof value.published_at === "string"
   );
@@ -226,6 +232,7 @@ function isFilteredItem(value: unknown): value is ReaderFilteredItem {
     isLocale(value.name) &&
     typeof value.title === "string" &&
     isLanguage(value.language) &&
+    isOptionalText(value.zh_translation) &&
     typeof value.url === "string" &&
     typeof value.published_at === "string" &&
     value.reason === "advertorial"
@@ -250,6 +257,10 @@ function isCoverageStatus(value: unknown): value is CoverageStatus {
 
 function isNullableString(value: unknown): boolean {
   return value === null || typeof value === "string";
+}
+
+function isOptionalText(value: unknown): boolean {
+  return value === undefined || value === null || typeof value === "string";
 }
 
 function isCount(value: unknown): boolean {

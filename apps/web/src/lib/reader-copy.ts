@@ -63,6 +63,10 @@ export type Copy = {
   summaryLinks: string;
   zhSummaryLabel: string;
   englishTitleLabel: string;
+  zhOriginalLabel: string;
+  translationLabel: string;
+  translationNote: string;
+  translationMissing: string;
   noZhSummary: string;
   originalWording: string;
   claimsTitle: string;
@@ -207,7 +211,11 @@ export const copy: Record<Lang, Copy> = {
     summaryLinks: "摘要由未付費志願項目整理，連回各篇原文。請以原文為準。",
     zhSummaryLabel: "繁體摘要",
     englishTitleLabel: "英文原標題",
-    noZhSummary: "沒有可靠的繁體中文摘要，這裡不另寫譯文。",
+    zhOriginalLabel: "中文原文",
+    translationLabel: "翻譯",
+    translationNote: "這是機器翻譯，不是來源自己的中文標題。請以英文原文為準。",
+    translationMissing: "這則英文原文暫時譯不出來。",
+    noZhSummary: "沒有可靠的繁體中文摘要。",
     originalWording: "原文",
     claimsTitle: "說法對照",
     claimsSlot: "這些來源的表述沒有實質差別，所以這裡不另列。",
@@ -357,7 +365,11 @@ export const copy: Record<Lang, Copy> = {
       "This unpaid volunteer project prepared the summary and links each original. The original is the article.",
     zhSummaryLabel: "Traditional Chinese summary",
     englishTitleLabel: "English original title",
-    noZhSummary: "There is no reliable Traditional Chinese summary, so this page does not write a translation.",
+    zhOriginalLabel: "Chinese original",
+    translationLabel: "Translation",
+    translationNote: "This is a machine translation, not the outlet's own Chinese headline. The English original is the source.",
+    translationMissing: "This English original could not be translated.",
+    noZhSummary: "There is no reliable Traditional Chinese summary.",
     originalWording: "Original",
     claimsTitle: "Claim comparison",
     claimsSlot: "These accounts do not materially differ, so nothing is listed here.",

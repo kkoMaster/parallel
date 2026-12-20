@@ -26,7 +26,7 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
       },
       {
         heading: "英文來源",
-        body: "英文來源用繁體中文摘要，並並列英文原標題。沒有可靠的繁體中文摘要時，頁面不另寫譯文，也不把英文原文標成譯文。",
+        body: "英文來源並列英文原標題，並附上繁體中文翻譯。翻譯會標明是譯文，不是來源自己的中文標題。譯不出來時照實說明。若短摘本來就是中文，仍顯示該繁體摘要。",
       },
       {
         heading: "自行架設",
@@ -56,7 +56,7 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
       },
       {
         heading: "English-language sources",
-        body: "An English-language source is shown with a Traditional Chinese summary and its English original title. When there is no reliable Traditional Chinese summary, the page does not write a translation, and it does not label the English original as one.",
+        body: "An English-language source keeps its English original title and adds a Traditional Chinese translation. The translation is labeled as a translation, not as the outlet's own Chinese headline. If a line cannot be translated, the page says so. When the excerpt is already Chinese, that Traditional Chinese summary is still shown.",
       },
       {
         heading: "Self-hosting",

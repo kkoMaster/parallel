@@ -56,6 +56,7 @@ function groupIfDiffer(
     id: `${prefix}-${[...group.sourceIds].sort().join("-")}`,
     text: group.text,
     source_ids: group.sourceIds,
+    zh_translation: null,
   }));
 }
 

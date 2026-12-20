@@ -124,6 +124,16 @@ export type Copy = {
   reportWaiting: string;
   reportInsufficient: string;
   reportNote: string;
+  reportCourse: string;
+  reportHeadlines: string;
+  reportGaps: string;
+  reportLater: string;
+  reportLinks: string;
+  reportNoGap: string;
+  reportNoLater: string;
+  reportSeen: string;
+  reportMissing: string;
+  reportUnverified: string;
   backToFollowing: string;
   openFollow: string;
   itemCount: (count: number) => string;
@@ -251,7 +261,7 @@ export const copy: Record<Lang, Copy> = {
     sourceId: "識別碼",
     followingTitle: "跟進中的事件",
     followingNote:
-      "這裡列出仍在收到後續公開報道的事件，以及報道已告一段落的事件。排列按最新發稿時間，不是熱度排行。活躍程度按名單內獨立來源的公開報道計算：同一集團預設合併，政府稿權重 0.25，純轉載不計。這不是社交平台或全網討論度。",
+      "這裡列出仍在收到後續公開報道的事件，以及報道已告一段落的事件。公開報道活躍程度較高的事件排在前面，方便先看到，但這不是熱點榜，也不標名次。活躍程度按名單內獨立來源的公開報道計算：同一集團預設合併，政府稿權重 0.25，純轉載不計。這不是社交平台或全網討論度。",
     followingEmpty: "目前沒有符合跟進條件的事件。跟進只收錄原標題裡反覆出現的名稱，以及其後續真實報道。",
     followingStatus: "跟進中",
     concludedStatus: "報道已告一段落",
@@ -263,6 +273,16 @@ export const copy: Record<Lang, Copy> = {
     reportWaiting: "這件事仍在跟進。報道告一段落後，才會按已收到的公開報道整理詳細報告。",
     reportInsufficient: "報告尚未能整理。已收到的公開報道不足，這裡不補寫經過。",
     reportNote: "報告只整理已收到的原標題、短摘和原文連結。各家說法不一致時並列原文，不寫成站方結論。",
+    reportCourse: "經過",
+    reportHeadlines: "各家原標題",
+    reportGaps: "覆蓋缺口",
+    reportLater: "後續發展",
+    reportLinks: "原文連結",
+    reportNoGap: "這份名單裡，已啟用來源都有收到這條跟進的原標題。",
+    reportNoLater: "已收到的報道裡，沒有比首日更後的原標題。",
+    reportSeen: "已見",
+    reportMissing: "未見報道",
+    reportUnverified: "無法核對",
     backToFollowing: "返回跟進",
     openFollow: "看跟進與時間順序",
     itemCount: (count) => `${count} 則公開報道`,
@@ -395,7 +415,7 @@ export const copy: Record<Lang, Copy> = {
     sourceId: "Id",
     followingTitle: "Events being followed",
     followingNote:
-      "This list shows events that are still receiving later public reports, and events whose coverage has paused. It is ordered by latest publish time, not as a heat ranking. Activity is counted from independent sources on the recorded list: the same group counts once, government copy weighs 0.25, and pure reprints do not count. This is not social-platform or web-wide discussion.",
+      "This list shows events that are still receiving later public reports, and events whose coverage has paused. Events with higher public-report activity appear first so they are easier to find. This is not a hot-topics board and it does not show ranks. Activity is counted from independent sources on the recorded list: the same group counts once, government copy weighs 0.25, and pure reprints do not count. This is not social-platform or web-wide discussion.",
     followingEmpty:
       "No event currently meets the follow rule. Following only keeps names that recur in original headlines, plus the later real reports.",
     followingStatus: "Following",
@@ -412,6 +432,16 @@ export const copy: Record<Lang, Copy> = {
       "The report cannot be compiled yet. The received public reports are not enough, and this page does not fill in the account.",
     reportNote:
       "The report only arranges received original headlines, short excerpts, and links. When accounts differ, the original wording stays side by side. The site does not write a conclusion.",
+    reportCourse: "What was received, in time order",
+    reportHeadlines: "Original headlines",
+    reportGaps: "Coverage gaps",
+    reportLater: "Later reports",
+    reportLinks: "Original links",
+    reportNoGap: "Every enabled source on this list has an original headline in this follow-up.",
+    reportNoLater: "The received reports have no original headline later than the first day.",
+    reportSeen: "Seen",
+    reportMissing: "Not received",
+    reportUnverified: "Could not verify",
     backToFollowing: "Back to following",
     openFollow: "See the follow-up timeline",
     itemCount: (count) => `${count} public reports`,

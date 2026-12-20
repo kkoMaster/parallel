@@ -156,6 +156,122 @@ function Claims({ thread, lang, copy: c }: { thread: ReaderFollowDetail; lang: L
   );
 }
 
+function ReportBody({ thread, lang, copy: c }: { thread: ReaderFollowDetail; lang: Lang; copy: Copy }) {
+  const gaps = thread.coverage.filter((row) => row.status !== "seen");
+  return (
+    <div className="space-y-6">
+      <section className="space-y-3">
+        <h3 className="font-serif text-2xl">{c.reportCourse}</h3>
+        <ol className="space-y-4">
+          {thread.report.timeline.map((item) => (
+            <li key={`course-${item.url}`} className="space-y-1">
+              <p className="text-sm text-muted-foreground">
+                {textOf(lang, item.name)} · <HongKongTime iso={item.published_at} lang={lang} />
+              </p>
+              <p lang={item.language} className="font-serif text-xl leading-snug">
+                {item.title}
+              </p>
+              {usableExcerpt(item.excerpt) ? <p className="claim-quote text-sm">{usableExcerpt(item.excerpt)}</p> : null}
+              <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4">
+                {c.openOriginal}
+                <span aria-hidden="true"> ↗</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section className="space-y-3">
+        <h3 className="font-serif text-2xl">{c.reportHeadlines}</h3>
+        <ul className="space-y-2">
+          {thread.report.timeline.map((item) => (
+            <li key={`headline-${item.url}`} className="text-sm leading-6">
+              <span className="font-medium">{textOf(lang, item.name)}</span>
+              <span className="text-muted-foreground"> · </span>
+              <a href={item.url} target="_blank" rel="noopener noreferrer" className="reader-link underline decoration-border underline-offset-4">
+                <span lang={item.language}>{item.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="space-y-3">
+        <h3 className="font-serif text-2xl">{c.claimsTitle}</h3>
+        {thread.report.claims.length === 0 ? (
+          <p className="text-sm leading-6 text-muted-foreground">{c.claimsSlot}</p>
+        ) : (
+          <ul className="space-y-3">
+            {thread.report.claims.map((claim) => (
+              <li key={`report-${claim.id}`} className="space-y-1">
+                <p className="text-sm font-medium">
+                  {claim.source_ids
+                    .map((sourceId) => {
+                      const item = thread.timeline.find((entry) => entry.source_id === sourceId);
+                      return item ? textOf(lang, item.name) : sourceId;
+                    })
+                    .join("、")}
+                </p>
+                <p className="claim-quote">
+                  {lang === "en" ? claim.text.en || claim.text.zhHant : claim.text.zhHant || claim.text.en}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className="space-y-3">
+        <h3 className="font-serif text-2xl">{c.reportGaps}</h3>
+        {gaps.length === 0 ? (
+          <p className="text-sm leading-6">{c.reportNoGap}</p>
+        ) : (
+          <ul className="space-y-2">
+            {gaps.map((row) => (
+              <li key={`gap-${row.source_id}`} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span>{textOf(lang, row.name)}</span>
+                <span className={`status-mark status-${row.status}`}>
+                  <span className="status-glyph" aria-hidden="true" />
+                  {row.status === "not_seen" ? c.reportMissing : c.reportUnverified}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className="space-y-3">
+        <h3 className="font-serif text-2xl">{c.reportLater}</h3>
+        {thread.report.later.length === 0 ? (
+          <p className="text-sm leading-6 text-muted-foreground">{c.reportNoLater}</p>
+        ) : (
+          <ol className="space-y-3">
+            {thread.report.later.map((item) => (
+              <li key={`later-${item.url}`} className="space-y-1">
+                <p className="text-sm text-muted-foreground">
+                  {textOf(lang, item.name)} · <HongKongTime iso={item.published_at} lang={lang} />
+                </p>
+                <a href={item.url} target="_blank" rel="noopener noreferrer" className="reader-link font-serif text-lg leading-snug underline decoration-border underline-offset-4">
+                  <span lang={item.language}>{item.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+      <section className="space-y-2">
+        <h3 className="font-serif text-2xl">{c.reportLinks}</h3>
+        <ul className="space-y-1">
+          {thread.report.timeline.map((item) => (
+            <li key={`link-${item.url}`}>
+              <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4">
+                {textOf(lang, item.name)} · {item.title}
+                <span aria-hidden="true"> ↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
 function Report({ thread, lang, copy: c }: { thread: ReaderFollowDetail; lang: Lang; copy: Copy }) {
   return (
     <section className="reader-panel detail-block space-y-3 px-4 py-5 sm:px-6">
@@ -163,14 +279,7 @@ function Report({ thread, lang, copy: c }: { thread: ReaderFollowDetail; lang: L
       <p className="text-sm leading-6 text-muted-foreground">{c.reportNote}</p>
       {thread.report.status === "waiting" ? <p className="text-sm leading-6">{c.reportWaiting}</p> : null}
       {thread.report.status === "insufficient" ? <p className="text-sm leading-6">{c.reportInsufficient}</p> : null}
-      {thread.report.status === "ready" ? (
-        <div className="space-y-5">
-          <Timeline title={c.timelineTitle} items={thread.report.timeline} lang={lang} copy={c} />
-          {thread.report.later.length > 0 ? (
-            <Timeline title={c.laterTitle} items={thread.report.later} lang={lang} copy={c} />
-          ) : null}
-        </div>
-      ) : null}
+      {thread.report.status === "ready" ? <ReportBody thread={thread} lang={lang} copy={c} /> : null}
     </section>
   );
 }

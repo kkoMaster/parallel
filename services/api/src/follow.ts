@@ -38,7 +38,15 @@ const STOP_KEYS = new Set([
   "發展局",
   "統計處",
   "警務處",
+  "統計數字",
+  "確診個案",
+  "調查猴痘",
+  "部分地區",
+  "部分地",
+  "分地區",
 ]);
+
+const BOILERPLATE = ["統計", "指數", "調查", "公布", "發表", "中心", "部門"];
 
 type ThreadItem = ReaderFollowItem & {
   headlineText: { zhHant: string; en: string };
@@ -64,8 +72,10 @@ export function buildFollowThreads(
   const threads: ReaderFollowDetail[] = [];
 
   for (const keys of aliases) {
-    const matched = items.filter((item) => keys.some((key) => containsKey(item.title, key)));
-    if (matched.length > 20 || isColumnLabel(keys, matched) || !qualifies(matched)) continue;
+    const matched = items.filter((item) =>
+      keys.some((key) => containsKey(item.title, key) || aliasesOf(items, key).some((alias) => containsKey(item.title, alias))),
+    );
+    if (matched.length > 20 || isColumnLabel(keys, matched) || isBoilerplateKey(keys) || !qualifies(matched)) continue;
     const thread = projectThread(matched, keys, enabled, catalogSources, catalog, now);
     if (independentCount(matched, catalogSources) < 2) continue;
     if (matched.length < 3 && independentCount(matched, catalogSources) < 3) continue;
@@ -73,8 +83,9 @@ export function buildFollowThreads(
     threads.push(thread);
   }
 
-  const unique = dedupeThreads(threads);
+  const unique = dedupeThreads(mergeSharedReports(threads, enabled, catalogSources, catalog, now));
   return unique.sort((a, b) => {
+    if (a.activity !== b.activity) return b.activity - a.activity;
     const aTime = a.latest_published_at ? Date.parse(a.latest_published_at) : 0;
     const bTime = b.latest_published_at ? Date.parse(b.latest_published_at) : 0;
     if (aTime !== bTime) return bTime - aTime;
@@ -171,7 +182,7 @@ function independentCount(items: readonly ThreadItem[], sources: readonly Source
   return keys.size;
 }
 
-function mergeOverlapping(
+function mergeSharedReports(
   threads: ReaderFollowDetail[],
   sources: readonly ReaderSource[],
   catalogSources: readonly Source[],
@@ -182,24 +193,23 @@ function mergeOverlapping(
   for (const thread of threads) {
     const urls = new Set(thread.timeline.map((item) => item.url));
     const hit = groups.find((group) =>
-      group.some((other) => other.timeline.some((item) => urls.has(item.url))),
+      group.some((other) => other.timeline.filter((item) => urls.has(item.url)).length >= 2),
     );
     if (hit) hit.push(thread);
     else groups.push([thread]);
   }
   return groups.map((group) => {
     if (group.length === 1) return group[0]!;
-    const items = new Map<string, ThreadItem>();
+    const byUrl = new Map<string, ReaderFollowDetail["timeline"][number]>();
     for (const thread of group) {
-      for (const item of thread.timeline) {
-        items.set(item.url, {
-          ...item,
-          headlineText: { zhHant: item.title, en: item.title },
-          excerptText: { zhHant: item.excerpt, en: item.excerpt },
-        });
-      }
+      for (const item of thread.timeline) byUrl.set(item.url, item);
     }
-    return projectThread([...items.values()], [group[0]!.id], sources, catalogSources, catalog, now);
+    const items = [...byUrl.values()].map((item) => ({
+      ...item,
+      headlineText: { zhHant: item.title, en: item.title },
+      excerptText: { zhHant: item.excerpt, en: item.excerpt },
+    }));
+    return projectThread(items, [group[0]!.id], sources, catalogSources, catalog, now);
   });
 }
 
@@ -338,6 +348,25 @@ function keysIn(text: string): string[] {
 
 function containsKey(text: string, key: string): boolean {
   return text.toLocaleLowerCase().includes(key.toLocaleLowerCase());
+}
+
+function isBoilerplateKey(keys: readonly string[]): boolean {
+  return keys.some((key) => BOILERPLATE.some((part) => key.includes(part)));
+}
+
+/** Aliases only when one received text writes both names together. */
+function aliasesOf(items: readonly ThreadItem[], key: string): string[] {
+  const aliases = new Set<string>();
+  for (const item of items) {
+    const blob = `${item.title}\n${item.excerpt}`;
+    if (!containsKey(blob, key)) continue;
+    for (const match of blob.matchAll(/([\u3400-\u9fff]{2,8})[（(]([A-Za-z][A-Za-z .'-]{2,60})[）)]/g)) {
+      const left = match[1] ?? "";
+      const right = (match[2] ?? "").trim();
+      if (left.includes(key) || key.includes(left)) aliases.add(right);
+    }
+  }
+  return [...aliases];
 }
 
 function isColumnLabel(keys: readonly string[], items: readonly { title: string }[]): boolean {

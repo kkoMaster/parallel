@@ -46,6 +46,62 @@ describe("follow threads", () => {
     assert.equal(thread.latest_title.includes("舉殯"), true);
   });
 
+  it("does not join separate statistics releases or unrelated health notices", () => {
+    const catalog = fixtureCatalog();
+    catalog.clusters.push(
+      cluster("s1", "info", "二零二六年第三季服務行業按季業務收益指數", "2026-12-10T08:00:00.000Z"),
+      cluster("s2", "info", "二零二六年第三季《公開資料守則》統計數字發表", "2026-12-18T08:00:00.000Z"),
+      cluster("h1", "info", "衞生防護中心調查兩宗懷疑因享用火鍋而一氧化碳中毒的個案", "2026-12-17T08:00:00.000Z"),
+      cluster("h2", "info", "衞生防護中心調查猴痘確診個案", "2026-12-18T08:00:00.000Z"),
+      cluster("h3", "stheadline", "衞生防護中心調查猴痘確診個案", "2026-12-18T09:00:00.000Z"),
+    );
+    const threads = buildFollowThreads(catalog, sources, new Date("2026-12-20T04:00:00.000Z"));
+    assert.equal(
+      threads.some((thread) => thread.timeline.some((row) => row.title.includes("業務收益指數"))),
+      false,
+    );
+    assert.equal(
+      threads.some(
+        (thread) =>
+          thread.timeline.some((row) => row.title.includes("一氧化碳")) &&
+          thread.timeline.some((row) => row.title.includes("猴痘")),
+      ),
+      false,
+    );
+    catalog.clusters.push(
+      cluster("w1", "stheadline", "匈牙利、英國和瑞典部分地區禽肉及禽類產品暫停進口", "2026-12-18T08:25:00.000Z"),
+      cluster("w2", "i-cable", "天文台料未來一兩日跌至10度 新界部分地區嚴寒", "2026-12-20T03:58:00.000Z"),
+      cluster("w3", "hkfp", "天文台料今晚明早寒冷市區最低9度左右 新界部分地區嚴寒", "2026-12-20T03:50:00.000Z"),
+    );
+    const weather = buildFollowThreads(catalog, sources, new Date("2026-12-20T04:00:00.000Z"));
+    assert.equal(
+      weather.some(
+        (thread) =>
+          thread.timeline.some((row) => row.title.includes("禽肉")) &&
+          thread.timeline.some((row) => row.title.includes("嚴寒")),
+      ),
+      false,
+    );
+  });
+
+  it("joins an English headline only when a received excerpt writes that exact alias", () => {
+    const catalog = fixtureCatalog();
+    const first = catalog.clusters[0]!.items[0]!;
+    first.excerpt = {
+      zhHant: "梁傑財（Jacky Jie Cai Liang）的案件有後續。",
+      en: "梁傑財（Jacky Jie Cai Liang）的案件有後續。",
+    };
+    catalog.clusters.push(
+      cluster("e6", "hkfp", "Court filing names Jacky Jie Cai Liang", "2026-12-18T04:00:00.000Z"),
+      cluster("e7", "hkfp", "Mourners remember Jacky Liang", "2026-12-19T04:00:00.000Z"),
+    );
+    const threads = buildFollowThreads(catalog, sources, new Date("2026-12-20T04:00:00.000Z"));
+    const thread = threads.find((item) => item.timeline.some((row) => row.title.includes("梁傑財")));
+    assert.ok(thread);
+    assert.equal(thread.timeline.some((row) => row.title.includes("Jacky Jie Cai Liang")), true);
+    assert.equal(thread.timeline.some((row) => row.title === "Mourners remember Jacky Liang"), false);
+  });
+
   it("opens a report only after coverage goes quiet, and only from received headlines", () => {
     const catalog = fixtureCatalog();
     const threads = buildFollowThreads(catalog, sources, new Date("2026-12-22T04:00:00.000Z"));

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
 import { copy } from "@/lib/reader-copy";
 import { useCatalogMode } from "@/lib/use-catalog-mode";
 import { useLang } from "@/lib/use-lang";
@@ -26,10 +25,10 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       <a className="skip-link" href="#main">
         {c.skipToContent}
       </a>
-      <header className="border-b border-border bg-card/80">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6">
-          <div>
-            <h1 className="flex items-center font-serif text-4xl leading-none tracking-tight">
+      <header className="site-mast">
+        <div className="site-mast-inner">
+          <div className="site-mast-copy">
+            <h1 className="flex items-center font-serif text-[2rem] leading-none tracking-tight sm:text-5xl">
               <span className="brand-mark" aria-hidden="true">
                 <span />
                 <span />
@@ -37,17 +36,26 @@ export function SiteFrame({ children }: { children: ReactNode }) {
               <Link href="/" className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4">
                 並報
               </Link>
-              <span className="ml-3 align-middle font-sans text-xs font-medium tracking-[0.22em] text-muted-foreground">
+              <span className="ml-3 align-middle font-sans text-[0.7rem] font-medium tracking-[0.28em] text-[color:var(--mast-muted)]">
                 PARALLEL
               </span>
             </h1>
-            <p className="mt-2 max-w-xl text-sm text-muted-foreground">{c.tagline}</p>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-[color:var(--mast-muted)] sm:mt-3">
+              {lang === "zhHant" ? (
+                <>
+                  把各來源的原標題並排，
+                  <br className="sm:hidden" />
+                  並標明這個執行個體有沒有收到
+                </>
+              ) : (
+                c.tagline
+              )}
+            </p>
+            <p className="mt-1 text-sm leading-6 text-[color:var(--mast-muted)]">{c.volunteerLine}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="site-mast-tools">
             {mode === "unknown" ? null : (
-              <span className="rounded-full border border-border px-3 py-1 text-xs">
-                {sample ? c.samplePill : c.livePill}
-              </span>
+              <span className="mode-pill">{sample ? c.samplePill : c.livePill}</span>
             )}
             <div role="group" aria-label={c.langLabel} className="flex gap-2">
               <LangButton active={lang === "zhHant"} onClick={() => choose("zhHant")}>
@@ -59,7 +67,9 @@ export function SiteFrame({ children }: { children: ReactNode }) {
             </div>
           </div>
         </div>
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 pb-4 sm:px-6">
+      </header>
+      <div className="site-subhead">
+        <div className="site-subhead-inner">
           <Suspense fallback={<div className="min-h-11" />}>
             <SiteNav
               label={c.navLabel}
@@ -69,15 +79,14 @@ export function SiteFrame({ children }: { children: ReactNode }) {
               settings={c.navSettings}
             />
           </Suspense>
-          <p className="text-sm text-muted-foreground">{c.volunteerLine}</p>
           <div className="mast-rule" aria-hidden="true" />
         </div>
-      </header>
-      <main id="main" className="reveal mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      </div>
+      <main id="main" className="reveal site-main">
         {children}
       </main>
-      <footer className="border-t border-border">
-        <div className="mx-auto max-w-6xl space-y-2 px-4 py-6 text-sm leading-6 text-muted-foreground sm:px-6">
+      <footer className="site-footer">
+        <div className="site-footer-inner space-y-2 text-sm leading-6 text-muted-foreground">
           <p>{c.footer}</p>
           {mode === "unknown" ? null : sample ? (
             <p>
@@ -118,14 +127,14 @@ function SiteNav({
   ];
 
   return (
-    <nav aria-label={label} className="flex flex-wrap gap-x-5 gap-y-1">
+    <nav aria-label={label} className="site-nav flex flex-wrap gap-x-6 gap-y-1">
       {links.map((link) => (
         <Link
           key={link.href}
           href={link.href}
           aria-current={link.current ? "page" : undefined}
-          className={`reader-link inline-flex min-h-11 items-center text-sm underline-offset-4 ${
-            link.current ? "font-medium underline" : "text-muted-foreground hover:text-foreground hover:underline"
+          className={`reader-link inline-flex min-h-11 items-center text-sm ${
+            link.current ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground"
           }`}
         >
           {link.label}
@@ -145,15 +154,8 @@ function LangButton({
   children: string;
 }) {
   return (
-    <Button
-      type="button"
-      size="sm"
-      variant={active ? "default" : "outline"}
-      aria-pressed={active}
-      className="min-h-11"
-      onClick={onClick}
-    >
+    <button type="button" className="lang-btn" aria-pressed={active} onClick={onClick}>
       {children}
-    </Button>
+    </button>
   );
 }

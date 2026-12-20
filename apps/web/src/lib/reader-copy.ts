@@ -2,6 +2,8 @@ export type Lang = "zhHant" | "en";
 
 export type Copy = {
   skipToContent: string;
+  pageKicker: string;
+  jumpLabel: string;
   tagline: string;
   samplePill: string;
   livePill: string;
@@ -113,6 +115,8 @@ export type Copy = {
 export const copy: Record<Lang, Copy> = {
   zhHant: {
     skipToContent: "跳至主要內容",
+    pageKicker: "原標題對照",
+    jumpLabel: "本頁",
     tagline: "把各來源的原標題並排，並標明這個執行個體有沒有收到",
     samplePill: "樣本資料",
     livePill: "公開報道",
@@ -230,6 +234,8 @@ export const copy: Record<Lang, Copy> = {
   },
   en: {
     skipToContent: "Skip to main content",
+    pageKicker: "Original headlines",
+    jumpLabel: "On this page",
     tagline: "Original headlines side by side, and whether this instance received them",
     samplePill: "Sample data",
     livePill: "Public reports",

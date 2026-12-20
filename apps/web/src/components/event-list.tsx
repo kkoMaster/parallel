@@ -31,23 +31,24 @@ export function EventList() {
   }
 
   return (
-    <section aria-labelledby="events-heading" className="space-y-6">
+    <section aria-labelledby="events-heading" className="space-y-5 sm:space-y-7">
       <header className="max-w-3xl space-y-2">
-        <h2 id="events-heading" className="font-serif text-3xl tracking-tight">
+        <p className="page-kicker">{c.pageKicker}</p>
+        <h2 id="events-heading" className="font-serif text-[1.9rem] tracking-tight sm:text-[2.6rem]">
           {c.eventsTitle}
         </h2>
-        <p className="text-sm leading-7 text-muted-foreground">{live ? c.liveNote : c.fictional}</p>
+        <p className="text-[0.8125rem] leading-6 text-muted-foreground sm:text-sm sm:leading-7">{live ? c.liveNote : c.fictional}</p>
       </header>
-      <div className="space-y-4">
-        {state.data.events.slice(0, visibleCount).map((event) => (
-          <EventCard key={event.id} event={event} lang={lang} />
+      <div className="space-y-5">
+        {state.data.events.slice(0, visibleCount).map((event, index) => (
+          <EventCard key={event.id} event={event} lang={lang} index={index} />
         ))}
       </div>
       {visibleCount < state.data.events.length ? (
         <p>
           <button
             type="button"
-            className="reader-link inline-flex min-h-11 items-center rounded-sm border border-border bg-card px-4 text-sm font-medium"
+            className="more-events"
             onClick={() => setVisibleCount((count) => count + 40)}
           >
             {c.showMoreEvents}
@@ -58,19 +59,39 @@ export function EventList() {
   );
 }
 
-function EventCard({ event, lang }: { event: ReaderEventSummary; lang: "zhHant" | "en" }) {
+function EventCard({
+  event,
+  lang,
+  index,
+}: {
+  event: ReaderEventSummary;
+  lang: "zhHant" | "en";
+  index: number;
+}) {
   const c = copy[lang];
   const extra = event.headline_count - event.headlines.length;
 
   return (
-    <article className="event-card space-y-4">
-      <header className="space-y-3">
-        <h3 className="text-base font-medium tabular-nums">
-          {c.seenLine(event.seen, event.total, event.independent_seen)}
-        </h3>
-        <CoverageMarks counts={event} lang={lang} />
-        <p className="text-sm">
-          <span className="text-muted-foreground">{c.latestPublished}</span>{" "}
+    <article className="event-card space-y-4" style={{ ["--stagger" as string]: String(Math.min(index, 8)) }}>
+      <header className="event-meta">
+        <div className="space-y-3">
+          <p className="event-count">
+            <span className="text-xs font-medium tracking-[0.14em] text-muted-foreground">
+              {lang === "zhHant" ? "已見" : "Seen"}
+            </span>
+            <span className="event-count-num tabular-nums">
+              {event.seen}
+              <span className="text-muted-foreground">／{event.total}</span>
+            </span>
+            <span className="text-sm text-muted-foreground">
+              {lang === "zhHant" ? `其中獨立媒體 ${event.independent_seen}` : `including ${event.independent_seen} from independent media`}
+            </span>
+          </p>
+          <p className="sr-only">{c.seenLine(event.seen, event.total, event.independent_seen)}</p>
+          <CoverageMarks counts={event} lang={lang} />
+        </div>
+        <p className="text-sm leading-6">
+          <span className="block text-xs tracking-[0.12em] text-muted-foreground">{c.latestPublished}</span>
           {event.latest_published_at ? (
             <HongKongTime iso={event.latest_published_at} lang={lang} withRelative />
           ) : (
@@ -79,47 +100,45 @@ function EventCard({ event, lang }: { event: ReaderEventSummary; lang: "zhHant" 
           <span className="text-muted-foreground"> · {c.hongKong}</span>
         </p>
       </header>
-      <ol className="space-y-4">
+      <p className="flex flex-wrap items-center gap-3 pt-1">
+        <Link href={`/events/${event.id}#headlines`} className="compare-cta">
+          {c.compareAll}
+          <span aria-hidden="true">→</span>
+        </Link>
+        {extra > 0 ? <span className="text-sm text-muted-foreground">{c.moreHeadlines(extra)}</span> : null}
+      </p>
+      <ol className="headline-stack">
         {event.headlines.map((item) => (
-            <li key={item.source_id} className="space-y-1">
-              <p className="flex flex-wrap items-center gap-2 text-sm">
-                <SourceTypeBadge type={item.source_type} lang={lang} />
-                <span className="font-medium">{textOf(lang, item.name)}</span>
-              </p>
-              <a
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="reader-link block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
-              >
-                {item.language === "en" ? (
-                  <span className="text-xs text-muted-foreground">{c.englishTitleLabel}</span>
-                ) : null}
-                <span lang={item.language} className="mt-1 block font-serif text-[1.35rem] leading-snug text-balance sm:text-2xl">
-                  {item.title}
+          <li key={item.source_id} className="headline-item space-y-1">
+            <p className="flex flex-wrap items-center gap-2 text-sm">
+              <SourceTypeBadge type={item.source_type} lang={lang} />
+              <span className="font-medium">{textOf(lang, item.name)}</span>
+            </p>
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="reader-link block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              {item.language === "en" ? (
+                <span className="text-xs text-muted-foreground">{c.englishTitleLabel}</span>
+              ) : null}
+              <span lang={item.language} className="mt-1 block font-serif text-[1.45rem] leading-snug tracking-tight text-balance sm:text-[1.7rem]">
+                {item.title}
+              </span>
+              {item.zh_summary ? (
+                <span className="mt-2 block text-sm leading-6">
+                  <span className="text-muted-foreground">{c.zhSummaryLabel}</span> {item.zh_summary}
                 </span>
-                {item.zh_summary ? (
-                  <span className="mt-2 block text-sm leading-6">
-                    <span className="text-muted-foreground">{c.zhSummaryLabel}</span> {item.zh_summary}
-                  </span>
-                ) : null}
-                <span className="mt-1 inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4">
-                  {c.openOriginal}
-                  <span aria-hidden="true"> ↗</span>
-                </span>
-              </a>
-            </li>
+              ) : null}
+              <span className="mt-1 inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4">
+                {c.openOriginal}
+                <span aria-hidden="true"> ↗</span>
+              </span>
+            </a>
+          </li>
         ))}
       </ol>
-      <p>
-        <Link
-          href={`/events/${event.id}#headlines`}
-          className="reader-link inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4"
-        >
-          {c.compareAll}
-          {extra > 0 ? <span className="ml-2 font-normal text-muted-foreground">{c.moreHeadlines(extra)}</span> : null}
-        </Link>
-      </p>
     </article>
   );
 }

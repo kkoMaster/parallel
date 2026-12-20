@@ -88,11 +88,11 @@ export function AdvancedFiltered({ eventId, lang }: { eventId: string; lang: Lan
   return (
     <details
       id="advanced"
-      className="rounded-lg border border-border bg-card px-4 py-3"
+      className="reader-details"
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
       <summary className="cursor-pointer py-2 text-base font-medium">{c.filteredAdvanced}</summary>
-      <div className="space-y-2 pb-2">
+      <div className="reader-details-body space-y-2 pb-2">
         <p className="text-sm leading-6 text-muted-foreground">{c.filteredAdvancedLead}</p>
         <p className="text-sm leading-6 text-muted-foreground">{c.filteredNote}</p>
         {open && state.status === "loading" ? <p className="text-sm">{c.loading}</p> : null}

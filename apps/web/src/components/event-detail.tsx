@@ -42,7 +42,7 @@ export function EventDetail() {
 
   return (
     <article className="space-y-6">
-      <header className="reader-panel space-y-3 px-4 py-4 sm:px-5">
+      <header className="reader-panel detail-block space-y-3 px-4 py-4 sm:space-y-4 sm:px-6 sm:py-5">
         <p>
           <Link
             href="/"
@@ -51,11 +51,26 @@ export function EventDetail() {
             {c.backToEvents}
           </Link>
         </p>
-        <p className="text-base font-medium tabular-nums">
-          {c.seenLine(event.seen, event.total, event.independent_seen)}
+        <p className="page-kicker">{c.pageKicker}</p>
+        <p className="event-count">
+          <span className="text-xs font-medium tracking-[0.14em] text-muted-foreground">
+            {lang === "zhHant" ? "已見" : "Seen"}
+          </span>
+          <span className="event-count-num tabular-nums">
+            {event.seen}
+            <span className="text-muted-foreground">／{event.total}</span>
+          </span>
+          <span className="text-sm text-muted-foreground">
+            {lang === "zhHant"
+              ? `其中獨立媒體 ${event.independent_seen}`
+              : `including ${event.independent_seen} from independent media`}
+          </span>
         </p>
-        <CoverageMarks counts={event} lang={lang} />
-        <p className="text-sm">
+        <p className="sr-only">{c.seenLine(event.seen, event.total, event.independent_seen)}</p>
+        <div className="hidden sm:block">
+          <CoverageMarks counts={event} lang={lang} />
+        </div>
+        <p className="text-sm leading-6">
           <span className="text-muted-foreground">{c.latestPublished}</span>{" "}
           {event.latest_published_at ? (
             <HongKongTime iso={event.latest_published_at} lang={lang} withRelative />
@@ -64,9 +79,23 @@ export function EventDetail() {
           )}
           <span className="text-muted-foreground"> · {c.hongKong}</span>
         </p>
+        <nav aria-label={c.jumpLabel} className="jump-nav border-t border-border pt-2">
+          <a href="#headlines" className="reader-link">
+            {c.headlinesTitle}
+          </a>
+          <a href="#coverage" className="reader-link">
+            {c.coverageTitle}
+          </a>
+          <a href="#summary-slot" className="reader-link">
+            {c.summaryTitle}
+          </a>
+          <a href="#claims-slot" className="reader-link">
+            {c.claimsTitle}
+          </a>
+        </nav>
       </header>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(16rem,0.8fr)]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(16rem,0.8fr)]">
         <HeadlineTable event={event} lang={lang} copy={c} />
         <CoverageTable event={event} lang={lang} copy={c} />
       </div>
@@ -87,24 +116,39 @@ function HeadlineTable({
   copy: Copy;
 }) {
   return (
-    <section aria-labelledby="headlines-heading" className="reader-panel space-y-3 px-4 py-4 sm:px-5" id="headlines">
-      <h2 id="headlines-heading" className="font-serif text-2xl">
+    <section aria-labelledby="headlines-heading" className="reader-panel detail-block space-y-3 px-4 py-5 sm:px-6" id="headlines">
+      <p className="page-kicker">{c.columnTitle}</p>
+      <h2 id="headlines-heading" className="font-serif text-3xl tracking-tight">
         {c.headlinesTitle}
       </h2>
-      <p className="text-sm leading-6 text-muted-foreground">{c.headlinesNote}</p>
+      <p className="text-sm leading-6 text-muted-foreground max-sm:sr-only">{c.headlinesNote}</p>
       <ol className="divide-y divide-border">
-        {event.headlines.map((item) => (
-          <HeadlineRow key={item.source_id} item={item} lang={lang} copy={c} />
+        {event.headlines.map((item, index) => (
+          <HeadlineRow key={item.source_id} item={item} lang={lang} copy={c} index={index} />
         ))}
       </ol>
     </section>
   );
 }
 
-function HeadlineRow({ item, lang, copy: c }: { item: ReaderHeadline; lang: Lang; copy: Copy }) {
+function HeadlineRow({
+  item,
+  lang,
+  copy: c,
+  index,
+}: {
+  item: ReaderHeadline;
+  lang: Lang;
+  copy: Copy;
+  index: number;
+}) {
   return (
-    <li className="grid gap-2 py-4 text-sm sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-4">
-      <div className="space-y-2">
+    <li className="grid grid-cols-[2.2rem_minmax(0,1fr)] gap-3 py-5 text-sm sm:grid-cols-[2.4rem_9rem_minmax(0,1fr)] sm:gap-x-4">
+      <p className="headline-index tabular-nums sm:pt-0.5" aria-hidden="true">
+        {String(index + 1).padStart(2, "0")}
+      </p>
+      <div className="space-y-3 sm:contents">
+      <div className="flex flex-wrap items-center gap-2 sm:block sm:space-y-2">
         <p>
           <span className="text-muted-foreground sm:sr-only">{c.columnType} </span>
           <SourceTypeBadge type={item.source_type} lang={lang} />
@@ -114,13 +158,13 @@ function HeadlineRow({ item, lang, copy: c }: { item: ReaderHeadline; lang: Lang
           {textOf(lang, item.name)}
         </p>
       </div>
-      <div className="min-w-0 space-y-1">
+      <div className="min-w-0 space-y-2">
         {item.language === "en" ? <p className="text-xs text-muted-foreground">{c.englishTitleLabel}</p> : null}
         <a
           href={item.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="reader-link block font-serif text-xl leading-snug underline decoration-border underline-offset-4"
+          className="reader-link block font-serif text-[1.35rem] leading-snug tracking-tight underline decoration-border underline-offset-4 sm:text-[1.5rem]"
         >
           <span lang={item.language}>{item.title}</span>
         </a>
@@ -145,6 +189,7 @@ function HeadlineRow({ item, lang, copy: c }: { item: ReaderHeadline; lang: Lang
             <span aria-hidden="true"> ↗</span>
           </a>
         </p>
+      </div>
       </div>
     </li>
   );
@@ -181,8 +226,9 @@ function CoverageTable({
   copy: Copy;
 }) {
   return (
-    <section aria-labelledby="coverage-heading" className="reader-panel space-y-3 px-4 py-4 sm:px-5">
-      <h2 id="coverage-heading" className="font-serif text-2xl">
+    <section aria-labelledby="coverage-heading" className="reader-panel detail-block space-y-3 px-4 py-5 sm:px-6" id="coverage">
+      <p className="page-kicker">{c.columnStatus}</p>
+      <h2 id="coverage-heading" className="font-serif text-3xl tracking-tight">
         {c.coverageTitle}
       </h2>
       <p className="text-sm leading-6">{c.coverageNote(event.total)}</p>
@@ -190,7 +236,7 @@ function CoverageTable({
         <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">{c.coverageTitle}</caption>
           <thead>
-            <tr className="border-b border-border text-xs text-muted-foreground">
+            <tr className="border-b border-border text-xs tracking-[0.08em] text-muted-foreground">
               <th scope="col" className="py-2 pr-3 font-medium">
                 {c.columnSource}
               </th>
@@ -203,7 +249,7 @@ function CoverageTable({
             const rows = event.coverage.filter((row) => row.source_type === type);
             return (
               <tbody key={type}>
-                <tr className="border-b border-border bg-muted/50">
+                <tr className="border-b border-border bg-muted/60">
                   <th scope="rowgroup" colSpan={2} className="py-2 pr-3 text-left font-medium whitespace-nowrap">
                     {textOf(lang, sourceTypeLabel[type])}
                   </th>
@@ -249,7 +295,10 @@ function CoverageRow({
     <tr className="border-b border-border align-top">
       <td className="py-2.5 pr-3">{textOf(lang, row.name)}</td>
       <td className="py-2.5">
-        <span className={row.status === "seen" ? "font-medium" : "text-muted-foreground"}>{c.status[row.status]}</span>
+        <span className={`status-mark status-${row.status}`}>
+          <span className="status-glyph" aria-hidden="true" />
+          <span>{c.status[row.status]}</span>
+        </span>
         {row.status === "seen" && url ? (
           <a
             href={url}
@@ -277,16 +326,18 @@ function LaterSlots({
 }) {
   return (
     <div className="grid gap-4 border-t border-border pt-6 lg:grid-cols-2">
-      <section id="summary-slot" data-slot="summary" aria-labelledby="summary-heading" className="reader-panel px-4 py-4 sm:px-5">
-        <h2 id="summary-heading" className="font-serif text-xl">
+      <section id="summary-slot" data-slot="summary" aria-labelledby="summary-heading" className="reader-panel detail-block px-4 py-5 sm:px-6">
+        <p className="page-kicker">{c.summaryTitle}</p>
+        <h2 id="summary-heading" className="mt-1 font-serif text-2xl">
           {c.summaryTitle}
         </h2>
         <SummaryBody event={event} lang={lang} copy={c} />
         <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.summaryLinks}</p>
         <OriginalLinks event={event} lang={lang} copy={c} />
       </section>
-      <section id="claims-slot" data-slot="claims" aria-labelledby="claims-heading" className="reader-panel px-4 py-4 sm:px-5">
-        <h2 id="claims-heading" className="font-serif text-xl">
+      <section id="claims-slot" data-slot="claims" aria-labelledby="claims-heading" className="reader-panel detail-block px-4 py-5 sm:px-6">
+        <p className="page-kicker">{c.claimsTitle}</p>
+        <h2 id="claims-heading" className="mt-1 font-serif text-2xl">
           {c.claimsTitle}
         </h2>
         {event.claims.length === 0 ? (
@@ -333,12 +384,12 @@ function SummaryBody({ event, lang, copy: c }: { event: ReaderEventDetail; lang:
   const en = event.summary.en.trim();
   const enIsChinese = Boolean(zh) && en === zh;
   if (lang === "zhHant") {
-    if (zh) return <p className="mt-2 text-base leading-7">{zh}</p>;
+    if (zh) return <p className="claim-quote mt-3">{zh}</p>;
     if (en) {
       return (
         <div className="mt-2 space-y-2">
           <p className="text-sm leading-6">{c.noZhSummary}</p>
-          <p className="text-sm leading-6">
+          <p className="claim-quote text-sm">
             <span className="text-muted-foreground">{c.originalWording}</span> <span lang="en">{en}</span>
           </p>
         </div>
@@ -346,12 +397,12 @@ function SummaryBody({ event, lang, copy: c }: { event: ReaderEventDetail; lang:
     }
     return <p className="mt-2 text-sm leading-6">{c.summarySlot}</p>;
   }
-  if (en && !enIsChinese) return <p className="mt-2 text-base leading-7" lang="en">{en}</p>;
+  if (en && !enIsChinese) return <p className="claim-quote mt-3" lang="en">{en}</p>;
   if (zh) {
     return (
       <div className="mt-2 space-y-1">
         <p className="text-sm text-muted-foreground">{c.zhSummaryLabel}</p>
-        <p className="text-base leading-7">{zh}</p>
+        <p className="claim-quote">{zh}</p>
       </div>
     );
   }
@@ -372,20 +423,24 @@ function ClaimWording({
     return (
       <div className="space-y-1">
         {zh ? (
-          <p>
+          <p className="claim-quote">
             <span className="text-muted-foreground">{c.zhSummaryLabel}</span> {zh}
           </p>
         ) : (
           <p className="text-muted-foreground">{c.noZhSummary}</p>
         )}
-        <p lang="en">
+        <p className="claim-quote" lang="en">
           <span className="text-muted-foreground">{c.originalWording}</span> {text.en}
         </p>
       </div>
     );
   }
   const line = item ? originalText(item.language, text) : textOf("zhHant", text);
-  return <p lang={item?.language}>{line}</p>;
+  return (
+    <p className="claim-quote" lang={item?.language}>
+      {line}
+    </p>
+  );
 }
 
 function OriginalLinks({

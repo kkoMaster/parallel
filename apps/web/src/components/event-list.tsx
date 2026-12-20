@@ -1,9 +1,10 @@
 "use client";
 
-import { sourceTypeLabel, type ReaderEventSummary } from "@parallel/shared";
+import { type ReaderEventSummary } from "@parallel/shared";
 import Link from "next/link";
 import { useState } from "react";
 import { CoverageMarks } from "@/components/coverage-marks";
+import { SourceTypeBadge } from "@/components/source-type-badge";
 import { HongKongTime } from "@/components/hong-kong-time";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/reader-state";
 import { copy, textOf } from "@/lib/reader-copy";
@@ -31,13 +32,13 @@ export function EventList() {
 
   return (
     <section aria-labelledby="events-heading" className="space-y-6">
-      <header className="space-y-2">
-        <h2 id="events-heading" className="font-serif text-2xl">
+      <header className="max-w-3xl space-y-2">
+        <h2 id="events-heading" className="font-serif text-3xl tracking-tight">
           {c.eventsTitle}
         </h2>
-        <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{live ? c.liveNote : c.fictional}</p>
+        <p className="text-sm leading-7 text-muted-foreground">{live ? c.liveNote : c.fictional}</p>
       </header>
-      <div className="divide-y border-y border-border">
+      <div className="space-y-4">
         {state.data.events.slice(0, visibleCount).map((event) => (
           <EventCard key={event.id} event={event} lang={lang} />
         ))}
@@ -46,7 +47,7 @@ export function EventList() {
         <p>
           <button
             type="button"
-            className="inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4 hover:decoration-foreground"
+            className="reader-link inline-flex min-h-11 items-center rounded-sm border border-border bg-card px-4 text-sm font-medium"
             onClick={() => setVisibleCount((count) => count + 40)}
           >
             {c.showMoreEvents}
@@ -62,8 +63,8 @@ function EventCard({ event, lang }: { event: ReaderEventSummary; lang: "zhHant" 
   const extra = event.headline_count - event.headlines.length;
 
   return (
-    <article className="space-y-4 py-6">
-      <header className="space-y-2">
+    <article className="event-card space-y-4">
+      <header className="space-y-3">
         <h3 className="text-base font-medium tabular-nums">
           {c.seenLine(event.seen, event.total, event.independent_seen)}
         </h3>
@@ -81,24 +82,20 @@ function EventCard({ event, lang }: { event: ReaderEventSummary; lang: "zhHant" 
       <ol className="space-y-4">
         {event.headlines.map((item) => (
             <li key={item.source_id} className="space-y-1">
-              <p className="text-sm">
-                <span>{textOf(lang, sourceTypeLabel[item.source_type])}</span>
-                <span className="text-muted-foreground" aria-hidden="true">
-                  {" "}
-                  ·{" "}
-                </span>
+              <p className="flex flex-wrap items-center gap-2 text-sm">
+                <SourceTypeBadge type={item.source_type} lang={lang} />
                 <span className="font-medium">{textOf(lang, item.name)}</span>
               </p>
               <a
                 href={item.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="reader-link block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {item.language === "en" ? (
                   <span className="text-xs text-muted-foreground">{c.englishTitleLabel}</span>
                 ) : null}
-                <span lang={item.language} className="block font-serif text-xl leading-snug text-balance">
+                <span lang={item.language} className="mt-1 block font-serif text-[1.35rem] leading-snug text-balance sm:text-2xl">
                   {item.title}
                 </span>
                 {item.zh_summary ? (
@@ -117,7 +114,7 @@ function EventCard({ event, lang }: { event: ReaderEventSummary; lang: "zhHant" 
       <p>
         <Link
           href={`/events/${event.id}#headlines`}
-          className="inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4 hover:decoration-foreground"
+          className="reader-link inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4"
         >
           {c.compareAll}
           {extra > 0 ? <span className="ml-2 font-normal text-muted-foreground">{c.moreHeadlines(extra)}</span> : null}

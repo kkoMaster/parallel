@@ -14,6 +14,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { CoverageMarks } from "@/components/coverage-marks";
 import { AdvancedFiltered } from "@/components/filtered-items";
+import { SourceTypeBadge } from "@/components/source-type-badge";
 import { HongKongTime } from "@/components/hong-kong-time";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/reader-state";
 import { copy, textOf, type Copy, type Lang } from "@/lib/reader-copy";
@@ -41,11 +42,11 @@ export function EventDetail() {
 
   return (
     <article className="space-y-6">
-      <header className="space-y-2">
+      <header className="reader-panel space-y-3 px-4 py-4 sm:px-5">
         <p>
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center text-sm underline decoration-border underline-offset-4"
+            className="reader-link inline-flex min-h-11 items-center text-sm underline decoration-border underline-offset-4"
           >
             {c.backToEvents}
           </Link>
@@ -86,12 +87,12 @@ function HeadlineTable({
   copy: Copy;
 }) {
   return (
-    <section aria-labelledby="headlines-heading" className="space-y-3" id="headlines">
+    <section aria-labelledby="headlines-heading" className="reader-panel space-y-3 px-4 py-4 sm:px-5" id="headlines">
       <h2 id="headlines-heading" className="font-serif text-2xl">
         {c.headlinesTitle}
       </h2>
       <p className="text-sm leading-6 text-muted-foreground">{c.headlinesNote}</p>
-      <ol className="divide-y border-y border-border">
+      <ol className="divide-y divide-border">
         {event.headlines.map((item) => (
           <HeadlineRow key={item.source_id} item={item} lang={lang} copy={c} />
         ))}
@@ -103,10 +104,10 @@ function HeadlineTable({
 function HeadlineRow({ item, lang, copy: c }: { item: ReaderHeadline; lang: Lang; copy: Copy }) {
   return (
     <li className="grid gap-2 py-4 text-sm sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-4">
-      <div className="space-y-1">
+      <div className="space-y-2">
         <p>
           <span className="text-muted-foreground sm:sr-only">{c.columnType} </span>
-          {textOf(lang, sourceTypeLabel[item.source_type])}
+          <SourceTypeBadge type={item.source_type} lang={lang} />
         </p>
         <p className="font-medium">
           <span className="font-normal text-muted-foreground sm:sr-only">{c.columnSource} </span>
@@ -119,7 +120,7 @@ function HeadlineRow({ item, lang, copy: c }: { item: ReaderHeadline; lang: Lang
           href={item.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="block font-serif text-lg leading-snug underline decoration-border underline-offset-4 hover:decoration-foreground"
+          className="reader-link block font-serif text-xl leading-snug underline decoration-border underline-offset-4"
         >
           <span lang={item.language}>{item.title}</span>
         </a>
@@ -180,7 +181,7 @@ function CoverageTable({
   copy: Copy;
 }) {
   return (
-    <section aria-labelledby="coverage-heading" className="space-y-3">
+    <section aria-labelledby="coverage-heading" className="reader-panel space-y-3 px-4 py-4 sm:px-5">
       <h2 id="coverage-heading" className="font-serif text-2xl">
         {c.coverageTitle}
       </h2>
@@ -276,7 +277,7 @@ function LaterSlots({
 }) {
   return (
     <div className="grid gap-4 border-t border-border pt-6 lg:grid-cols-2">
-      <section id="summary-slot" data-slot="summary" aria-labelledby="summary-heading" className="rounded-lg border border-border bg-card px-4 py-4">
+      <section id="summary-slot" data-slot="summary" aria-labelledby="summary-heading" className="reader-panel px-4 py-4 sm:px-5">
         <h2 id="summary-heading" className="font-serif text-xl">
           {c.summaryTitle}
         </h2>
@@ -284,7 +285,7 @@ function LaterSlots({
         <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.summaryLinks}</p>
         <OriginalLinks event={event} lang={lang} copy={c} />
       </section>
-      <section id="claims-slot" data-slot="claims" aria-labelledby="claims-heading" className="rounded-lg border border-border bg-card px-4 py-4">
+      <section id="claims-slot" data-slot="claims" aria-labelledby="claims-heading" className="reader-panel px-4 py-4 sm:px-5">
         <h2 id="claims-heading" className="font-serif text-xl">
           {c.claimsTitle}
         </h2>

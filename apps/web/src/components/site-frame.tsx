@@ -23,10 +23,17 @@ export function SiteFrame({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-full bg-background text-foreground">
-      <header className="border-b border-border">
+      <a className="skip-link" href="#main">
+        {c.skipToContent}
+      </a>
+      <header className="border-b border-border bg-card/80">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6">
           <div>
-            <h1 className="font-serif text-4xl leading-none tracking-tight">
+            <h1 className="flex items-center font-serif text-4xl leading-none tracking-tight">
+              <span className="brand-mark" aria-hidden="true">
+                <span />
+                <span />
+              </span>
               <Link href="/" className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4">
                 並報
               </Link>
@@ -66,7 +73,9 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           <div className="mast-rule" aria-hidden="true" />
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+      <main id="main" className="reveal mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        {children}
+      </main>
       <footer className="border-t border-border">
         <div className="mx-auto max-w-6xl space-y-2 px-4 py-6 text-sm leading-6 text-muted-foreground sm:px-6">
           <p>{c.footer}</p>
@@ -115,7 +124,7 @@ function SiteNav({
           key={link.href}
           href={link.href}
           aria-current={link.current ? "page" : undefined}
-          className={`inline-flex min-h-11 items-center text-sm underline-offset-4 ${
+          className={`reader-link inline-flex min-h-11 items-center text-sm underline-offset-4 ${
             link.current ? "font-medium underline" : "text-muted-foreground hover:text-foreground hover:underline"
           }`}
         >

@@ -21,8 +21,8 @@ export function SourceList() {
 
   return (
     <section aria-labelledby="sources-heading" className="space-y-4">
-      <header className="space-y-2">
-        <h2 id="sources-heading" className="font-serif text-2xl">
+      <header className="max-w-3xl space-y-2">
+        <h2 id="sources-heading" className="font-serif text-3xl tracking-tight">
           {c.sourcesTitle}
         </h2>
         <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{c.sourcesNote}</p>
@@ -43,7 +43,7 @@ export function SourceList() {
         <span>{c.lastFailure}</span>
         <span>{c.homepage}</span>
       </div>
-      <ul className="divide-y border-b border-border">
+      <ul className="reader-panel divide-y divide-border px-4">
         {state.data.sources.map((source) => (
           <SourceRow key={source.id} source={source} lang={lang} copy={c} />
         ))}

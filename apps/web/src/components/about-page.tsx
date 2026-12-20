@@ -73,9 +73,9 @@ export function AboutPage() {
   const c = copy[lang];
 
   return (
-    <article className="max-w-3xl space-y-8">
+    <article className="reader-panel max-w-3xl space-y-8 px-4 py-5 sm:px-6">
       <header className="space-y-3">
-        <h2 className="font-serif text-3xl">{page.title}</h2>
+        <h2 className="font-serif text-3xl tracking-tight">{page.title}</h2>
         <p className="text-sm leading-6 text-muted-foreground">{c.volunteerLine}</p>
       </header>
       {page.sections.map((section) => (

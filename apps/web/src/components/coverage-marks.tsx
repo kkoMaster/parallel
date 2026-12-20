@@ -9,13 +9,18 @@ export function CoverageMarks({
   lang: Lang;
 }) {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-      {SOURCE_TYPES.map((type) => (
-        <li key={type} className="tabular-nums">
-          <span>{textOf(lang, sourceTypeLabel[type])}</span>{" "}
-          <span>{countPair(lang, counts.by_type[type].seen, counts.by_type[type].total)}</span>
-        </li>
-      ))}
+    <ul className="flex flex-wrap gap-2">
+      {SOURCE_TYPES.map((type) => {
+        const seen = counts.by_type[type].seen;
+        const total = counts.by_type[type].total;
+        if (total === 0) return null;
+        return (
+          <li key={type} className="coverage-chip tabular-nums" data-seen={seen > 0 ? "true" : "false"}>
+            <span>{textOf(lang, sourceTypeLabel[type])}</span>
+            <span>{countPair(lang, seen, total)}</span>
+          </li>
+        );
+      })}
     </ul>
   );
 }

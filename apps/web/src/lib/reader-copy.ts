@@ -13,6 +13,7 @@ export type Copy = {
   liveNote: string;
   navLabel: string;
   navEvents: string;
+  navFollowing: string;
   navSources: string;
   navAbout: string;
   navSettings: string;
@@ -110,6 +111,22 @@ export type Copy = {
   resetConfirm: string;
   resetDone: string;
   sourceId: string;
+  followingTitle: string;
+  followingNote: string;
+  followingEmpty: string;
+  followingStatus: string;
+  concludedStatus: string;
+  activityLabel: string;
+  activityNote: string;
+  timelineTitle: string;
+  laterTitle: string;
+  reportTitle: string;
+  reportWaiting: string;
+  reportInsufficient: string;
+  reportNote: string;
+  backToFollowing: string;
+  openFollow: string;
+  itemCount: (count: number) => string;
 };
 
 export const copy: Record<Lang, Copy> = {
@@ -126,6 +143,7 @@ export const copy: Record<Lang, Copy> = {
     liveNote: "標題、連結、來源名稱和時間來自名單內新聞網站的公開報道。請打開原文核對。沒有公開供應的出口標為無法核對。",
     navLabel: "頁面",
     navEvents: "事件",
+    navFollowing: "跟進",
     navSources: "來源",
     navAbout: "關於",
     navSettings: "來源設定",
@@ -231,6 +249,23 @@ export const copy: Record<Lang, Copy> = {
     resetConfirm: "還原後，名稱、類型和啟用狀態回到目錄。要繼續嗎？",
     resetDone: "已回到目錄預設。",
     sourceId: "識別碼",
+    followingTitle: "跟進中的事件",
+    followingNote:
+      "這裡列出仍在收到後續公開報道的事件，以及報道已告一段落的事件。排列按最新發稿時間，不是熱度排行。活躍程度按名單內獨立來源的公開報道計算：同一集團預設合併，政府稿權重 0.25，純轉載不計。這不是社交平台或全網討論度。",
+    followingEmpty: "目前沒有符合跟進條件的事件。跟進只收錄原標題裡反覆出現的名稱，以及其後續真實報道。",
+    followingStatus: "跟進中",
+    concludedStatus: "報道已告一段落",
+    activityLabel: "公開報道活躍程度",
+    activityNote: "按過去 48 小時名單內獨立來源的公開報道計算，不是社交平台討論度。",
+    timelineTitle: "時間順序",
+    laterTitle: "後續報道",
+    reportTitle: "詳細報告",
+    reportWaiting: "這件事仍在跟進。報道告一段落後，才會按已收到的公開報道整理詳細報告。",
+    reportInsufficient: "報告尚未能整理。已收到的公開報道不足，這裡不補寫經過。",
+    reportNote: "報告只整理已收到的原標題、短摘和原文連結。各家說法不一致時並列原文，不寫成站方結論。",
+    backToFollowing: "返回跟進",
+    openFollow: "看跟進與時間順序",
+    itemCount: (count) => `${count} 則公開報道`,
   },
   en: {
     skipToContent: "Skip to main content",
@@ -246,6 +281,7 @@ export const copy: Record<Lang, Copy> = {
       "Headlines, links, source names, and times come from public reports on the listed news sites. Open the original to check. Outlets with no public supply are marked could not verify.",
     navLabel: "Pages",
     navEvents: "Events",
+    navFollowing: "Following",
     navSources: "Sources",
     navAbout: "About",
     navSettings: "Source settings",
@@ -357,6 +393,28 @@ export const copy: Record<Lang, Copy> = {
     resetConfirm: "Reset names, types, and enabled states to the catalog?",
     resetDone: "Restored the catalog defaults.",
     sourceId: "Id",
+    followingTitle: "Events being followed",
+    followingNote:
+      "This list shows events that are still receiving later public reports, and events whose coverage has paused. It is ordered by latest publish time, not as a heat ranking. Activity is counted from independent sources on the recorded list: the same group counts once, government copy weighs 0.25, and pure reprints do not count. This is not social-platform or web-wide discussion.",
+    followingEmpty:
+      "No event currently meets the follow rule. Following only keeps names that recur in original headlines, plus the later real reports.",
+    followingStatus: "Following",
+    concludedStatus: "Coverage has paused",
+    activityLabel: "Public-report activity",
+    activityNote:
+      "Counted from public reports by independent sources on the list in the past 48 hours. This is not social-platform discussion.",
+    timelineTitle: "Timeline",
+    laterTitle: "Later reports",
+    reportTitle: "Detailed report",
+    reportWaiting:
+      "This event is still being followed. A detailed report is compiled from received public reports only after coverage pauses.",
+    reportInsufficient:
+      "The report cannot be compiled yet. The received public reports are not enough, and this page does not fill in the account.",
+    reportNote:
+      "The report only arranges received original headlines, short excerpts, and links. When accounts differ, the original wording stays side by side. The site does not write a conclusion.",
+    backToFollowing: "Back to following",
+    openFollow: "See the follow-up timeline",
+    itemCount: (count) => `${count} public reports`,
   },
 };
 

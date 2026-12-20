@@ -87,6 +87,7 @@ function toSource(source: FeedSourceConfig): Source {
     homepage: source.homepage,
     group: source.group,
     countSeparately: source.countSeparately || undefined,
+    countInHeat: source.countInHeat ?? source.type !== "aggregator",
   };
 }
 

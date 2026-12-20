@@ -110,6 +110,49 @@ export type ReaderEventSummary = ReaderCoverageCounts & {
   headlines: ReaderHeadlinePreview[];
 };
 
+export type ReaderFollowItem = {
+  event_id: string;
+  source_id: string;
+  source_type: SourceType;
+  name: LocaleText;
+  title: string;
+  language?: SourceLanguage;
+  excerpt: string;
+  url: string;
+  published_at: string;
+};
+
+export type ReaderFollowSummary = {
+  id: string;
+  status: "following" | "concluded";
+  latest_published_at: string | null;
+  /** Latest original headline. Not a site-written title. */
+  latest_title: string;
+  latest_language?: SourceLanguage;
+  item_count: number;
+  source_count: number;
+  /**
+   * Public-report activity from independent sources on the recorded list.
+   * Not a social-platform discussion count.
+   */
+  activity: number;
+  event_ids: string[];
+};
+
+export type ReaderFollowReport = {
+  status: "waiting" | "ready" | "insufficient";
+  timeline: ReaderFollowItem[];
+  later: ReaderFollowItem[];
+  claims: ReaderClaim[];
+};
+
+export type ReaderFollowDetail = ReaderFollowSummary & {
+  timeline: ReaderFollowItem[];
+  coverage: ReaderCoverageRow[];
+  claims: ReaderClaim[];
+  report: ReaderFollowReport;
+};
+
 export type ReaderEventDetail = ReaderCoverageCounts & {
   id: string;
   latest_published_at: string | null;

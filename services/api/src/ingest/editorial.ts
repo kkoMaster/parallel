@@ -144,6 +144,7 @@ function readEditorialSource(value: unknown, label: string): FeedSourceConfig | 
     feeds,
     group,
     countSeparately: false,
+    countInHeat: record.count_in_heat !== false,
   };
 }
 

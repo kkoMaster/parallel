@@ -101,6 +101,11 @@ export type Source = {
    */
   group?: string;
   countSeparately?: boolean;
+  /**
+   * When false, this outlet stays on the coverage list but adds nothing to
+   * the public-report activity figure. Lausan is the recorded example.
+   */
+  countInHeat?: boolean;
 };
 
 export const COVERAGE_STATES = ["seen", "not_seen", "unverified"] as const;
@@ -241,6 +246,11 @@ export const SUMMARY_MAX_CHARS = 600;
 export const TITLE_MAX_CHARS = 120;
 
 export {
+  activityWeight,
+  reportActivity,
+} from "./heat";
+export type { ActivityItem, ActivitySource } from "./heat";
+export {
   COVERAGE_STATUSES,
   READER_PREVIEW_HEADLINE_LIMIT,
 } from "./reader";
@@ -252,6 +262,10 @@ export type {
   ReaderEventDetail,
   ReaderEventSummary,
   ReaderFilteredItem,
+  ReaderFollowDetail,
+  ReaderFollowItem,
+  ReaderFollowReport,
+  ReaderFollowSummary,
   ReaderHeadline,
   ReaderHeadlinePreview,
   ReaderSource,

@@ -5,6 +5,8 @@ import {
   type ReaderEventDetail,
   type ReaderEventSummary,
   type ReaderFilteredItem,
+  type ReaderFollowDetail,
+  type ReaderFollowSummary,
   type ReaderSource,
   type SourceType,
 } from "@parallel/shared";
@@ -16,6 +18,10 @@ export type ReaderEventList = {
 };
 export type ReaderSourceList = { sources: ReaderSource[] };
 export type ReaderFilteredList = { items: ReaderFilteredItem[] };
+export type ReaderFollowList = {
+  origin?: "sample" | "feeds";
+  threads: ReaderFollowSummary[];
+};
 
 export function isEventList(value: unknown): value is ReaderEventList {
   return (
@@ -38,6 +44,37 @@ export function isEventDetail(value: unknown): value is ReaderEventDetail {
     value.headlines.every(isHeadline) &&
     Array.isArray(value.coverage) &&
     value.coverage.every(isCoverageRow)
+  );
+}
+
+export function isFollowList(value: unknown): value is ReaderFollowList {
+  return (
+    isRecord(value) &&
+    (value.origin === undefined || value.origin === "sample" || value.origin === "feeds") &&
+    Array.isArray(value.threads) &&
+    value.threads.every(isFollowSummary)
+  );
+}
+
+export function isFollowDetail(value: unknown): value is ReaderFollowDetail {
+  if (!isRecord(value) || !isFollowSummary(value)) return false;
+  const record = value as Record<string, unknown>;
+  const report = record.report;
+  return (
+    Array.isArray(record.timeline) &&
+    record.timeline.every(isFollowItem) &&
+    Array.isArray(record.coverage) &&
+    record.coverage.every(isCoverageRow) &&
+    Array.isArray(record.claims) &&
+    record.claims.every(isClaim) &&
+    isRecord(report) &&
+    (report.status === "waiting" || report.status === "ready" || report.status === "insufficient") &&
+    Array.isArray(report.timeline) &&
+    report.timeline.every(isFollowItem) &&
+    Array.isArray(report.later) &&
+    report.later.every(isFollowItem) &&
+    Array.isArray(report.claims) &&
+    report.claims.every(isClaim)
   );
 }
 
@@ -70,6 +107,37 @@ export async function fetchReader(
     body = null;
   }
   return { status: response.status, body };
+}
+
+function isFollowSummary(value: unknown): value is ReaderFollowSummary {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value.id === "string" &&
+    (value.status === "following" || value.status === "concluded") &&
+    (value.latest_published_at === null || typeof value.latest_published_at === "string") &&
+    typeof value.latest_title === "string" &&
+    isLanguage(value.latest_language) &&
+    isCount(value.item_count) &&
+    isCount(value.source_count) &&
+    isCount(value.activity) &&
+    Array.isArray(value.event_ids) &&
+    value.event_ids.every((id) => typeof id === "string")
+  );
+}
+
+function isFollowItem(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value.event_id === "string" &&
+    typeof value.source_id === "string" &&
+    isSourceType(value.source_type) &&
+    isLocale(value.name) &&
+    typeof value.title === "string" &&
+    isLanguage(value.language) &&
+    typeof value.excerpt === "string" &&
+    typeof value.url === "string" &&
+    typeof value.published_at === "string"
+  );
 }
 
 function isClaim(value: unknown): boolean {

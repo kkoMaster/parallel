@@ -3,6 +3,7 @@ import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import { resolveRepoPath } from "./ingest/paths";
 import { readerDraft } from "./reader-draft";
+import { buildFollowThreads, followSummaries } from "./follow";
 import { buildReaderSources, projectEventDetail, projectEventList, projectFilteredItems } from "./reader-project";
 import { parseSourcePatch } from "./source-patch";
 import { SourceSettingsStore } from "./source-settings-store";
@@ -35,6 +36,24 @@ export function createApp(adapter: ServingAdapter, options?: { settingsFile?: st
   });
 
   app.get("/v1/sources", (c) => c.json(adapter.operatorView()));
+
+  app.get("/v1/following", async (c) => {
+    const viewed = await readerView(adapter, settings);
+    if (!viewed.ok) return c.json({ error: "settings_unreadable" }, 500);
+    const catalog = await adapter.load();
+    return c.json({
+      origin: catalog.origin ?? adapter.operatorView().mode,
+      threads: followSummaries(viewed.following),
+    });
+  });
+
+  app.get("/v1/following/:id", async (c) => {
+    const viewed = await readerView(adapter, settings);
+    if (!viewed.ok) return c.json({ error: "settings_unreadable" }, 500);
+    const thread = viewed.following.find((item) => item.id === c.req.param("id"));
+    if (!thread) return c.json({ error: "not_found" }, 404);
+    return c.json(thread);
+  });
 
   app.get("/v1/events", async (c) => {
     const viewed = await readerView(adapter, settings);
@@ -118,6 +137,7 @@ async function readerView(adapter: ServingAdapter, settings: SourceSettingsStore
         projectEventDetail(cluster, sources, filtered.get(cluster.id) ?? new Set(), readerDraft.discovered_at[cluster.id] ?? {}),
       ),
       filtered: projectFilteredItems(review, sources),
+      following: buildFollowThreads(catalog, sources),
     };
   } catch {
     return { ok: false as const };

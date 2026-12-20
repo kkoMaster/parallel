@@ -20,6 +20,7 @@ export type FeedSourceConfig = {
   feeds: string[];
   group?: string;
   countSeparately: boolean;
+  countInHeat?: boolean;
 };
 
 export type IngestConfig = {
@@ -161,6 +162,7 @@ function readSource(value: unknown, label: string): FeedSourceConfig {
     feeds: readFeeds(record, label),
     group,
     countSeparately: readBool(record.countSeparately, false, `${label}.countSeparately`),
+    countInHeat: readBool(record.countInHeat, type !== "aggregator", `${label}.countInHeat`),
   };
 }
 

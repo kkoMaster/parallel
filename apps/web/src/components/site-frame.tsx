@@ -74,6 +74,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
             <SiteNav
               label={c.navLabel}
               events={c.navEvents}
+              following={c.navFollowing}
               sources={c.navSources}
               about={c.navAbout}
               settings={c.navSettings}
@@ -108,12 +109,14 @@ export function SiteFrame({ children }: { children: ReactNode }) {
 function SiteNav({
   label,
   events,
+  following,
   sources,
   about,
   settings,
 }: {
   label: string;
   events: string;
+  following: string;
   sources: string;
   about: string;
   settings: string;
@@ -121,6 +124,7 @@ function SiteNav({
   const pathname = usePathname();
   const links = [
     { href: "/", label: events, current: pathname === "/" || pathname.startsWith("/events") },
+    { href: "/following", label: following, current: pathname.startsWith("/following") },
     { href: "/sources", label: sources, current: pathname === "/sources" },
     { href: "/about", label: about, current: pathname === "/about" },
     { href: "/settings/sources", label: settings, current: pathname.startsWith("/settings") },

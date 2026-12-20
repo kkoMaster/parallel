@@ -1,0 +1,361 @@
+import { createHash } from "node:crypto";
+import {
+  headlineLanguage,
+  originalText,
+  reportActivity,
+  type Catalog,
+  type ReaderClaim,
+  type ReaderCoverageRow,
+  type ReaderFollowDetail,
+  type ReaderFollowItem,
+  type ReaderFollowSummary,
+  type ReaderSource,
+  type Source,
+  type StoryCluster,
+} from "@parallel/shared";
+import { readerClaims } from "./claims";
+import { titleOverlap } from "./ingest/text";
+
+const FOLLOW_LOOKBACK_HOURS = 14 * 24;
+const QUIET_HOURS = 48;
+const KEY_MIN_HEADLINES = 2;
+const KEY_MAX_HEADLINES = 12;
+
+const STOP_KEYS = new Set([
+  "香港",
+  "政府",
+  "警方",
+  "今日",
+  "新聞",
+  "表示",
+  "市民",
+  "香港特區",
+  "天文台",
+  "行政長官",
+  "立法會",
+  "衞生署",
+  "律政司",
+  "發展局",
+  "統計處",
+  "警務處",
+]);
+
+type ThreadItem = ReaderFollowItem & {
+  headlineText: { zhHant: string; en: string };
+  excerptText: { zhHant: string; en: string };
+};
+
+/**
+ * Follow threads are groups of received original headlines that share a
+ * distinctive name. The name must appear in the headline itself.
+ * Excerpt text may add an alias only when that same item already carries
+ * one of the thread names. This does not invent a display title.
+ */
+export function buildFollowThreads(
+  catalog: Catalog,
+  sources: readonly ReaderSource[],
+  now = new Date(),
+): ReaderFollowDetail[] {
+  const enabled = sources.filter((source) => source.enabled);
+  const sourceById = new Map(enabled.map((source) => [source.id, source]));
+  const catalogSources = catalog.sources;
+  const items = collectItems(catalog.clusters, sourceById, now);
+  const aliases = aliasGroups(items);
+  const threads: ReaderFollowDetail[] = [];
+
+  for (const keys of aliases) {
+    const matched = items.filter((item) => keys.some((key) => containsKey(item.title, key)));
+    if (matched.length > 20 || isColumnLabel(keys, matched) || !qualifies(matched)) continue;
+    const thread = projectThread(matched, keys, enabled, catalogSources, catalog, now);
+    if (independentCount(matched, catalogSources) < 2) continue;
+    if (matched.length < 3 && independentCount(matched, catalogSources) < 3) continue;
+    if (!matched.some((item) => item.source_type !== "government")) continue;
+    threads.push(thread);
+  }
+
+  const unique = dedupeThreads(threads);
+  return unique.sort((a, b) => {
+    const aTime = a.latest_published_at ? Date.parse(a.latest_published_at) : 0;
+    const bTime = b.latest_published_at ? Date.parse(b.latest_published_at) : 0;
+    if (aTime !== bTime) return bTime - aTime;
+    return a.id.localeCompare(b.id);
+  });
+}
+
+export function followSummaries(threads: readonly ReaderFollowDetail[]): ReaderFollowSummary[] {
+  return threads.map((thread) => ({
+    id: thread.id,
+    status: thread.status,
+    latest_published_at: thread.latest_published_at,
+    latest_title: thread.latest_title,
+    latest_language: thread.latest_language,
+    item_count: thread.item_count,
+    source_count: thread.source_count,
+    activity: thread.activity,
+    event_ids: thread.event_ids,
+  }));
+}
+
+function collectItems(
+  clusters: readonly StoryCluster[],
+  sources: ReadonlyMap<string, ReaderSource>,
+  now: Date,
+): ThreadItem[] {
+  const cutoff = now.getTime() - FOLLOW_LOOKBACK_HOURS * 3_600_000;
+  const items: ThreadItem[] = [];
+  for (const cluster of clusters) {
+    for (const item of cluster.items) {
+      const source = sources.get(item.sourceId);
+      if (!source) continue;
+      const published = Date.parse(item.publishedAt);
+      if (Number.isNaN(published) || published < cutoff) continue;
+      const title = originalText(source.language, item.headline);
+      if (isDigestHeadline(title)) continue;
+      const excerpt = originalText(source.language, item.excerpt);
+      items.push({
+        event_id: cluster.id,
+        source_id: source.id,
+        source_type: source.type,
+        name: source.name,
+        title,
+        language: headlineLanguage(source.language, title),
+        excerpt,
+        url: item.url,
+        published_at: item.publishedAt,
+        headlineText: item.headline,
+        excerptText: item.excerpt,
+      });
+    }
+  }
+  return items;
+}
+
+function aliasGroups(items: readonly ThreadItem[]): string[][] {
+  const headlineCount = new Map<string, number>();
+  for (const item of items) {
+    for (const key of keysIn(item.title)) {
+      headlineCount.set(key, (headlineCount.get(key) ?? 0) + 1);
+    }
+  }
+  const usable = [...headlineCount.entries()]
+    .filter(([key, count]) => {
+      if (count < KEY_MIN_HEADLINES || count > KEY_MAX_HEADLINES || STOP_KEYS.has(key)) return false;
+      const cjk = /^[\u3400-\u9fff]+$/.test(key);
+      if (cjk && key.length < 4 && count < 4) return false;
+      if (key === "Hong Kong") return false;
+      return true;
+    })
+    .map(([key]) => key)
+    .sort((a, b) => b.length - a.length || a.localeCompare(b));
+
+  const kept: string[] = [];
+  const sets: Array<Set<string>> = [];
+  for (const key of usable) {
+    const urls = new Set(items.filter((item) => containsKey(item.title, key)).map((item) => item.url));
+    const covered = sets.some((existing) => [...urls].every((url) => existing.has(url)));
+    if (covered) continue;
+    kept.push(key);
+    sets.push(urls);
+  }
+  return kept.map((key) => [key]);
+}
+
+function independentCount(items: readonly ThreadItem[], sources: readonly Source[]): number {
+  const byId = new Map(sources.map((source) => [source.id, source]));
+  const keys = new Set<string>();
+  for (const item of items) {
+    const source = byId.get(item.source_id);
+    if (!source) continue;
+    keys.add(source.group && !source.countSeparately ? `group:${source.group}` : `source:${source.id}`);
+  }
+  return keys.size;
+}
+
+function mergeOverlapping(
+  threads: ReaderFollowDetail[],
+  sources: readonly ReaderSource[],
+  catalogSources: readonly Source[],
+  catalog: Catalog,
+  now: Date,
+): ReaderFollowDetail[] {
+  const groups: ReaderFollowDetail[][] = [];
+  for (const thread of threads) {
+    const urls = new Set(thread.timeline.map((item) => item.url));
+    const hit = groups.find((group) =>
+      group.some((other) => other.timeline.some((item) => urls.has(item.url))),
+    );
+    if (hit) hit.push(thread);
+    else groups.push([thread]);
+  }
+  return groups.map((group) => {
+    if (group.length === 1) return group[0]!;
+    const items = new Map<string, ThreadItem>();
+    for (const thread of group) {
+      for (const item of thread.timeline) {
+        items.set(item.url, {
+          ...item,
+          headlineText: { zhHant: item.title, en: item.title },
+          excerptText: { zhHant: item.excerpt, en: item.excerpt },
+        });
+      }
+    }
+    return projectThread([...items.values()], [group[0]!.id], sources, catalogSources, catalog, now);
+  });
+}
+
+function dedupeThreads(threads: ReaderFollowDetail[]): ReaderFollowDetail[] {
+  const kept: ReaderFollowDetail[] = [];
+  const ordered = [...threads].sort((a, b) => b.item_count - a.item_count || a.id.localeCompare(b.id));
+  for (const thread of ordered) {
+    const urls = new Set(thread.timeline.map((item) => item.url));
+    const subset = kept.some((other) => [...urls].every((url) => other.timeline.some((item) => item.url === url)));
+    if (subset) continue;
+    kept.push(thread);
+  }
+  return kept;
+}
+
+function qualifies(items: readonly ThreadItem[]): boolean {
+  if (items.length < 2) return false;
+  const stamps = items.map((item) => Date.parse(item.published_at)).filter((value) => !Number.isNaN(value));
+  if (stamps.length < 2) return false;
+  const spanHours = (Math.max(...stamps) - Math.min(...stamps)) / 3_600_000;
+  if (spanHours < 6) return false;
+  const sources = new Set(items.map((item) => item.source_id));
+  const days = new Set(items.map((item) => item.published_at.slice(0, 10)));
+  return sources.size >= 2 || days.size >= 2;
+}
+
+function projectThread(
+  items: ThreadItem[],
+  keys: string[],
+  sources: readonly ReaderSource[],
+  catalogSources: readonly Source[],
+  catalog: Catalog,
+  now: Date,
+): ReaderFollowDetail {
+  const timeline = [...items].sort(
+    (a, b) => Date.parse(a.published_at) - Date.parse(b.published_at) || a.url.localeCompare(b.url),
+  );
+  const latest = timeline[timeline.length - 1]!;
+  const latestAt = Date.parse(latest.published_at);
+  const quiet = Number.isNaN(latestAt) ? true : now.getTime() - latestAt >= QUIET_HOURS * 3_600_000;
+  const status = quiet ? "concluded" : "following";
+  const seen = new Set(timeline.map((item) => item.source_id));
+  const verified = verifiedIds(catalog, sources);
+  const coverage: ReaderCoverageRow[] = sources.map((source) => {
+    const item = [...timeline].reverse().find((entry) => entry.source_id === source.id);
+    return {
+      source_id: source.id,
+      source_type: source.type,
+      name: source.name,
+      status: item ? "seen" : verified.has(source.id) ? "not_seen" : "unverified",
+      published_at: item?.published_at ?? null,
+      discovered_at: null,
+    };
+  });
+  const claims = threadClaims(timeline);
+  const firstDay = latestDay(timeline[0]!.published_at);
+  const later = timeline.filter((item) => latestDay(item.published_at) !== firstDay);
+  const reportReady = status === "concluded" && timeline.filter((item) => item.url.startsWith("http")).length >= 2;
+  const publicItems = timeline.map(({ headlineText: _h, excerptText: _e, ...item }) => item);
+
+  return {
+    id: threadId(keys),
+    status,
+    latest_published_at: latest.published_at,
+    latest_title: latest.title,
+    latest_language: latest.language,
+    item_count: timeline.length,
+    source_count: seen.size,
+    activity: reportActivity(
+      timeline.map((item) => ({
+        sourceId: item.source_id,
+        publishedAt: item.published_at,
+        reprint: isReprint(item, timeline, catalogSources),
+      })),
+      catalogSources,
+      now,
+    ),
+    event_ids: [...new Set(timeline.map((item) => item.event_id))],
+    timeline: publicItems,
+    coverage,
+    claims,
+    report: {
+      status: status === "following" ? "waiting" : reportReady ? "ready" : "insufficient",
+      timeline: reportReady ? publicItems : [],
+      later: reportReady ? later.map(({ headlineText: _h, excerptText: _e, ...item }) => item) : [],
+      claims: reportReady ? claims : [],
+    },
+  };
+}
+
+function threadClaims(items: readonly ThreadItem[]): ReaderClaim[] {
+  return readerClaims(
+    items.map((item) => ({
+      sourceId: item.source_id,
+      headline: item.headlineText,
+      excerpt: item.excerptText,
+    })),
+  );
+}
+
+function isReprint(item: ThreadItem, timeline: readonly ThreadItem[], sources: readonly Source[]): boolean {
+  const source = sources.find((entry) => entry.id === item.source_id);
+  if (!source || source.type === "government") return false;
+  return timeline.some((other) => {
+    const otherSource = sources.find((entry) => entry.id === other.source_id);
+    if (!otherSource || otherSource.type !== "government") return false;
+    return titleOverlap(item.title, other.title) > 0;
+  });
+}
+
+function verifiedIds(catalog: Catalog, sources: readonly ReaderSource[]): Set<string> {
+  const verified = new Set<string>();
+  for (const source of sources) {
+    const checked = catalog.clusters.some((cluster) =>
+      cluster.coverage?.some((row) => row.sourceId === source.id && row.state !== "unverified"),
+    );
+    if (checked || source.last_fetch_success_at) verified.add(source.id);
+  }
+  return verified;
+}
+
+function keysIn(text: string): string[] {
+  const keys = new Set<string>();
+  const cjk = Array.from(text.normalize("NFKC")).filter((char) => /[\u3400-\u9fff]/.test(char));
+  const max = Math.min(8, cjk.length);
+  for (let length = 3; length <= max; length += 1) {
+    for (let index = 0; index <= cjk.length - length; index += 1) {
+      keys.add(cjk.slice(index, index + length).join(""));
+    }
+  }
+  for (const match of text.matchAll(/\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\b/g)) {
+    if (match[1]) keys.add(match[1]);
+  }
+  return [...keys];
+}
+
+function containsKey(text: string, key: string): boolean {
+  return text.toLocaleLowerCase().includes(key.toLocaleLowerCase());
+}
+
+function isColumnLabel(keys: readonly string[], items: readonly { title: string }[]): boolean {
+  return keys.some((key) => {
+    const labelled = items.filter((item) => item.title.includes("｜") && item.title.split("｜")[0] === key);
+    return labelled.length >= Math.ceil(items.length / 2);
+  });
+}
+
+function isDigestHeadline(title: string): boolean {
+  return title.includes("今日重點新聞") || (title.match(/．/g) ?? []).length >= 2;
+}
+
+function latestDay(iso: string): string {
+  return iso.slice(0, 10);
+}
+
+function threadId(keys: readonly string[]): string {
+  const hash = createHash("sha256").update([...keys].sort().join("|")).digest("hex").slice(0, 12);
+  return `follow-${hash}`;
+}

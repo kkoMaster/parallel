@@ -50,6 +50,7 @@ function toCoverage(item: FeedItem): CoverageItem {
     excerpt: excerptText(item.excerpt),
     url: item.url,
     publishedAt: item.publishedAt,
+    receivedAt: item.receivedAt,
   };
 }
 

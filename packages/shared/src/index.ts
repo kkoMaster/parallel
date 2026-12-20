@@ -126,6 +126,8 @@ export type CoverageItem = {
   excerpt: LocaleText;
   url: string;
   publishedAt: string;
+  /** When this instance first stored the item. Omitted when unknown. */
+  receivedAt?: string;
 };
 
 export type FilterReason = "advertorial";

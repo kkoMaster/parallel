@@ -152,6 +152,7 @@ function itemsFromStore(store: FeedStore, sources: readonly FeedSourceConfig[]):
           excerpt: item.excerpt,
           summary: item.summary ?? "",
           publishedAt: item.publishedAt,
+          receivedAt: item.receivedAt,
         });
       }
     }

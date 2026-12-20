@@ -125,7 +125,7 @@ export function projectEventDetail(
             language === "en" ? reliableTraditionalSummary(item.excerpt.zhHant) : null,
           url: item.url,
           published_at: item.publishedAt,
-          discovered_at: discovered[item.sourceId] ?? null,
+          discovered_at: item.receivedAt ?? discovered[item.sourceId] ?? null,
         },
       ];
     })

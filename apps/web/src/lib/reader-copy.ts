@@ -20,6 +20,7 @@ export type Copy = {
   openOriginal: string;
   compareAll: string;
   moreHeadlines: (count: number) => string;
+  showMoreEvents: string;
   noEventsTitle: string;
   noEventsBody: string;
   noEventsBodyLive: string;
@@ -130,6 +131,7 @@ export const copy: Record<Lang, Copy> = {
     openOriginal: "開原文",
     compareAll: "看原標題對照",
     moreHeadlines: (count) => `另有 ${count} 則原標題`,
+    showMoreEvents: "顯示更多事件",
     noEventsTitle: "還沒有事件",
     noEventsBody: "目錄裡還沒有同題。加入來源、原標題和連結。不要貼上全文。",
     noEventsBodyLive: "這個執行個體還沒有從公開供應收到可列出的報道。請稍後再試，並核對來源頁的抓取紀錄。",
@@ -246,6 +248,7 @@ export const copy: Record<Lang, Copy> = {
     openOriginal: "Open original",
     compareAll: "Compare original headlines",
     moreHeadlines: (count) => `${count} more original headlines`,
+    showMoreEvents: "Show more events",
     noEventsTitle: "No events yet",
     noEventsBody: "The catalog has no story yet. Add sources, original headlines, and links. Do not paste full articles.",
     noEventsBodyLive:

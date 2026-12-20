@@ -131,11 +131,17 @@ export function decodeEntities(value: string): string {
     .replace(/&apos;/g, "'")
     .replace(/&#(\d+);/g, (_match, digits: string) => fromCodePoint(Number(digits)))
     .replace(/&#x([0-9a-f]+);/gi, (_match, hex: string) => fromCodePoint(Number.parseInt(hex, 16)))
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&ensp;/gi, " ")
+    .replace(/&emsp;/gi, " ")
     .replace(/&amp;/g, "&");
 }
 
 export function plainFragment(value: string, max = EXCERPT_MAX_CHARS): string {
-  const plain = stripHtml(decodeEntities(value)).replace(/\s+/g, " ").trim();
+  const plain = stripHtml(decodeEntities(value))
+    .replace(/[\u200b\u200c\u200d\ufeff]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   return truncateChars(plain, max);
 }
 
@@ -153,7 +159,10 @@ const TRAILING_BOILERPLATE = [
  * Returns "" when nothing usable remains. Does not write a replacement sentence.
  */
 export function cleanSummary(value: string, max = SUMMARY_MAX_CHARS): string {
-  let plain = stripHtml(decodeEntities(value)).replace(/\s+/g, " ").trim();
+  let plain = stripHtml(decodeEntities(value))
+    .replace(/[\u200b\u200c\u200d\ufeff]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   for (const pattern of TRAILING_BOILERPLATE) plain = plain.replace(pattern, "").trim();
   plain = plain.replace(/https?:\/\/\S+/g, " ").replace(/\s+/g, " ").trim();
   const letters = [...plain].filter((char) => /[\p{L}\p{N}]/u.test(char)).length;

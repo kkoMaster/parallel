@@ -103,6 +103,20 @@ describe("parseFeedXml", () => {
     assert.equal(parsed.items[0]?.title, "Harbourfront walkway to open next week");
   });
 
+  it("turns leftover HTML spaces into plain text", () => {
+    const parsed = parseFeedXml(`<?xml version="1.0"?>
+      <rss version="2.0"><channel>
+        <item>
+          <title>酒牌局周二舉行會議</title>
+          <link>https://www.info.gov.hk/gia/general/202612/20/example.htm</link>
+          <pubDate>Sun, 20 Dec 2026 11:00:00 +0800</pubDate>
+          <description>下稿代酒牌局發出：&nbsp; 酒牌局星期二舉行會議。&#8203;</description>
+        </item>
+      </channel></rss>`);
+    assert.equal(parsed.items[0]?.excerpt.includes("&nbsp;"), false);
+    assert.match(parsed.items[0]?.excerpt ?? "", /酒牌局星期二舉行會議/);
+  });
+
   it("reads a CDATA link and date instead of inventing a current timestamp", () => {
     const parsed = parseFeedXml(
       `<?xml version="1.0"?>

@@ -19,6 +19,7 @@ export function EventList() {
   const [attempt, setAttempt] = useState(0);
   const state = useReader("/backend/v1/events", isEventList, attempt);
   const live = (state.status === "ready" ? state.data.origin : undefined) === "feeds" || mode === "feeds";
+  const [visibleCount, setVisibleCount] = useState(40);
 
   if (state.status === "loading") return <LoadingBlock label={c.loading} />;
   if (state.status === "error" || state.status === "not_found") {
@@ -37,10 +38,21 @@ export function EventList() {
         <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{live ? c.liveNote : c.fictional}</p>
       </header>
       <div className="divide-y border-y border-border">
-        {state.data.events.map((event) => (
+        {state.data.events.slice(0, visibleCount).map((event) => (
           <EventCard key={event.id} event={event} lang={lang} />
         ))}
       </div>
+      {visibleCount < state.data.events.length ? (
+        <p>
+          <button
+            type="button"
+            className="inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4 hover:decoration-foreground"
+            onClick={() => setVisibleCount((count) => count + 40)}
+          >
+            {c.showMoreEvents}
+          </button>
+        </p>
+      ) : null}
     </section>
   );
 }

@@ -333,18 +333,17 @@ function SummaryBody({ event, lang, copy: c }: { event: ReaderEventDetail; lang:
   const enIsChinese = Boolean(zh) && en === zh;
   if (lang === "zhHant") {
     if (zh) return <p className="mt-2 text-base leading-7">{zh}</p>;
-    return (
-      <div className="mt-2 space-y-2">
-        <p className="text-sm leading-6">{c.noZhSummary}</p>
-        {en ? (
+    if (en) {
+      return (
+        <div className="mt-2 space-y-2">
+          <p className="text-sm leading-6">{c.noZhSummary}</p>
           <p className="text-sm leading-6">
             <span className="text-muted-foreground">{c.originalWording}</span> <span lang="en">{en}</span>
           </p>
-        ) : (
-          <p className="text-sm leading-6">{c.summarySlot}</p>
-        )}
-      </div>
-    );
+        </div>
+      );
+    }
+    return <p className="mt-2 text-sm leading-6">{c.summarySlot}</p>;
   }
   if (en && !enIsChinese) return <p className="mt-2 text-base leading-7" lang="en">{en}</p>;
   if (zh) {

@@ -161,7 +161,7 @@ async function pollOne(
     }
     const incoming = parsed.items
       .filter((item) => item.publishedAt)
-      .map((item) => sealItem(item))
+      .map((item) => sealItem(item, now))
       .filter((item) => isHttp(item.url));
     next.items = mergeFeedItems(record.items, incoming, config.poll.retainDays, now);
     return succeed(next, now, config, 200);
@@ -218,6 +218,7 @@ function sealItem(
     summary: string;
     publishedAt: string | null;
   },
+  now: Date,
 ): StoredItem {
   return {
     guid: item.guid.slice(0, 500),
@@ -226,6 +227,7 @@ function sealItem(
     excerpt: plainFragment(item.excerpt),
     summary: cleanSummary(item.summary),
     publishedAt: item.publishedAt ?? "",
+    receivedAt: now.toISOString(),
   };
 }
 

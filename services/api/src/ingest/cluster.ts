@@ -11,6 +11,8 @@ export type FeedItem = {
   /** Cleaned description, summary, or content snippet. Empty when the feed had none. */
   summary: string;
   publishedAt: string;
+  /** When this instance first stored the item. */
+  receivedAt?: string;
 };
 
 export type StoryDraft = {

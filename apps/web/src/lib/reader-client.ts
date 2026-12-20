@@ -15,6 +15,8 @@ export type ReaderEventList = {
   origin?: "sample" | "feeds";
   events: ReaderEventSummary[];
   sources: ReaderSource[];
+  scope?: "multi" | "single";
+  single_count?: number;
 };
 export type ReaderSourceList = { sources: ReaderSource[] };
 export type ReaderFilteredList = { items: ReaderFilteredItem[] };
@@ -30,7 +32,9 @@ export function isEventList(value: unknown): value is ReaderEventList {
     Array.isArray(value.events) &&
     value.events.every(isEventSummary) &&
     Array.isArray(value.sources) &&
-    value.sources.every(isSource)
+    value.sources.every(isSource) &&
+    (value.scope === undefined || value.scope === "multi" || value.scope === "single") &&
+    (value.single_count === undefined || (typeof value.single_count === "number" && Number.isFinite(value.single_count)))
   );
 }
 

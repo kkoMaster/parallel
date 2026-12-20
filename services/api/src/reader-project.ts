@@ -201,6 +201,26 @@ export function projectFilteredItems(
   return items;
 }
 
+/**
+ * Independent media outlets on one event.
+ * The same group counts once. Government releases and aggregators do not count.
+ */
+export function mediaOutletCount(
+  headlines: readonly { source_id: string; source_type: string }[],
+  sources: readonly Source[],
+): number {
+  const byId = new Map(sources.map((source) => [source.id, source]));
+  const keys = new Set<string>();
+  for (const headline of headlines) {
+    const source = byId.get(headline.source_id);
+    const type = source?.type ?? headline.source_type;
+    if (type === "government" || type === "aggregator") continue;
+    if (source?.group && !source.countSeparately) keys.add(`group:${source.group}`);
+    else keys.add(`source:${headline.source_id}`);
+  }
+  return keys.size;
+}
+
 function filteredIdsByEvent(review: Catalog): Map<string, Set<string>> {
   return new Map(
     review.clusters.map((cluster) => [

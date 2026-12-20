@@ -25,6 +25,11 @@ export type Copy = {
   compareAll: string;
   moreHeadlines: (count: number) => string;
   showMoreEvents: string;
+  multiEventsNote: string;
+  singleEventsTitle: string;
+  singleEventsNote: string;
+  singleEventsLink: (count: number) => string;
+  backToMultiEvents: string;
   noEventsTitle: string;
   noEventsBody: string;
   noEventsBodyLive: string;
@@ -154,7 +159,7 @@ export const copy: Record<Lang, Copy> = {
     langLabel: "語言",
     volunteerLine: "未付費志願、開源項目。請核對原文。",
     fictional: "樣本是虛構的山城市，連結指向 example.com，不是真實報道。",
-    liveNote: "標題、連結、來源名稱和時間來自名單內新聞網站的公開報道。請打開原文核對。沒有公開供應的出口標為無法核對。",
+    liveNote: "標題、連結和時間來自名單內的公開報道。請打開原文核對。",
     navLabel: "頁面",
     navEvents: "事件",
     navFollowing: "跟進",
@@ -170,6 +175,11 @@ export const copy: Record<Lang, Copy> = {
     compareAll: "看原標題對照",
     moreHeadlines: (count) => `另有 ${count} 則原標題`,
     showMoreEvents: "顯示更多事件",
+    multiEventsNote: "預設只列出兩間或以上媒體已報道的事件。同一集團算一間。政府稿不算進這兩間。",
+    singleEventsTitle: "只有一間來源的報道",
+    singleEventsNote: "這些報道仍保留，但不放在預設事件列表。",
+    singleEventsLink: (count) => `查看只有一間來源的報道（${count}）`,
+    backToMultiEvents: "返回多間媒體已報道的事件",
     noEventsTitle: "還沒有事件",
     noEventsBody: "目錄裡還沒有同題。加入來源、原標題和連結。不要貼上全文。",
     noEventsBodyLive: "這個執行個體還沒有從公開供應收到可列出的報道。請稍後再試，並核對來源頁的抓取紀錄。",
@@ -322,6 +332,12 @@ export const copy: Record<Lang, Copy> = {
     compareAll: "Compare original headlines",
     moreHeadlines: (count) => `${count} more original headlines`,
     showMoreEvents: "Show more events",
+    multiEventsNote:
+      "The default list shows only events already reported by two or more media outlets. The same group counts once. A government release can appear in coverage, but government copy alone does not make an event multi-outlet.",
+    singleEventsTitle: "Reports from only one source",
+    singleEventsNote: "These reports are kept, and they are not on the default event list.",
+    singleEventsLink: (count) => `See reports from only one source (${count})`,
+    backToMultiEvents: "Back to events reported by more than one outlet",
     noEventsTitle: "No events yet",
     noEventsBody: "The catalog has no story yet. Add sources, original headlines, and links. Do not paste full articles.",
     noEventsBodyLive:

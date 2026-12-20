@@ -9,6 +9,8 @@ const EN_STOP = new Set([
   "were",
   "will",
   "after",
+  "hong",
+  "kong",
   "before",
   "today",
   "tomorrow",
@@ -189,13 +191,19 @@ export function titleOverlap(left: string, right: string): number {
 }
 
 function longestCjkRun(left: string, right: string): number {
-  const a = Array.from(left.normalize("NFKC")).filter((char) => /[\u3400-\u9fff]/.test(char));
-  const b = Array.from(right.normalize("NFKC")).filter((char) => /[\u3400-\u9fff]/.test(char));
+  const a = Array.from(left.normalize("NFKC"));
+  const b = Array.from(right.normalize("NFKC"));
   let best = 0;
   for (let i = 0; i < a.length; i += 1) {
     for (let j = 0; j < b.length; j += 1) {
       let length = 0;
-      while (a[i + length] && a[i + length] === b[j + length]) length += 1;
+      while (
+        a[i + length] &&
+        a[i + length] === b[j + length] &&
+        /[\u3400-\u9fff]/.test(a[i + length] ?? "")
+      ) {
+        length += 1;
+      }
       if (length > best) best = length;
     }
   }

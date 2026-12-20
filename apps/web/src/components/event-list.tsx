@@ -14,12 +14,12 @@ import { useCatalogMode } from "@/lib/use-catalog-mode";
 import { useLang } from "@/lib/use-lang";
 import { useReader } from "@/lib/use-reader";
 
-export function EventList() {
+export function EventList({ scope = "multi" }: { scope?: "multi" | "single" }) {
   const { lang } = useLang();
   const c = copy[lang];
   const mode = useCatalogMode();
   const [attempt, setAttempt] = useState(0);
-  const state = useReader("/backend/v1/events", isEventList, attempt);
+  const state = useReader(scope === "single" ? "/backend/v1/events?scope=single" : "/backend/v1/events", isEventList, attempt);
   const live = (state.status === "ready" ? state.data.origin : undefined) === "feeds" || mode === "feeds";
   const [visibleCount, setVisibleCount] = useState(40);
 
@@ -36,10 +36,30 @@ export function EventList() {
       <header className="max-w-3xl space-y-2">
         <p className="page-kicker">{c.pageKicker}</p>
         <h2 id="events-heading" className="font-serif text-[1.9rem] tracking-tight sm:text-[2.6rem]">
-          {c.eventsTitle}
+          {scope === "single" ? c.singleEventsTitle : c.eventsTitle}
         </h2>
-        <p className="text-[0.8125rem] leading-6 text-muted-foreground sm:text-sm sm:leading-7">{live ? c.liveNote : c.fictional}</p>
+        {scope === "single" || !live ? (
+          <p className="text-[0.8125rem] leading-6 text-muted-foreground sm:text-sm sm:leading-7">
+            {scope === "single" ? c.singleEventsNote : c.fictional}
+          </p>
+        ) : null}
+        {scope === "multi" ? (
+          <p className="text-[0.8125rem] leading-6 text-muted-foreground sm:text-sm sm:leading-7">{c.multiEventsNote}</p>
+        ) : (
+          <p>
+            <Link href="/" className="reader-link text-sm underline decoration-border underline-offset-4">
+              {c.backToMultiEvents}
+            </Link>
+          </p>
+        )}
       </header>
+      {scope === "multi" && (state.data.single_count ?? 0) > 0 ? (
+        <p>
+          <Link href="/single" className="reader-link text-sm underline decoration-border underline-offset-4">
+            {c.singleEventsLink(state.data.single_count ?? 0)}
+          </Link>
+        </p>
+      ) : null}
       <div className="space-y-5">
         {state.data.events.slice(0, visibleCount).map((event, index) => (
           <EventCard key={event.id} event={event} lang={lang} index={index} />

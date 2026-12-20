@@ -69,11 +69,20 @@ export function buildFollowThreads(
   const catalogSources = catalog.sources;
   const items = collectItems(catalog.clusters, sourceById, now);
   const aliases = aliasGroups(items);
+  const aliasCache = new Map<string, string[]>();
   const threads: ReaderFollowDetail[] = [];
 
   for (const keys of aliases) {
     const matched = items.filter((item) =>
-      keys.some((key) => containsKey(item.title, key) || aliasesOf(items, key).some((alias) => containsKey(item.title, alias))),
+      keys.some((key) => {
+        if (containsKey(item.title, key)) return true;
+        let names = aliasCache.get(key);
+        if (!names) {
+          names = aliasesOf(items, key);
+          aliasCache.set(key, names);
+        }
+        return names.some((alias) => containsKey(item.title, alias));
+      }),
     );
     if (matched.length > 20 || isColumnLabel(keys, matched) || isBoilerplateKey(keys) || !qualifies(matched)) continue;
     const thread = projectThread(matched, keys, enabled, catalogSources, catalog, now);

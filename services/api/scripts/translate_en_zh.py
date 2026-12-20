@@ -28,7 +28,9 @@ def usable(source: str, translated: str) -> bool:
         return False
     if latin > 12 and latin > han * 2:
         return False
-    if len(source) > 48 and len(text) < max(8, int(len(source) * 0.22)):
+    if len(source) > 36 and len(text) < max(8, int(len(source) * 0.28)):
+        return False
+    if re.search(r"這是你的努力|我還以為|商幫|暴徒", text) and not re.search(r"riot", source, re.I):
         return False
     if source.rstrip().endswith((".", "!", "?")) and text.rstrip().endswith((",", "，")):
         return False
@@ -80,6 +82,7 @@ def unsupported_claim(source: str, translated: str) -> bool:
         (r"lawyer|attorney|counsel", r"律師"),
         (r"police", r"警方|警察"),
         (r"guideline", r"指導方針"),
+        (r"riot", r"暴徒|暴動"),
         (r"in-laws?", r"律師"),
     ]
     for english, chinese in checks:

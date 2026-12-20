@@ -34,6 +34,20 @@ describe("title overlap", () => {
     );
     assert.equal(
       titleOverlap(
+        "Water jet drenches vehicles as flushing pipe bursts in Hong Kong",
+        "Hong Kong mulls mandatory 48-hour data breach reporting rule",
+      ),
+      0,
+    );
+    assert.equal(
+      titleOverlap(
+        "律政司政府律師涉屢冒簽、呈偽造文件、訛稱民事案已和解 被控13罪押明年2月再訊",
+        "大埔宏福苑大火丨總承建商宏業遭呈請清盤 被指拖欠數百萬元薪金 押明年1月再訊",
+      ),
+      0,
+    );
+    assert.equal(
+      titleOverlap(
         "Greystone footbridge closes for three weeks of repairs",
         "Harbour tunnel toll rises on Friday",
       ),

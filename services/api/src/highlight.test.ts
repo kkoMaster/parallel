@@ -28,10 +28,11 @@ describe("differing phrases", () => {
     const left = "稱內地生遠超課程學額 港大臨時增設網上評估篩選「擇優而錄」";
     const right = "港大稱經國際考試渠道申請入讀內地生遠超學額 故增網上評估";
     const [leftMarks, rightMarks] = differingPhrases([left, right]);
-    assert.equal(leftMarks?.some((phrase) => phrase.length > 6), false);
-    assert.equal(rightMarks?.some((phrase) => phrase.length > 6), false);
     assert.equal(leftMarks?.includes("內地生"), false);
     assert.equal(rightMarks?.includes("網上評估"), false);
     assert.equal(leftMarks?.some((phrase) => left.includes(phrase) && phrase.includes("擇優")), true);
+    assert.equal(leftMarks?.includes("稱內地"), false);
+    assert.equal(rightMarks?.includes("增設網"), false);
+    assert.equal(rightMarks?.includes("故增網"), false);
   });
 });

@@ -261,13 +261,29 @@ function splitThreadTopics(
     headlineText: { zhHant: item.title, en: item.title },
     excerptText: { zhHant: item.excerpt, en: item.excerpt },
   }));
-  const kept = items.filter((item) => !foreignLead(item.title, items) && !loneTopic(item, items));
-  if (kept.length === items.length) return [thread];
-  if (!qualifies(kept)) return [];
-  if (independentCount(kept, catalogSources) < 2) return [];
-  if (kept.length < 3 && independentCount(kept, catalogSources) < 3) return [];
-  if (!kept.some((item) => item.source_type !== "government")) return [];
-  return [projectThread(kept, [thread.id], sources, catalogSources, catalog, now)];
+  const kept = items.filter((item) => !foreignLead(item.title, items));
+  const groups: ThreadItem[][] = [];
+  for (const item of kept) {
+    const hit = groups.find((group) => group.some((other) => sameWaterfrontTopic(other.title, item.title)));
+    if (hit) hit.push(item);
+    else groups.push([item]);
+  }
+  if (groups.length === 1 && kept.length === items.length) return [thread];
+  return groups.flatMap((group) => {
+    if (!qualifies(group)) return [];
+    if (independentCount(group, catalogSources) < 2) return [];
+    if (group.length < 3 && independentCount(group, catalogSources) < 3) return [];
+    if (!group.some((item) => item.source_type !== "government")) return [];
+    return [projectThread(group, [thread.id, group[0]!.url], sources, catalogSources, catalog, now)];
+  });
+}
+
+function sameWaterfrontTopic(left: string, right: string): boolean {
+  if (!left.includes("陳茂波") || !right.includes("陳茂波")) return true;
+  const food = (title: string) => title.includes("輕食攤檔");
+  const path = (title: string) => title.includes("行人通道");
+  if (food(left) !== food(right) || path(left) !== path(right)) return false;
+  return true;
 }
 
 function leadName(title: string): string | null {

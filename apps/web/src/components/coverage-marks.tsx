@@ -18,6 +18,9 @@ export function CoverageMarks({
           <li key={type} className="coverage-chip tabular-nums" data-seen={seen > 0 ? "true" : "false"}>
             <span className="chip-mark" aria-hidden="true" />
             <span>{textOf(lang, sourceTypeLabel[type])}</span>
+            <span className="coverage-meter" aria-hidden="true">
+              <span style={{ width: `${total === 0 ? 0 : Math.round((seen / total) * 100)}%` }} />
+            </span>
             <span>{countPair(lang, seen, total)}</span>
           </li>
         );

@@ -180,6 +180,10 @@ def patterned(source: str) -> str | None:
             "私營安老院的投訴大多涉及收費",
         ),
         (
+            r"^The Consumer Council on Monday said that most complaints regarding private Residential Care Homes for the Elderly, or RCHEs, are about fees or charges\.$",
+            "消費者委員會星期一表示，私營安老院的投訴大多涉及收費。",
+        ),
+        (
             r"^No go for amusement rides at carnival, for now$",
             "嘉年華遊樂設施暫時不開放",
         ),

@@ -50,29 +50,29 @@
 }
 
 :root {
-  --background: #e7e0d2;
-  --foreground: #14120f;
-  --card: #fbf8f1;
+  --background: #e7eef1;
+  --foreground: #142028;
+  --card: #fbfcfd;
   --card-foreground: #14120f;
   --popover: #fbf8f1;
   --popover-foreground: #14120f;
-  --primary: #161410;
-  --primary-foreground: #f4efe4;
-  --secondary: #e7e1d4;
-  --secondary-foreground: #14120f;
-  --muted: #e7e1d4;
-  --muted-foreground: #5c574e;
-  --accent: #e7e1d4;
-  --accent-foreground: #14120f;
+  --primary: #123044;
+  --primary-foreground: #f4f8fa;
+  --secondary: #dce7ec;
+  --secondary-foreground: #142028;
+  --muted: #dce7ec;
+  --muted-foreground: #4d6270;
+  --accent: #dce7ec;
+  --accent-foreground: #142028;
   --destructive: #8f3d2b;
-  --border: #d2cbbd;
-  --input: #d2cbbd;
-  --ring: #2a3f4e;
-  --paper-line: #b7b09f;
-  --link: #243844;
-  --mast: #161410;
-  --mast-fg: #f4efe4;
-  --mast-muted: #c9c2b4;
+  --border: #c5d3db;
+  --input: #c5d3db;
+  --ring: #1d6a78;
+  --paper-line: #9eb4bf;
+  --link: #123044;
+  --mast: #102433;
+  --mast-fg: #f4f8fa;
+  --mast-muted: #c5d5de;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -136,18 +136,16 @@
 }
 
 body {
-  background-image:
-    linear-gradient(180deg, rgba(255, 252, 246, 0.55), transparent 18rem),
-    repeating-linear-gradient(90deg, rgba(22, 20, 16, 0.015) 0 1px, transparent 1px 7px);
+  background:
+    radial-gradient(900px 280px at 100% 0, rgba(29, 106, 120, 0.12), transparent 60%),
+    var(--background);
 }
 
 .site-mast {
-  background:
-    radial-gradient(900px 220px at 8% -30%, rgba(196, 164, 106, 0.22), transparent 62%),
-    var(--mast);
+  background: var(--mast);
   color: var(--mast-fg);
-  border-bottom: 4px solid #c4a46a;
-  box-shadow: 0 10px 0 #161410, 0 14px 0 #c4a46a;
+  border-bottom: 0;
+  box-shadow: none;
 }
 
 .mast-kicker {
@@ -261,34 +259,30 @@ body {
 .event-brief {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 0.15rem;
-  box-shadow: 0 1px 0 rgba(20, 18, 15, 0.04);
+  border-radius: 1rem;
+  box-shadow: 0 10px 30px rgba(16, 36, 51, 0.06);
 }
 
 .event-card {
   position: relative;
-  padding: 1.2rem 1.1rem 1.25rem 1.25rem;
-  border-left: 4px solid #161410;
-  animation: reader-rise 640ms cubic-bezier(0.16, 0.84, 0.24, 1) both;
-  animation-delay: calc(var(--stagger, 0) * 90ms);
-  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+  padding: 1.25rem 1.15rem 1.3rem;
+  animation: reader-rise 700ms cubic-bezier(0.16, 0.84, 0.24, 1) both;
+  animation-delay: calc(var(--stagger, 0) * 110ms);
+  transition: transform 220ms ease, box-shadow 220ms ease;
 }
 
 .event-card:hover,
 .event-card:focus-within {
-  transform: translateY(-6px);
-  border-color: #8f8878;
-  border-left-color: #c4a46a;
-  box-shadow: 0 22px 40px rgba(20, 18, 15, 0.12);
+  transform: translateY(-8px);
+  box-shadow: 0 24px 48px rgba(16, 36, 51, 0.14);
 }
 
 .event-brief {
-  margin-top: 0.9rem;
-  padding: 1rem 1rem 0.85rem;
-  background: #f4ecdc;
-  border-color: #d9c7a4;
-  border-left: 4px solid #c4a46a;
-  animation: reader-rise 560ms cubic-bezier(0.16, 0.84, 0.24, 1) both;
+  margin-top: 1rem;
+  padding: 1.05rem 1.05rem 0.9rem;
+  background: #e7f3f5;
+  border-color: #b7d4da;
+  animation: reader-rise 620ms cubic-bezier(0.16, 0.84, 0.24, 1) both;
 }
 
 .event-brief-basis {
@@ -403,6 +397,22 @@ body {
   color: var(--card);
 }
 
+.coverage-meter {
+  display: inline-block;
+  width: 2.4rem;
+  height: 0.35rem;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #d5e2e8;
+}
+
+.coverage-meter span {
+  display: block;
+  height: 100%;
+  background: #1d6a78;
+  transition: width 420ms ease;
+}
+
 .coverage-chip {
   display: inline-flex;
   align-items: center;
@@ -512,8 +522,8 @@ body {
 
 .nav-chip:hover,
 .nav-chip[aria-current="page"] {
-  background: #f4ecdc;
-  border-color: #d9c7a4;
+  background: #e7f3f5;
+  border-color: #b7d4da;
 }
 
 .nav-chip:active {
@@ -605,7 +615,7 @@ body {
 }
 
 .claim-diff {
-  background: #f3e2b8;
+  background: #d7eef1;
   color: inherit;
   text-decoration: underline;
   text-decoration-thickness: 2px;
@@ -616,7 +626,7 @@ body {
 
 @keyframes highlight-in {
   from { background: transparent; }
-  to { background: #f3e2b8; }
+  to { background: #d7eef1; }
 }
 
 .claim-diff-cue {
@@ -748,6 +758,7 @@ body {
   .reader-details[open] .reader-details-body,
   .fold-body,
   .claim-diff,
+  .coverage-meter span,
   .route-enter,
   .event-brief,
   .site-nav a::after,

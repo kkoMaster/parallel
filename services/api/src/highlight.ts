@@ -66,49 +66,37 @@ function claimTokens(text: string, texts: readonly string[], index: number): str
   for (const match of source.matchAll(/\d+(?:\.\d+)?%?|[〇零一二三四五六七八九十百千萬億兩两]{1,6}(?:米|歲|萬元|萬|元|班|度)|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|most)\b/gi)) {
     if (match[0]) tokens.add(match[0]);
   }
-  if (source.length <= 90) {
-    for (const match of source.matchAll(/[A-Za-z]{6,}/g)) {
-      const word = match[0];
-      if (!STYLE.has(word.toLowerCase())) tokens.add(word);
-    }
-    for (const span of distinctiveCjk(source, texts, index)) tokens.add(span);
+  for (const match of source.matchAll(/[A-Za-z]{6,}/g)) {
+    const word = match[0];
+    if (!STYLE.has(word.toLowerCase())) tokens.add(word);
   }
+  for (const span of distinctiveWords(source, texts, index)) tokens.add(span);
   return [...tokens];
 }
 
-function distinctiveCjk(text: string, texts: readonly string[], index: number): string[] {
+function distinctiveWords(text: string, texts: readonly string[], index: number): string[] {
   const others = texts.filter((_, otherIndex) => otherIndex !== index);
-  const chars = Array.from(text).filter((char) => /[\u3400-\u9fff]/.test(char));
-  const found: string[] = [];
-  for (let length = 6; length >= 2; length -= 1) {
-    for (let start = 0; start <= chars.length - length; start += 1) {
-      const span = chars.slice(start, start + length).join("");
-      if (STYLE.has(span) || span === "有線新聞" || span === "香港電台") continue;
-      if (others.every((other) => !contains(other, span))) found.push(span);
-    }
+  const segmenter = new Intl.Segmenter("zh-Hant", { granularity: "word" });
+  const parts = [...segmenter.segment(text)];
+  const phrases: string[] = [];
+  let current = "";
+  const flush = () => {
+    const phrase = current.trim();
+    if (phrase.length >= 2 && !STYLE.has(phrase)) phrases.push(phrase);
+    current = "";
+  };
+  for (const part of parts) {
+    const word = part.segment;
+    const differs =
+      part.isWordLike &&
+      word.length >= 2 &&
+      !STYLE.has(word) &&
+      others.every((other) => !contains(other, word));
+    if (differs) current += word;
+    else flush();
   }
-  const ordered = preferLonger(found).filter((span) => span.length <= 6);
-  const taken: Array<{ start: number; end: number }> = [];
-  const kept: string[] = [];
-  for (const span of ordered) {
-    const trimmed = trimShared(span, others);
-    if (trimmed.length < 3) continue;
-    const start = text.indexOf(trimmed);
-    if (start < 0) continue;
-    const end = start + trimmed.length;
-    if (kept.includes(trimmed)) continue;
-    if (taken.some((range) => start < range.end && end > range.start)) continue;
-    taken.push({ start, end });
-    kept.push(trimmed);
-  }
-  return kept;
-}
-
-function trimShared(span: string, others: readonly string[]): string {
-  let next = span;
-  while (next.length > 3 && others.some((other) => contains(other, next.slice(0, 2)))) next = next.slice(1);
-  while (next.length > 3 && others.some((other) => contains(other, next.slice(-2)))) next = next.slice(0, -1);
-  return next;
+  flush();
+  return phrases;
 }
 
 function contains(text: string, token: string): boolean {

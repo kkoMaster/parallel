@@ -46,6 +46,27 @@ describe("follow threads", () => {
     assert.equal(thread.latest_title.includes("舉殯"), true);
   });
 
+  it("does not join different Kai Tak stories just because they share the place name", () => {
+    const catalog = fixtureCatalog();
+    catalog.clusters.push(
+      cluster("k1", "hkfp", "Kai Tak transit may stop during extreme weather", "2026-12-19T05:13:21.000Z"),
+      cluster("k2", "stheadline", "Kai Tak transit may stop during extreme weather", "2026-12-19T06:13:21.000Z"),
+      cluster("k3", "i-cable", "Kai Tak transit may stop during extreme weather", "2026-12-20T06:13:21.000Z"),
+      cluster("k4", "hkfp", "Falling TV screen injures worker in Kai Tak", "2026-12-21T12:50:53.000Z"),
+      cluster("k5", "stheadline", "Falling TV screen injures worker in Kai Tak", "2026-12-21T13:10:53.000Z"),
+      cluster("k6", "i-cable", "Falling TV screen injures worker in Kai Tak", "2026-12-21T14:10:53.000Z"),
+    );
+    const threads = buildFollowThreads(catalog, sources, new Date("2026-12-21T16:00:00.000Z"));
+    assert.equal(
+      threads.some(
+        (thread) =>
+          thread.timeline.some((row) => row.title.includes("transit")) &&
+          thread.timeline.some((row) => row.title.includes("TV screen")),
+      ),
+      false,
+    );
+  });
+
   it("does not join separate statistics releases or unrelated health notices", () => {
     const catalog = fixtureCatalog();
     catalog.clusters.push(

@@ -41,6 +41,33 @@ describe("title overlap", () => {
     );
     assert.equal(
       titleOverlap(
+        "Trade office opens in Hong Kong to deepen business ties with mainland China, Asean",
+        "China hails US ties after G20 talks, despite tensions",
+      ),
+      0,
+    );
+    assert.equal(
+      titleOverlap(
+        "Frost warning as temperatures plunge again",
+        "Hiker, 68, rescued in Hong Kong after 10-hour search amid plunge in temperatures",
+      ),
+      0,
+    );
+    assert.ok(
+      titleOverlap(
+        "Some rides at AIA Carnival not available after late shipments delay safety tests",
+        "No go for amusement rides at carnival, for now",
+      ) >= 2,
+    );
+    assert.equal(
+      titleOverlap(
+        "Hong Kong urges stronger collaboration as cyberattacks surge, breaches rise 76%",
+        "Hong Kong mulls mandatory 48-hour data breach reporting rule with large fines, amid surge in cyberattacks",
+      ),
+      0,
+    );
+    assert.equal(
+      titleOverlap(
         "律政司政府律師涉屢冒簽、呈偽造文件、訛稱民事案已和解 被控13罪押明年2月再訊",
         "大埔宏福苑大火丨總承建商宏業遭呈請清盤 被指拖欠數百萬元薪金 押明年1月再訊",
       ),

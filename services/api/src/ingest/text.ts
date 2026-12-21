@@ -187,8 +187,26 @@ export function titleOverlap(left: string, right: string): number {
     if (shared < 4 || longestCjkRun(left, right) < 5) return 0;
     return shared;
   }
-  return shared >= 2 ? shared : 0;
+  if (shared < 2) return 0;
+  if (shared >= 3) return shared;
+  const pair = [...a].filter((token) => b.has(token));
+  const distinctive = pair.filter((token) => token.length >= 7 && !WEAK_EN.has(token));
+  return distinctive.length >= 1 && pair.every((token) => !WEAK_EN.has(token)) ? shared : 0;
 }
+
+const WEAK_EN = new Set([
+  "china",
+  "chinese",
+  "ties",
+  "talks",
+  "temperatures",
+  "temperature",
+  "plunge",
+  "plunged",
+  "surge",
+  "again",
+  "amid",
+]);
 
 function longestCjkRun(left: string, right: string): number {
   const a = Array.from(left.normalize("NFKC"));

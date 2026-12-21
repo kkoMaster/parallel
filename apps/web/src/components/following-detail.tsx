@@ -217,11 +217,10 @@ function ReportBody({ thread, lang, copy: c }: { thread: ReaderFollowDetail; lan
       </section>
       <section className="space-y-3">
         <h3 className="font-serif text-2xl">{c.reportHeadlines}</h3>
-        <ul className="space-y-2">
+        <ul className="report-headlines space-y-3">
           {thread.report.timeline.map((item) => (
             <li key={`headline-${item.url}`} className="text-sm leading-6">
-              <span className="font-medium">{textOf(lang, item.name)}</span>
-              <span className="text-muted-foreground"> · </span>
+              <p className="font-medium">{textOf(lang, item.name)}</p>
               <FoldText label={item.language === "en" ? c.englishTitleLabel : c.zhOriginalLabel}>
                 <a href={item.url} target="_blank" rel="noopener noreferrer" className="reader-link underline decoration-border underline-offset-4">
                   <span lang={item.language}>{item.title}</span>

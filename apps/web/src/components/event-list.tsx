@@ -95,22 +95,19 @@ function EventCard({
   return (
     <article className="event-card space-y-4" style={{ ["--stagger" as string]: String(Math.min(index, 8)) }}>
       <header className="event-meta">
-        <div className="space-y-3">
-          <p className="event-count">
-            <span className="text-xs font-medium tracking-[0.14em] text-muted-foreground">
-              {lang === "zhHant" ? "已見" : "Seen"}
-            </span>
-            <span className="event-count-num tabular-nums">
-              {event.seen}
-              <span className="text-muted-foreground">／{event.total}</span>
-            </span>
-            <span className="text-sm text-muted-foreground">
-              {lang === "zhHant" ? `其中獨立媒體 ${event.independent_seen}` : `including ${event.independent_seen} from independent media`}
-            </span>
-          </p>
-          <p className="sr-only">{c.seenLine(event.seen, event.total, event.independent_seen)}</p>
-          <CoverageMarks counts={event} lang={lang} />
-        </div>
+        <p className="event-count">
+          <span className="text-xs font-medium tracking-[0.14em] text-muted-foreground">
+            {lang === "zhHant" ? "已見" : "Seen"}
+          </span>
+          <span className="event-count-num tabular-nums">
+            {event.seen}
+            <span className="text-muted-foreground">／{event.total}</span>
+          </span>
+          <span className="text-sm text-muted-foreground">
+            {lang === "zhHant" ? `其中獨立媒體 ${event.independent_seen}` : `including ${event.independent_seen} from independent media`}
+          </span>
+        </p>
+        <p className="sr-only">{c.seenLine(event.seen, event.total, event.independent_seen)}</p>
         <p className="text-sm leading-6">
           <span className="block text-xs tracking-[0.12em] text-muted-foreground">{c.latestPublished}</span>
           {event.latest_published_at ? (
@@ -121,13 +118,6 @@ function EventCard({
           <span className="text-muted-foreground"> · {c.hongKong}</span>
         </p>
       </header>
-      <p className="flex flex-wrap items-center gap-3 pt-1">
-        <Link href={`/events/${event.id}#headlines`} className="compare-cta">
-          {c.compareAll}
-          <span aria-hidden="true">→</span>
-        </Link>
-        {extra > 0 ? <span className="text-sm text-muted-foreground">{c.moreHeadlines(extra)}</span> : null}
-      </p>
       <ol className="headline-stack">
         {event.headlines.map((item) => (
           <li key={item.source_id} className="headline-item space-y-1">
@@ -142,7 +132,7 @@ function EventCard({
                 rel="noopener noreferrer"
                 className="reader-link block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
               >
-                <span lang={item.language} className="block font-serif text-[1.45rem] leading-snug tracking-tight text-balance sm:text-[1.7rem]">
+                <span lang={item.language} className="headline-text block font-serif text-[1.28rem] leading-snug tracking-tight sm:text-[1.65rem]">
                   {item.title}
                 </span>
               </a>
@@ -176,6 +166,16 @@ function EventCard({
           </li>
         ))}
       </ol>
+      <div className="event-card-foot space-y-3">
+        <CoverageMarks counts={event} lang={lang} />
+        <p className="flex flex-wrap items-center gap-3">
+          <Link href={`/events/${event.id}#headlines`} className="compare-cta">
+            {c.compareAll}
+            <span aria-hidden="true">→</span>
+          </Link>
+          {extra > 0 ? <span className="text-sm text-muted-foreground">{c.moreHeadlines(extra)}</span> : null}
+        </p>
+      </div>
     </article>
   );
 }

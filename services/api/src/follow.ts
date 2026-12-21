@@ -41,12 +41,15 @@ const STOP_KEYS = new Set([
   "統計數字",
   "確診個案",
   "調查猴痘",
+  "頒獎典禮",
+  "頒獎禮",
+  "典禮",
   "部分地區",
   "部分地",
   "分地區",
 ]);
 
-const BOILERPLATE = ["統計", "指數", "調查", "公布", "發表", "中心", "部門"];
+const BOILERPLATE = ["統計", "指數", "調查", "公布", "發表", "中心", "部門", "頒獎", "典禮"];
 
 type ThreadItem = ReaderFollowItem & {
   headlineText: { zhHant: string; en: string };
@@ -165,7 +168,7 @@ function aliasGroups(items: readonly ThreadItem[]): string[][] {
       if (count < KEY_MIN_HEADLINES || count > KEY_MAX_HEADLINES || STOP_KEYS.has(key)) return false;
       const cjk = /^[\u3400-\u9fff]+$/.test(key);
       if (cjk && key.length < 4 && count < 4) return false;
-      if (key === "Hong Kong") return false;
+      if (key === "Hong Kong" || key === "Kai Tak") return false;
       return true;
     })
     .map(([key]) => key)

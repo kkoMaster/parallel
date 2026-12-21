@@ -26,9 +26,33 @@ def usable(source: str, translated: str) -> bool:
     latin = len(LATIN.findall(text))
     if han < 2:
         return False
-    if latin > 12 and latin > han * 2:
+    if latin > 18 and latin > han * 3:
         return False
-    if len(source) > 36 and len(text) < max(8, int(len(source) * 0.28)):
+    if re.search(r"\\[A-Za-z]|:{3,}|波波", text):
+        return False
+    if len(source) > 90 and han < 8:
+        return False
+    if len(source) <= 90 and han < 4:
+        return False
+    if re.match(r"^(是呀|50\.|\d+\.)", text):
+        return False
+    for word in re.findall(r"[A-Za-z]{4,}", text):
+        if word.lower() not in source.lower():
+            return False
+    source_numbers = set(re.findall(r"\d+", source))
+    if any(number not in source_numbers for number in re.findall(r"\d+", text)):
+        return False
+    if re.search(r"arrest", source, re.I) and not re.search(r"捕|拘", text):
+        return False
+    if "媽媽" in text and not re.search(r"mother|mum|mom", source, re.I):
+        return False
+    if re.search(r"在我看管|我們有|第三權|五分穩固|瀉藥|協助發展中國家", text):
+        return False
+    if "岳母" in text and not re.search(r"mother-in-law", source, re.I):
+        return False
+    if re.search(r"你能不能|你不會|你能", text) and not re.search(r"\byou\b", source, re.I):
+        return False
+    if "誕辰" in text and not re.search(r"birthday|born", source, re.I):
         return False
     if re.search(r"這是你的努力|我還以為|商幫|暴徒", text) and not re.search(r"riot", source, re.I):
         return False
@@ -39,8 +63,6 @@ def usable(source: str, translated: str) -> bool:
     if re.search(r"(.{2,4})\1{2,}", text):
         return False
     if len(text) > max(40, len(source) * 3):
-        return False
-    if not names_kept(source, text):
         return False
     if unsupported_claim(source, text):
         return False

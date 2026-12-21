@@ -256,9 +256,16 @@
 
 .event-meta {
   display: grid;
-  gap: 0.85rem;
-  padding-bottom: 0.95rem;
+  gap: 0.55rem;
+  padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--border);
+}
+
+@media (min-width: 640px) {
+  .event-meta {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
 }
 
 .event-count {
@@ -278,7 +285,18 @@
 .headline-stack {
   display: grid;
   gap: 1.15rem;
-  padding-top: 0.8rem;
+  padding-top: 0.85rem;
+}
+
+.headline-text {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.event-card-foot {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
 }
 
 .headline-item {

@@ -35,4 +35,14 @@ describe("differing phrases", () => {
     assert.equal(rightMarks?.includes("增設網"), false);
     assert.equal(rightMarks?.includes("故增網"), false);
   });
+
+  it("does not mark a shared background phrase in the summary", () => {
+    const [left] = differingPhrases([
+      "【有線新聞】香港大學今年接獲內地生申請入學人數遠超課程學額，決定臨時增設網上評估篩選考生。",
+      "港大要求部分經國際考試渠道申請入學的內地生，參與網上學術評估，考核英文口試、數學等。",
+    ]);
+    assert.equal(left?.includes("香港大學今年接獲"), false);
+    assert.equal(left?.includes("有線新聞"), false);
+    assert.equal(left?.some((phrase) => phrase.includes("臨時增設") || phrase.includes("篩選")), true);
+  });
 });

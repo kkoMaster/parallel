@@ -29,7 +29,23 @@ const STYLE = new Set([
   "friday",
   "saturday",
   "sunday",
+  "今年",
+  "接獲",
+  "人數",
+  "決定",
+  "要求",
+  "部分",
+  "參與",
+  "考核",
+  "今日",
+  "有線新聞",
+  "香港電台",
 ]);
+
+const ALIASES = [
+  ["香港大學", "港大"],
+  ["安老院", "安老院舍"],
+];
 
 /**
  * Phrases in each received text that another account of the same event does not use.
@@ -49,8 +65,8 @@ function phrasesIn(text: string, texts: readonly string[], index: number): strin
     const others = texts.filter((_, otherIndex) => otherIndex !== index);
     const numeric = /[\d%]|^(?:one|two|three|four|five|six|seven|eight|nine|ten|most)$/i.test(token) || /^[〇零一二三四五六七八九十百千萬億兩两]/.test(token);
     const missing = numeric
-      ? others.some((other) => !contains(other, token))
-      : others.every((other) => !contains(other, token));
+      ? others.some((other) => !appears(other, token))
+      : others.every((other) => !appears(other, token));
     if (missing && contains(text, token)) phrases.push(token);
   }
   return preferLonger(phrases);
@@ -91,7 +107,7 @@ function distinctiveWords(text: string, texts: readonly string[], index: number)
       part.isWordLike &&
       word.length >= 2 &&
       !STYLE.has(word) &&
-      others.every((other) => !contains(other, word));
+      others.every((other) => !appears(other, word));
     if (differs) current += word;
     else flush();
   }
@@ -101,6 +117,11 @@ function distinctiveWords(text: string, texts: readonly string[], index: number)
 
 function contains(text: string, token: string): boolean {
   return text.toLocaleLowerCase().includes(token.toLocaleLowerCase());
+}
+
+function appears(text: string, token: string): boolean {
+  if (contains(text, token)) return true;
+  return ALIASES.some((group) => group.includes(token) && group.some((alias) => alias !== token && contains(text, alias)));
 }
 
 function preferLonger(phrases: string[]): string[] {

@@ -136,7 +136,7 @@ function EventCard({
                 rel="noopener noreferrer"
                 className="reader-link block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
               >
-                <span lang={item.language} className="headline-text block font-serif text-[1.28rem] leading-snug tracking-tight sm:text-[1.65rem]">
+                <span lang={item.language} className="headline-text block font-serif leading-snug tracking-tight">
                   <HighlightedText text={item.title} phrases={item.highlights} />
                 </span>
               </a>

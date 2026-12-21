@@ -53,7 +53,6 @@ export function FilteredList({
               {item.zh_translation ? (
                 <p>
                   <span lang="zh-Hant">{item.zh_translation}</span>
-                  <span className="mt-1 block text-xs text-muted-foreground">{c.translationNote}</span>
                 </p>
               ) : (
                 <p className="text-muted-foreground">{c.translationMissing}</p>

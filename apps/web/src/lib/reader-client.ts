@@ -43,6 +43,7 @@ export function isEventDetail(value: unknown): value is ReaderEventDetail {
   return (
     isLocale(value.summary) &&
     isOptionalText(value.summary_zh_translation) &&
+    isBrief(value.brief) &&
     Array.isArray(value.claims) &&
     value.claims.every(isClaim) &&
     Array.isArray(value.headlines) &&
@@ -155,13 +156,50 @@ function isClaim(value: unknown): boolean {
     isLocale(value.text) &&
     Array.isArray(value.source_ids) &&
     value.source_ids.every((sourceId) => typeof sourceId === "string") &&
-    isOptionalText(value.zh_translation)
+    isOptionalText(value.zh_translation) &&
+    isHighlightList(value.highlights)
   );
 }
 
 function isEventSummary(value: unknown): value is ReaderEventSummary {
   if (!isRecord(value) || !isEventCore(value)) return false;
-  return isCount(value.headline_count) && Array.isArray(value.headlines) && value.headlines.every(isPreview);
+  return (
+    isCount(value.headline_count) &&
+    Array.isArray(value.headlines) &&
+    value.headlines.every(isPreview) &&
+    isBrief(value.brief)
+  );
+}
+
+function isHighlightList(value: unknown): boolean {
+  return Array.isArray(value) && value.every((phrase) => typeof phrase === "string");
+}
+
+function isBrief(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return (
+    (value.basis === "excerpts" || value.basis === "headlines" || value.basis === "differ" || value.basis === "insufficient") &&
+    typeof value.text === "string" &&
+    (value.language === null || value.language === "zh-Hant" || value.language === "en") &&
+    isOptionalText(value.zh_translation) &&
+    isHighlightList(value.highlights) &&
+    Array.isArray(value.accounts) &&
+    value.accounts.every(isBriefAccount)
+  );
+}
+
+function isBriefAccount(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value.source_id === "string" &&
+    isLocale(value.name) &&
+    typeof value.url === "string" &&
+    typeof value.text === "string" &&
+    (value.language === "zh-Hant" || value.language === "en") &&
+    isOptionalText(value.zh_translation) &&
+    Array.isArray(value.highlights) &&
+    value.highlights.every((phrase) => typeof phrase === "string")
+  );
 }
 
 function isEventCore(value: Record<string, unknown>): boolean {
@@ -185,6 +223,8 @@ function isPreview(value: unknown): boolean {
     isLanguage(value.language) &&
     (value.zh_summary === null || typeof value.zh_summary === "string") &&
     isOptionalText(value.zh_translation) &&
+    Array.isArray(value.highlights) &&
+    value.highlights.every((phrase) => typeof phrase === "string") &&
     typeof value.url === "string" &&
     typeof value.published_at === "string"
   );

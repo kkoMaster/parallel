@@ -26,6 +26,10 @@ export function SiteFrame({ children }: { children: ReactNode }) {
         {c.skipToContent}
       </a>
       <header className="site-mast">
+        <div className="mast-kicker" aria-hidden="true">
+          <span>原標題對照</span>
+          <span>HEADLINE DESK</span>
+        </div>
         <div className="site-mast-inner">
           <div className="site-mast-copy">
             <h1 className="flex items-center font-serif text-[2rem] leading-none tracking-tight sm:text-5xl">

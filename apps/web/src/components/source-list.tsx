@@ -1,8 +1,9 @@
 "use client";
 
-import { sourceTypeLabel, type ReaderSource } from "@parallel/shared";
+import { type ReaderSource } from "@parallel/shared";
 import Link from "next/link";
 import { useState } from "react";
+import { SourceTypeBadge } from "@/components/source-type-badge";
 import { HongKongTime } from "@/components/hong-kong-time";
 import { ErrorBlock, LoadingBlock } from "@/components/reader-state";
 import { copy, textOf, type Copy, type Lang } from "@/lib/reader-copy";
@@ -61,7 +62,7 @@ function SourceRow({ source, lang, copy: c }: { source: ReaderSource; lang: Lang
       </p>
       <p>
         <span className="text-muted-foreground lg:sr-only">{c.columnType} </span>
-        {textOf(lang, sourceTypeLabel[source.type])}
+        <SourceTypeBadge type={source.type} lang={lang} />
       </p>
       <p>
         <span className="text-muted-foreground lg:sr-only">{c.columnStatus} </span>

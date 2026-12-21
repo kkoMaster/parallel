@@ -1,0 +1,58 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { clip, finishExcerpt, readerBrief } from "./brief";
+
+const name = { zhHant: "甲報", en: "Daily" };
+
+describe("reader brief", () => {
+  it("copies one shared excerpt and does not add words", () => {
+    const brief = readerBrief([
+      source("daily", "天橋封閉三星期", "商戶說圍板今早出現。"),
+      source("radio", "天橋封閉三星期", "商戶說圍板今早出現。"),
+    ]);
+    assert.equal(brief.basis, "excerpts");
+    assert.equal(brief.text, "商戶說圍板今早出現。");
+    assert.equal(brief.text.includes("封閉"), false);
+  });
+
+  it("keeps differing excerpts side by side instead of blending them", () => {
+    const brief = readerBrief([
+      source("daily", "天橋封閉", "區議會在封閉前獲通知。"),
+      source("radio", "天橋封閉", "商戶說圍板今早出現。"),
+    ]);
+    assert.equal(brief.basis, "differ");
+    assert.equal(brief.text, "");
+    assert.deepEqual(
+      brief.accounts.map((item) => item.text),
+      ["區議會在封閉前獲通知。", "商戶說圍板今早出現。"],
+    );
+  });
+
+  it("falls back to received headlines when there is no excerpt", () => {
+    const brief = readerBrief([source("daily", "天橋封閉三星期", ""), source("radio", "天橋封閉三星期", "")]);
+    assert.equal(brief.basis, "headlines");
+    assert.equal(brief.accounts[0]?.text, "天橋封閉三星期");
+  });
+
+  it("drops a trailing fragment already present in a received excerpt", () => {
+    assert.equal(finishExcerpt("大學決定增設評估。港大發言人表示，大"), "大學決定增設評估。");
+  });
+
+  it("clips a long excerpt without inventing an ending", () => {
+    const text = `${"甲".repeat(60)}。${"乙".repeat(200)}`;
+    const clipped = clip(text, 90);
+    assert.equal(text.startsWith(clipped), true);
+    assert.equal(clipped.endsWith("。"), true);
+  });
+});
+
+function source(sourceId: string, headline: string, excerpt: string) {
+  return {
+    sourceId,
+    name,
+    url: `https://example.test/${sourceId}`,
+    language: "zh-Hant" as const,
+    headline,
+    excerpt,
+  };
+}

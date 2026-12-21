@@ -19,6 +19,8 @@ import {
 } from "@parallel/shared";
 import type { ReaderDraft } from "./reader-draft";
 import type { SourceOverrideMap } from "./source-settings-store";
+import { readerBrief } from "./brief";
+import { differingPhrases } from "./highlight";
 import { readerClaims } from "./claims";
 import type { OperatorFeed } from "./serving";
 
@@ -82,9 +84,11 @@ export function projectEventList(
           language: item.language,
           zh_summary: item.zh_summary,
           zh_translation: item.zh_translation,
+          highlights: item.highlights,
           url: item.url,
           published_at: item.published_at,
         })),
+        brief: detail.brief,
       };
     })
     .sort((a, b) => {
@@ -125,6 +129,7 @@ export function projectEventDetail(
           zh_summary:
             language === "en" ? reliableTraditionalSummary(item.excerpt.zhHant) : null,
           zh_translation: null,
+          highlights: [],
           url: item.url,
           published_at: item.publishedAt,
           discovered_at: item.receivedAt ?? discovered[item.sourceId] ?? null,
@@ -132,6 +137,11 @@ export function projectEventDetail(
       ];
     })
     .sort((a, b) => Date.parse(a.published_at) - Date.parse(b.published_at));
+
+  const headlineMarks = differingPhrases(headlines.map((item) => item.title));
+  headlines.forEach((item, index) => {
+    item.highlights = headlineMarks[index] ?? [];
+  });
 
   const coverage: ReaderCoverageRow[] = [];
   for (const type of SOURCE_TYPES) {
@@ -161,16 +171,50 @@ export function projectEventDetail(
     return [{ sourceId: item.sourceId, headline: item.headline, excerpt: item.excerpt }];
   });
 
+  const brief = readerBrief(
+    headlines.flatMap((headline) => {
+      const item = cluster.items.find((candidate) => candidate.sourceId === headline.source_id);
+      if (!item) return [];
+      return [
+        {
+          sourceId: headline.source_id,
+          name: headline.name,
+          url: headline.url,
+          language: headlineLanguage(headline.language, originalText(headline.language ?? "zh-Hant", item.excerpt) || headline.title) ?? "zh-Hant",
+          headline: headline.title,
+          excerpt: originalText(headline.language ?? "zh-Hant", item.excerpt),
+        },
+      ];
+    }),
+  );
+
   return {
     id: cluster.id,
     latest_published_at: latest,
     summary: cluster.summary,
     summary_zh_translation: null,
-    claims: readerClaims(claimSources).map((claim) => ({ ...claim, zh_translation: null })),
+    brief: markBrief(brief),
+    claims: markClaims(readerClaims(claimSources).map((claim) => ({ ...claim, zh_translation: null, highlights: [] }))),
     headlines,
     coverage,
     ...counts,
   };
+}
+
+function markBrief(brief: ReaderEventDetail["brief"]): ReaderEventDetail["brief"] {
+  const marks = differingPhrases(brief.accounts.map((account) => account.text));
+  brief.accounts.forEach((account, index) => {
+    account.highlights = marks[index] ?? [];
+  });
+  return brief;
+}
+
+function markClaims(claims: ReaderEventDetail["claims"]): ReaderEventDetail["claims"] {
+  const marks = differingPhrases(claims.map((claim) => claim.text.zhHant || claim.text.en));
+  claims.forEach((claim, index) => {
+    claim.highlights = marks[index] ?? [];
+  });
+  return claims;
 }
 
 /** Advertorial headlines for the advanced option and the operator settings page. */

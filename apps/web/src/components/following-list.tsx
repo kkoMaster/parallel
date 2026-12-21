@@ -32,10 +32,11 @@ export function FollowingList() {
           {c.followingTitle}
         </h2>
         <p className="text-sm leading-7 text-muted-foreground">{c.followingNote}</p>
+        <p className="text-xs leading-5 text-muted-foreground">{c.translationNote}</p>
       </header>
       <ol className="space-y-4">
         {state.data.threads.map((thread) => (
-          <li key={thread.id} className="event-card space-y-3">
+          <li key={thread.id} className="event-card space-y-3" style={{ ["--stagger" as string]: "0" }}>
             <p className="flex flex-wrap items-center gap-2 text-sm">
               <span className="status-mark status-seen">
                 <span className="status-glyph" aria-hidden="true" />
@@ -53,7 +54,6 @@ export function FollowingList() {
                 {thread.latest_zh_translation ? (
                   <p className="text-sm leading-6">
                     <span lang="zh-Hant">{thread.latest_zh_translation}</span>
-                    <span className="mt-1 block text-xs text-muted-foreground">{c.translationNote}</span>
                   </p>
                 ) : (
                   <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>

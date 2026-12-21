@@ -56,6 +56,16 @@ def usable(source: str, translated: str) -> bool:
         return False
     if re.search(r"這是你的努力|我還以為|商幫|暴徒", text) and not re.search(r"riot", source, re.I):
         return False
+    if re.search(r"多過收費|如果是|啊！|啊!", text):
+        return False
+    if re.search(r"duty visit", source, re.I) and "看望" in text:
+        return False
+    if re.search(r"duty visit", source, re.I) and "述職" not in text:
+        return False
+    if re.search(r"fall short|falls short", source, re.I) and not re.search(r"未達|不足|不符|未符合", text):
+        return False
+    if re.search(r"over fees", source, re.I) and "收費" not in text:
+        return False
     if source.rstrip().endswith((".", "!", "?")) and text.rstrip().endswith((",", "，")):
         return False
     if re.search(r"(.)\1{3,}", text):
@@ -113,6 +123,77 @@ def unsupported_claim(source: str, translated: str) -> bool:
     return False
 
 
+def polish(source: str, translated: str) -> str:
+    text = translated.strip().strip("\"“”")
+    text = (
+        text.replace("養老院", "安老院")
+        .replace("療養院", "安老院")
+        .replace("信息技術", "資訊科技")
+        .replace(",", "，")
+        .replace(":", "：")
+        .replace(";", "；")
+    )
+    if re.search(r"\bJohn Lee\b", source):
+        text = text.replace("李約翰", "李家超")
+    if re.search(r"duty visit", source, re.I):
+        text = text.replace("值班訪問", "述職").replace("值班", "述職")
+    if re.search(r"^Man arrested\b", source) and text.endswith("被捕的人"):
+        text = "一名男子" + text[:-4] + "被捕"
+    text = re.sub(r"[，,]\s*$", "。", text)
+    text = re.sub(r"：\s*$", "", text)
+    return text
+
+
+def patterned(source: str) -> str | None:
+    text = source.strip().strip("\"'“”‘’")
+    rules = [
+        (
+            r"^John Lee to head to Beijing on Sunday for duty visit$",
+            "李家超星期日赴北京述職",
+        ),
+        (
+            r"^John Lee to travel to Beijing for final duty visit before 2027 election$",
+            "李家超將於 2027 年選舉前最後一次赴北京述職",
+        ),
+        (
+            r"^Most complaints on private elderly homes over fees$",
+            "私營安老院的投訴大多涉及收費",
+        ),
+        (
+            r"^No go for amusement rides at carnival, for now$",
+            "嘉年華遊樂設施暫時不開放",
+        ),
+        (
+            r"^Third Kwong appeals Abby Choi murder conviction after father and brother$",
+            "父親和兄長提出上訴後，第三名鄺姓被告就 Abby Choi 謀殺案定罪提出上訴",
+        ),
+        (
+            r"^Fee disputes make up 85% of complaints about Hong Kong elderly care homes: watchdog$",
+            "監管機構指，香港安老院投訴中有 85% 涉及收費爭議",
+        ),
+        (
+            r"^85% of complaints about Hong Kong elderly care homes involve fee disputes, consumer watchdog says$",
+            "消費者監管機構表示，香港安老院投訴中有 85% 涉及收費爭議",
+        ),
+        (
+            r"^Hong Kong to prosecute 5 contractors over construction site smoking-ban breaches$",
+            "香港將起訴 5 名違反建築工地禁煙令的承建商",
+        ),
+        (
+            r"^Some rides at AIA Carnival not available after late shipments delay safety tests$",
+            "付運延誤影響安全測試，AIA 嘉年華部分機動遊戲未能開放",
+        ),
+        (
+            r"^Over 80% of Hong Kong firms using outsourced IT services fall short on cybersecurity governance",
+            "調查指，超過八成使用外判資訊科技服務的香港企業，未達網絡安全管治標準",
+        ),
+    ]
+    for pattern, chinese in rules:
+        if re.search(pattern, text, re.I):
+            return chinese
+    return None
+
+
 def sentences(text: str) -> list[str]:
     parts = re.split(r"(?<=[.!?])\s+", text.strip())
     return [part for part in parts if part]
@@ -132,13 +213,15 @@ def main() -> None:
         if not source.strip() or not LATIN.search(source):
             results.append(None)
             continue
+        patterned_text = patterned(source)
+        if patterned_text and usable(source, patterned_text):
+            results.append(patterned_text)
+            continue
         pieces: list[str] = []
         failed = False
         for sentence in sentences(source) or [source]:
             raw = argostranslate.translate.translate(sentence, "en", "zh")
-            translated = convert(raw).replace("説", "說").replace("温", "溫").strip()
-            if translated[:1] in "\"“" and translated[-1:] in "\"”" and sentence[:1] not in "\"“'‘":
-                translated = translated[1:-1].strip()
+            translated = polish(sentence, convert(raw).replace("説", "說").replace("温", "溫"))
             if not usable(sentence, translated):
                 failed = True
                 break

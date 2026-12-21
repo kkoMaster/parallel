@@ -3,6 +3,8 @@
 import { type ReaderEventSummary } from "@parallel/shared";
 import Link from "next/link";
 import { useState } from "react";
+import { EventBrief } from "@/components/event-brief";
+import { HighlightedText } from "@/components/highlighted-text";
 import { FoldText } from "@/components/fold-text";
 import { CoverageMarks } from "@/components/coverage-marks";
 import { SourceTypeBadge } from "@/components/source-type-badge";
@@ -53,6 +55,7 @@ export function EventList({ scope = "multi" }: { scope?: "multi" | "single" }) {
           </p>
         )}
       </header>
+      <p className="text-xs leading-5 text-muted-foreground">{c.translationNote}</p>
       {scope === "multi" && (state.data.single_count ?? 0) > 0 ? (
         <p>
           <Link href="/single" className="reader-link text-sm underline decoration-border underline-offset-4">
@@ -118,6 +121,7 @@ function EventCard({
           <span className="text-muted-foreground"> · {c.hongKong}</span>
         </p>
       </header>
+      {event.headlines.some((item) => item.highlights.length > 0) ? <p className="claim-diff-legend">{c.highlightNote}</p> : null}
       <ol className="headline-stack">
         {event.headlines.map((item) => (
           <li key={item.source_id} className="headline-item space-y-1">
@@ -133,7 +137,7 @@ function EventCard({
                 className="reader-link block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 <span lang={item.language} className="headline-text block font-serif text-[1.28rem] leading-snug tracking-tight sm:text-[1.65rem]">
-                  {item.title}
+                  <HighlightedText text={item.title} phrases={item.highlights} />
                 </span>
               </a>
             </FoldText>
@@ -142,7 +146,6 @@ function EventCard({
                 {item.zh_translation ? (
                   <p className="text-sm leading-6">
                     <span lang="zh-Hant">{item.zh_translation}</span>
-                    <span className="mt-1 block text-xs text-muted-foreground">{c.translationNote}</span>
                   </p>
                 ) : (
                   <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
@@ -166,6 +169,7 @@ function EventCard({
           </li>
         ))}
       </ol>
+      <EventBrief brief={event.brief} lang={lang} compact />
       <div className="event-card-foot space-y-3">
         <CoverageMarks counts={event} lang={lang} />
         <p className="flex flex-wrap items-center gap-3">

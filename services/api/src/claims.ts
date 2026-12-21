@@ -57,6 +57,7 @@ function groupIfDiffer(
     text: group.text,
     source_ids: group.sourceIds,
     zh_translation: null,
+    highlights: [],
   }));
 }
 

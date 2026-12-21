@@ -41,6 +41,7 @@ const STOP_KEYS = new Set([
   "統計數字",
   "確診個案",
   "調查猴痘",
+  "獎勵計劃",
   "頒獎典禮",
   "頒獎禮",
   "典禮",
@@ -49,7 +50,21 @@ const STOP_KEYS = new Set([
   "分地區",
 ]);
 
-const BOILERPLATE = ["統計", "指數", "調查", "公布", "發表", "中心", "部門", "頒獎", "典禮"];
+const BOILERPLATE = [
+  "統計",
+  "指數",
+  "調查",
+  "公布",
+  "發表",
+  "中心",
+  "部門",
+  "頒獎",
+  "典禮",
+  "獎勵計劃",
+  "只有中文",
+  "中文附圖",
+  "附圖",
+];
 
 type ThreadItem = ReaderFollowItem & {
   headlineText: { zhHant: string; en: string };
@@ -88,11 +103,14 @@ export function buildFollowThreads(
       }),
     );
     if (matched.length > 20 || isColumnLabel(keys, matched) || isBoilerplateKey(keys) || !qualifies(matched)) continue;
-    const thread = projectThread(matched, keys, enabled, catalogSources, catalog, now);
-    if (independentCount(matched, catalogSources) < 2) continue;
-    if (matched.length < 3 && independentCount(matched, catalogSources) < 3) continue;
-    if (!matched.some((item) => item.source_type !== "government")) continue;
-    threads.push(thread);
+    for (const group of splitAppearances(keys, matched)) {
+      if (!qualifies(group)) continue;
+      const thread = projectThread(group, keys, enabled, catalogSources, catalog, now);
+      if (independentCount(group, catalogSources) < 2) continue;
+      if (group.length < 3 && independentCount(group, catalogSources) < 3) continue;
+      if (!group.some((item) => item.source_type !== "government")) continue;
+      threads.push(thread);
+    }
   }
 
   const unique = dedupeThreads(mergeSharedReports(threads, enabled, catalogSources, catalog, now));
@@ -366,8 +384,77 @@ function containsKey(text: string, key: string): boolean {
   return text.toLocaleLowerCase().includes(key.toLocaleLowerCase());
 }
 
+const GENERIC_RUNS = ["充分肯定", "特區政府", "行政長官", "香港特區", "今日舉行", "表示充分"];
+
+function splitAppearances(keys: readonly string[], items: ThreadItem[]): ThreadItem[][] {
+  const person =
+    keys.length === 1 &&
+    (/^[\u3400-\u9fff]{2,4}$/.test(keys[0] ?? "") || /^[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+$/.test(keys[0] ?? ""));
+  if (!person || items.length < 3) return [items];
+  const name = keys[0] ?? "";
+  if (items.filter((item) => item.title.includes(`${name}案`)).length >= 2) return [items];
+  const eventTokens = frequentEventTokens(name, items);
+  const groups: ThreadItem[][] = [];
+  for (const item of items) {
+    const hit = groups.find((group) =>
+      group.some(
+        (other) =>
+          sameAppearance(name, other.title, item.title) ||
+          (eventTokens.some((token) => other.title.includes(token) && item.title.includes(token)) &&
+            sharesOtherName(name, other.title, item.title)),
+      ),
+    );
+    if (hit) hit.push(item);
+    else groups.push([item]);
+  }
+  return groups;
+}
+
+function sharesOtherName(name: string, left: string, right: string): boolean {
+  const chars = Array.from(left.replaceAll(name, "")).filter((char) => /[\u3400-\u9fff]/.test(char));
+  for (let index = 0; index < chars.length - 2; index += 1) {
+    const token = chars.slice(index, index + 3).join("");
+    if (STOP_KEYS.has(token) || GENERIC_RUNS.some((part) => part.includes(token))) continue;
+    if (right.includes(token)) return true;
+  }
+  return false;
+}
+
+function frequentEventTokens(name: string, items: readonly ThreadItem[]): string[] {
+  const counts = new Map<string, number>();
+  for (const item of items) {
+    const chars = Array.from(item.title.replaceAll(name, "")).filter((char) => /[\u3400-\u9fff]/.test(char));
+    const seen = new Set<string>();
+    for (let index = 0; index < chars.length - 1; index += 1) {
+      const token = chars.slice(index, index + 2).join("");
+      if (STOP_KEYS.has(token) || token === "政府" || token === "出席" || token === "表示") continue;
+      seen.add(token);
+    }
+    for (const token of seen) counts.set(token, (counts.get(token) ?? 0) + 1);
+  }
+  return [...counts.entries()].filter(([, count]) => count >= 3).map(([token]) => token);
+}
+
+function sameAppearance(name: string, left: string, right: string): boolean {
+  const a = left.replaceAll(name, "");
+  const b = right.replaceAll(name, "");
+  const leftCjk = Array.from(a).filter((char) => /[\u3400-\u9fff]/.test(char));
+  const rightCjk = new Set<string>();
+  const chars = Array.from(b).filter((char) => /[\u3400-\u9fff]/.test(char));
+  for (let index = 0; index < chars.length - 3; index += 1) {
+    rightCjk.add(chars.slice(index, index + 4).join(""));
+  }
+  for (let index = 0; index < leftCjk.length - 3; index += 1) {
+    const run = leftCjk.slice(index, index + 4).join("");
+    if (rightCjk.has(run) && !GENERIC_RUNS.includes(run)) return true;
+  }
+  const leftWords = new Set((a.toLowerCase().match(/[a-z]{5,}/g) ?? []).filter((word) => word !== "about"));
+  const rightWords = (b.toLowerCase().match(/[a-z]{5,}/g) ?? []);
+  return rightWords.filter((word) => leftWords.has(word)).length >= 2;
+}
+
 function isBoilerplateKey(keys: readonly string[]): boolean {
-  return keys.some((key) => BOILERPLATE.some((part) => key.includes(part)));
+  return keys.some((key) => BOILERPLATE.some((part) => key.includes(part) || (key.length >= 3 && part.includes(key))));
 }
 
 /** Aliases only when one received text writes both names together. */

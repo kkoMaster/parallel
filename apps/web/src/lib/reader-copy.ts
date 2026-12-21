@@ -66,6 +66,12 @@ export type Copy = {
   summarySlot: string;
   summarySample: string;
   summaryLinks: string;
+  briefFromExcerpt: string;
+  briefFromHeadlines: string;
+  briefDiffer: string;
+  briefInsufficient: string;
+  briefMore: (count: number) => string;
+  highlightNote: string;
   zhSummaryLabel: string;
   englishTitleLabel: string;
   zhOriginalLabel: string;
@@ -218,7 +224,13 @@ export const copy: Record<Lang, Copy> = {
     summaryTitle: "摘要",
     summarySlot: "這則沒有可合併的摘要。請打開下面的原文。",
     summarySample: "目錄裡的樣本說明",
-    summaryLinks: "摘要由未付費志願項目整理，連回各篇原文。請以原文為準。",
+    summaryLinks: "摘要只摘錄已收到的短摘或原標題，連回各篇原文。請以原文為準。",
+    briefFromExcerpt: "以下摘自已收到的短摘，沒有另寫新的事實。",
+    briefFromHeadlines: "已收到的材料只有原標題，沒有短摘。下面根據這些原標題列出，不是另寫的經過。",
+    briefDiffer: "各家短摘不完全相同。下面並列各家收到的原文，不合成一句。",
+    briefInsufficient: "已收到的材料不足以寫出經過。",
+    briefMore: (count) => `還有 ${count} 則，打開對照頁可看全部。`,
+    highlightNote: "底線標出的字眼，是這則原文有、而其他來源沒有同樣寫出的說法。",
     zhSummaryLabel: "繁體摘要",
     englishTitleLabel: "英文原標題",
     zhOriginalLabel: "中文原文",
@@ -378,7 +390,13 @@ export const copy: Record<Lang, Copy> = {
     summarySlot: "There is no single summary to show. Open the originals below.",
     summarySample: "Sample note from the catalog",
     summaryLinks:
-      "This unpaid volunteer project prepared the summary and links each original. The original is the article.",
+      "The summary only quotes a received excerpt or headline and links each original. The original is the article.",
+    briefFromExcerpt: "Quoted from a received excerpt. No new facts are added.",
+    briefFromHeadlines: "The received material is only the headlines, with no excerpt. The lines below are those headlines.",
+    briefDiffer: "The received excerpts do not say the same thing. Each outlet's wording stays side by side.",
+    briefInsufficient: "The received material is not enough to say what happened.",
+    briefMore: (count) => `${count} more on the comparison page.`,
+    highlightNote: "Underlined wording marked 出入 appears in this original and is not written the same way by another source.",
     zhSummaryLabel: "Traditional Chinese summary",
     englishTitleLabel: "English original title",
     zhOriginalLabel: "Chinese original",

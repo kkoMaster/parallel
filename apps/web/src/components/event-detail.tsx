@@ -12,6 +12,8 @@ import {
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import { EventBrief } from "@/components/event-brief";
+import { HighlightedText } from "@/components/highlighted-text";
 import { FoldText } from "@/components/fold-text";
 import { CoverageMarks } from "@/components/coverage-marks";
 import { AdvancedFiltered } from "@/components/filtered-items";
@@ -53,6 +55,7 @@ export function EventDetail() {
           </Link>
         </p>
         <p className="page-kicker">{c.pageKicker}</p>
+        <p className="text-xs leading-5 text-muted-foreground">{c.translationNote}</p>
         <p className="event-count">
           <span className="text-xs font-medium tracking-[0.14em] text-muted-foreground">
             {lang === "zhHant" ? "已見" : "Seen"}
@@ -96,6 +99,11 @@ export function EventDetail() {
         </nav>
       </header>
 
+      <div id="summary-slot" className="detail-block">
+        <EventBrief brief={event.brief} lang={lang} />
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.summaryLinks}</p>
+      </div>
+
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(16rem,0.8fr)]">
         <HeadlineTable event={event} lang={lang} copy={c} />
         <CoverageTable event={event} lang={lang} copy={c} />
@@ -123,6 +131,7 @@ function HeadlineTable({
         {c.headlinesTitle}
       </h2>
       <p className="text-sm leading-6 text-muted-foreground max-sm:sr-only">{c.headlinesNote}</p>
+      {event.headlines.some((item) => item.highlights.length > 0) ? <p className="claim-diff-legend">{c.highlightNote}</p> : null}
       <ol className="divide-y divide-border">
         {event.headlines.map((item, index) => (
           <HeadlineRow key={item.source_id} item={item} lang={lang} copy={c} index={index} />
@@ -167,7 +176,9 @@ function HeadlineRow({
             rel="noopener noreferrer"
             className="reader-link block font-serif text-[1.35rem] leading-snug tracking-tight underline decoration-border underline-offset-4 sm:text-[1.5rem]"
           >
-            <span lang={item.language}>{item.title}</span>
+            <span lang={item.language}>
+              <HighlightedText text={item.title} phrases={item.highlights} />
+            </span>
           </a>
         </FoldText>
         {item.language === "en" ? (
@@ -175,7 +186,6 @@ function HeadlineRow({
             {item.zh_translation ? (
               <p className="text-sm leading-6">
                 <span lang="zh-Hant">{item.zh_translation}</span>
-                <span className="mt-1 block text-xs text-muted-foreground">{c.translationNote}</span>
               </p>
             ) : (
               <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
@@ -340,12 +350,10 @@ function LaterSlots({
 }) {
   return (
     <div className="grid gap-4 border-t border-border pt-6 lg:grid-cols-2">
-      <section id="summary-slot" data-slot="summary" aria-labelledby="summary-heading" className="reader-panel detail-block px-4 py-5 sm:px-6">
-        <p className="page-kicker">{c.summaryTitle}</p>
-        <h2 id="summary-heading" className="mt-1 font-serif text-2xl">
+      <section data-slot="summary" aria-labelledby="summary-links-heading" className="reader-panel detail-block px-4 py-5 sm:px-6">
+        <h2 id="summary-links-heading" className="font-serif text-2xl">
           {c.summaryTitle}
         </h2>
-        <SummaryBody event={event} copy={c} />
         <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.summaryLinks}</p>
         <OriginalLinks event={event} lang={lang} copy={c} />
       </section>
@@ -368,7 +376,7 @@ function LaterSlots({
                     return (
                       <div key={sourceId} className="space-y-1">
                         <p className="font-medium">{name}</p>
-                        <ClaimWording item={item} text={claim.text} translation={claim.zh_translation} copy={c} />
+                        <ClaimWording item={item} text={claim.text} translation={claim.zh_translation} highlights={claim.highlights} copy={c} />
                         {item ? (
                           <a
                             href={item.url}
@@ -393,50 +401,17 @@ function LaterSlots({
   );
 }
 
-function SummaryBody({ event, copy: c }: { event: ReaderEventDetail; copy: Copy }) {
-  const zh = reliableTraditionalSummary(event.summary.zhHant);
-  const en = event.summary.en.trim();
-  const enIsChinese = Boolean(zh) && en === zh;
-  if (zh) {
-    return (
-      <div className="mt-3">
-        <FoldText label={c.zhOriginalLabel}>
-          <p className="claim-quote">{zh}</p>
-        </FoldText>
-      </div>
-    );
-  }
-  if (en && !enIsChinese) {
-    return (
-      <div className="mt-2 space-y-2">
-        <FoldText label={c.originalWording}>
-          <p className="claim-quote text-sm" lang="en">{en}</p>
-        </FoldText>
-        <FoldText label={c.translationLabel}>
-          {event.summary_zh_translation ? (
-            <p className="text-sm leading-6">
-              <span lang="zh-Hant">{event.summary_zh_translation}</span>
-              <span className="mt-1 block text-xs text-muted-foreground">{c.translationNote}</span>
-            </p>
-          ) : (
-            <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
-          )}
-        </FoldText>
-      </div>
-    );
-  }
-  return <p className="mt-2 text-sm leading-6">{c.summarySlot}</p>;
-}
-
 function ClaimWording({
   item,
   text,
   translation,
+  highlights,
   copy: c,
 }: {
   item: ReaderHeadline | undefined;
   text: ReaderEventDetail["claims"][number]["text"];
   translation: string | null;
+  highlights: readonly string[];
   copy: Copy;
 }) {
   if (item?.language === "en") {
@@ -450,13 +425,14 @@ function ClaimWording({
           </FoldText>
         ) : null}
         <FoldText label={c.originalWording}>
-          <p className="claim-quote" lang="en">{english}</p>
+          <p className="claim-quote" lang="en">
+            <HighlightedText text={english} phrases={highlights} />
+          </p>
         </FoldText>
         <FoldText label={c.translationLabel}>
           {translation ? (
             <p className="text-sm leading-6">
               <span lang="zh-Hant">{translation}</span>
-              <span className="mt-1 block text-xs text-muted-foreground">{c.translationNote}</span>
             </p>
           ) : (
             <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
@@ -469,7 +445,7 @@ function ClaimWording({
   return (
     <FoldText label={c.zhOriginalLabel}>
       <p className="claim-quote" lang={item?.language}>
-        {line}
+        <HighlightedText text={line} phrases={highlights} />
       </p>
     </FoldText>
   );

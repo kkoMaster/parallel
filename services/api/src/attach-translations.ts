@@ -1,5 +1,6 @@
 import type {
   ReaderClaim,
+  ReaderBrief,
   ReaderEventDetail,
   ReaderEventSummary,
   ReaderFilteredItem,
@@ -16,9 +17,13 @@ export async function attachReaderTranslations(view: {
   following: ReaderFollowDetail[];
 }): Promise<void> {
   const texts: string[] = [];
-  for (const event of view.events) collectHeadlines(event.headlines, texts);
+  for (const event of view.events) {
+    collectHeadlines(event.headlines, texts);
+    collectBrief(event.brief, texts);
+  }
   for (const event of view.eventsDetail) {
     collectHeadlines(event.headlines, texts);
+    collectBrief(event.brief, texts);
     collectClaims(event.claims, texts);
     if (englishLanguage(undefined, event.summary.en) && event.summary.en.trim()) texts.push(event.summary.en);
   }
@@ -34,9 +39,13 @@ export async function attachReaderTranslations(view: {
     collectClaims(thread.report.claims, texts);
   }
   const translated = await translateMany(texts);
-  for (const event of view.events) applyHeadlines(event.headlines, translated);
+  for (const event of view.events) {
+    applyHeadlines(event.headlines, translated);
+    applyBrief(event.brief, translated);
+  }
   for (const event of view.eventsDetail) {
     applyHeadlines(event.headlines, translated);
+    applyBrief(event.brief, translated);
     applyClaims(event.claims, translated);
     event.summary_zh_translation = englishLanguage(undefined, event.summary.en)
       ? translationOf(translated, event.summary.en, "en")
@@ -56,6 +65,20 @@ export async function attachReaderTranslations(view: {
     applyFollowItems(thread.report.later, translated);
     applyClaims(thread.claims, translated);
     applyClaims(thread.report.claims, translated);
+  }
+}
+
+function collectBrief(brief: ReaderBrief, texts: string[]): void {
+  if (brief.language === "en" && brief.text.trim()) texts.push(brief.text);
+  for (const account of brief.accounts) {
+    if (account.language === "en" && account.text.trim()) texts.push(account.text);
+  }
+}
+
+function applyBrief(brief: ReaderBrief, translated: Map<string, string | null>): void {
+  brief.zh_translation = brief.language === "en" ? translationOf(translated, brief.text, "en") : null;
+  for (const account of brief.accounts) {
+    account.zh_translation = account.language === "en" ? translationOf(translated, account.text, "en") : null;
   }
 }
 

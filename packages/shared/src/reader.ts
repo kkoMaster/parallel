@@ -53,6 +53,8 @@ export type ReaderHeadlinePreview = {
    * This is not the outlet's own Chinese headline.
    */
   zh_translation: string | null;
+  /** Phrases in `title` that another received headline for this event does not use. */
+  highlights: string[];
   url: string;
   published_at: string;
 };
@@ -109,6 +111,36 @@ export type ReaderClaim = {
   source_ids: string[];
   /** Translation of English claim wording. Null when the wording is not English or could not be translated. */
   zh_translation: string | null;
+  /** Phrases in this claim's original wording that another claim does not use. */
+  highlights: string[];
+};
+
+export type ReaderBriefBasis = "excerpts" | "headlines" | "differ" | "insufficient";
+
+/** One received line used in a brief. The text is copied, not rewritten. */
+export type ReaderBriefAccount = {
+  source_id: string;
+  name: LocaleText;
+  url: string;
+  text: string;
+  language: SourceLanguage;
+  /** Machine translation when `text` is English. Null otherwise. */
+  zh_translation: string | null;
+  highlights: string[];
+};
+
+/**
+ * Short account of what the received reports say.
+ * Text is clipped from a received excerpt or headline. Nothing is added.
+ * `differ` means the excerpts do not say the same thing, so they stay side by side.
+ */
+export type ReaderBrief = {
+  basis: ReaderBriefBasis;
+  text: string;
+  language: SourceLanguage | null;
+  zh_translation: string | null;
+  accounts: ReaderBriefAccount[];
+  highlights: string[];
 };
 
 export type ReaderEventSummary = ReaderCoverageCounts & {
@@ -117,6 +149,7 @@ export type ReaderEventSummary = ReaderCoverageCounts & {
   /** Full set of seen headlines. `headlines` is only the preview. */
   headline_count: number;
   headlines: ReaderHeadlinePreview[];
+  brief: ReaderBrief;
 };
 
 export type ReaderFollowItem = {
@@ -175,6 +208,7 @@ export type ReaderEventDetail = ReaderCoverageCounts & {
   summary: LocaleText;
   /** Translation of an English summary. Null when the summary is not English or could not be translated. */
   summary_zh_translation: string | null;
+  brief: ReaderBrief;
   claims: ReaderClaim[];
   headlines: ReaderHeadline[];
   coverage: ReaderCoverageRow[];

@@ -39,6 +39,7 @@ export function FollowingDetail() {
           </Link>
         </p>
         <p className="page-kicker">{thread.status === "following" ? c.followingStatus : c.concludedStatus}</p>
+        <p className="text-xs leading-5 text-muted-foreground">{c.translationNote}</p>
         <FoldText label={thread.latest_language === "en" ? c.englishTitleLabel : c.zhOriginalLabel}>
           <h2 lang={thread.latest_language} className="font-serif text-[1.7rem] leading-snug tracking-tight sm:text-3xl">
             {thread.latest_title}
@@ -49,7 +50,6 @@ export function FollowingDetail() {
             {thread.latest_zh_translation ? (
               <p className="text-sm leading-6">
                 <span lang="zh-Hant">{thread.latest_zh_translation}</span>
-                <span className="mt-1 block text-xs text-muted-foreground">{c.translationNote}</span>
               </p>
             ) : (
               <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
@@ -316,7 +316,6 @@ function TranslationLine({ text, copy: c }: { text: string | null; copy: Copy })
       {text ? (
         <p className="text-sm leading-6">
           <span lang="zh-Hant">{text}</span>
-          <span className="mt-1 block text-xs text-muted-foreground">{c.translationNote}</span>
         </p>
       ) : (
         <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>

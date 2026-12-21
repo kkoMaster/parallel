@@ -12,6 +12,18 @@ import os
 import re
 import sys
 
+import torch
+
+_torch_load = torch.load
+
+
+def _load_local_model(*args, **kwargs):
+    kwargs.setdefault("weights_only", False)
+    return _torch_load(*args, **kwargs)
+
+
+torch.load = _load_local_model
+
 os.environ.setdefault("ARGOS_CHUNK_TYPE", "MINISBD")
 
 HAN = re.compile(r"[\u3400-\u9fff]")
@@ -40,6 +52,12 @@ def usable(source: str, translated: str) -> bool:
         if word.lower() not in source.lower():
             return False
     source_numbers = set(re.findall(r"\d+", source))
+    for word, digit in {
+        "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
+        "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
+    }.items():
+        if re.search(rf"\b{word}\b", source, re.I):
+            source_numbers.add(digit)
     if any(number not in source_numbers for number in re.findall(r"\d+", text)):
         return False
     if re.search(r"arrest", source, re.I) and not re.search(r"捕|拘", text):
@@ -57,6 +75,8 @@ def usable(source: str, translated: str) -> bool:
     if re.search(r"這是你的努力|我還以為|商幫|暴徒", text) and not re.search(r"riot", source, re.I):
         return False
     if re.search(r"多過收費|如果是|啊！|啊!", text):
+        return False
+    if "傑克遜" in text and not re.search(r"jackson", source, re.I):
         return False
     if re.search(r"duty visit", source, re.I) and "看望" in text:
         return False

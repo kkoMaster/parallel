@@ -22,7 +22,7 @@ export function readerBrief(items: readonly BriefSource[]): ReaderBrief {
   const excerpts = items.flatMap((item) => {
     const text = usable(item.excerpt);
     if (!text || text === item.headline.trim()) return [];
-    return [account(item, finishExcerpt(clip(text)))];
+    return [account(item, firstSentence(finishExcerpt(clip(text))))];
   });
   if (excerpts.length > 0) {
     const distinct = new Set(excerpts.map((item) => item.text));
@@ -66,6 +66,15 @@ function usable(text: string): string {
   const clean = text.replace(/\s+/g, " ").trim();
   if (!clean || PLACEHOLDER.has(clean)) return "";
   return clean;
+}
+
+/** Keep the opening received sentence, so the brief reads as a short account. */
+export function firstSentence(text: string): string {
+  const match = text.match(/^.*?[。！？]/);
+  if (match?.[0] && match[0].length >= 12) return match[0].trim();
+  const english = text.match(/^.*?[.!?](?:\s|$)/);
+  if (english?.[0] && english[0].trim().length >= 24) return english[0].trim();
+  return text;
 }
 
 /** Drop a trailing fragment when the received excerpt already stops mid-sentence. */

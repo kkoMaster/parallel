@@ -113,7 +113,9 @@ export function buildFollowThreads(
     }
   }
 
-  const unique = dedupeThreads(mergeSharedReports(threads, enabled, catalogSources, catalog, now));
+  const unique = dedupeThreads(mergeSharedReports(threads, enabled, catalogSources, catalog, now)).flatMap((thread) =>
+    splitThreadTopics(thread, enabled, catalogSources, catalog, now),
+  );
   return unique.sort((a, b) => {
     if (a.activity !== b.activity) return b.activity - a.activity;
     const aTime = a.latest_published_at ? Date.parse(a.latest_published_at) : 0;
@@ -244,6 +246,61 @@ function mergeSharedReports(
     }));
     return projectThread(items, [group[0]!.id], sources, catalogSources, catalog, now);
   });
+}
+
+function splitThreadTopics(
+  thread: ReaderFollowDetail,
+  sources: readonly ReaderSource[],
+  catalogSources: readonly Source[],
+  catalog: Catalog,
+  now: Date,
+): ReaderFollowDetail[] {
+  if (thread.timeline.filter((item) => item.title.includes("案")).length >= 2) return [thread];
+  const items: ThreadItem[] = thread.timeline.map((item) => ({
+    ...item,
+    headlineText: { zhHant: item.title, en: item.title },
+    excerptText: { zhHant: item.excerpt, en: item.excerpt },
+  }));
+  const kept = items.filter((item) => !foreignLead(item.title, items) && !loneTopic(item, items));
+  if (kept.length === items.length) return [thread];
+  if (!qualifies(kept)) return [];
+  if (independentCount(kept, catalogSources) < 2) return [];
+  if (kept.length < 3 && independentCount(kept, catalogSources) < 3) return [];
+  if (!kept.some((item) => item.source_type !== "government")) return [];
+  return [projectThread(kept, [thread.id], sources, catalogSources, catalog, now)];
+}
+
+function leadName(title: string): string | null {
+  const match = title.match(/^([\u3400-\u9fff]{2,3})(?:：|｜|述職)/);
+  return match?.[1] ?? null;
+}
+
+function foreignLead(title: string, items: readonly ThreadItem[]): boolean {
+  const lead = title.match(/^([\u3400-\u9fff]{2,3})/)?.[1];
+  if (!lead) return false;
+  const counts = new Map<string, number>();
+  for (const item of items) {
+    for (const name of ["李家超", "岑浩輝", "陳茂波", "陳國基"]) {
+      if (item.title.includes(name)) counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
+  }
+  const majority = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+  if (!majority || majority[1] < 2 || lead === majority[0]) return false;
+  if (title.includes(majority[0])) return false;
+  return lead !== majority[0];
+}
+
+function loneTopic(item: ThreadItem, items: readonly ThreadItem[]): boolean {
+  const lead = leadName(item.title) ?? items.map((entry) => leadName(entry.title)).find(Boolean) ?? "";
+  if (!lead) return false;
+  const others = items.filter((entry) => entry !== item);
+  if (others.length < 2) return false;
+  const strip = (title: string) => title.replaceAll(lead, "").replaceAll("海濱", "");
+  return !others.some((other) => sameAppearance("", strip(item.title), strip(other.title)) || sharedTopicWord(strip(item.title), strip(other.title)));
+}
+
+function sharedTopicWord(left: string, right: string): boolean {
+  return ["輕食攤檔", "行人通道", "無人機", "述職"].some((word) => left.includes(word) && right.includes(word));
 }
 
 function dedupeThreads(threads: ReaderFollowDetail[]): ReaderFollowDetail[] {

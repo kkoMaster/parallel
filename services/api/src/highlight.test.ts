@@ -23,4 +23,15 @@ describe("differing phrases", () => {
     assert.equal(phrases?.every((phrase) => title.includes(phrase)), true);
     assert.equal(phrases?.some((phrase) => phrase.includes("2")), true);
   });
+
+  it("does not underline a whole headline when only some phrases differ", () => {
+    const left = "稱內地生遠超課程學額 港大臨時增設網上評估篩選「擇優而錄」";
+    const right = "港大稱經國際考試渠道申請入讀內地生遠超學額 故增網上評估";
+    const [leftMarks, rightMarks] = differingPhrases([left, right]);
+    assert.equal(leftMarks?.some((phrase) => phrase.length > 6), false);
+    assert.equal(rightMarks?.some((phrase) => phrase.length > 6), false);
+    assert.equal(leftMarks?.includes("內地生"), false);
+    assert.equal(rightMarks?.includes("網上評估"), false);
+    assert.equal(leftMarks?.some((phrase) => left.includes(phrase) && phrase.includes("擇優")), true);
+  });
 });

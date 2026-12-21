@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { clip, finishExcerpt, readerBrief } from "./brief";
+import { clip, finishExcerpt, firstSentence, readerBrief } from "./brief";
 
 const name = { zhHant: "甲報", en: "Daily" };
 
@@ -36,6 +36,13 @@ describe("reader brief", () => {
 
   it("drops a trailing fragment already present in a received excerpt", () => {
     assert.equal(finishExcerpt("大學決定增設評估。港大發言人表示，大"), "大學決定增設評估。");
+  });
+
+  it("uses the opening received sentence as the brief", () => {
+    assert.equal(
+      firstSentence("香港大學決定臨時增設網上評估。其後再公布細節。"),
+      "香港大學決定臨時增設網上評估。",
+    );
   });
 
   it("clips a long excerpt without inventing an ending", () => {

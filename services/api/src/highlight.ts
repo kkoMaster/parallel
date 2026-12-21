@@ -71,34 +71,44 @@ function claimTokens(text: string, texts: readonly string[], index: number): str
       const word = match[0];
       if (!STYLE.has(word.toLowerCase())) tokens.add(word);
     }
-    for (const span of uniqueCjkSpans(source, texts, index)) tokens.add(span);
+    for (const span of distinctiveCjk(source, texts, index)) tokens.add(span);
   }
   return [...tokens];
 }
 
-function uniqueCjkSpans(text: string, texts: readonly string[], index: number): string[] {
+function distinctiveCjk(text: string, texts: readonly string[], index: number): string[] {
   const others = texts.filter((_, otherIndex) => otherIndex !== index);
-  const spans: string[] = [];
-  for (const run of text.match(/[\u3400-\u9fff]+/g) ?? []) {
-    const chars = Array.from(run);
-    let start = 0;
-    while (start < chars.length) {
-      let end = start;
-      while (end < chars.length) {
-        const span = chars.slice(start, end + 1).join("");
-        if (others.every((other) => !contains(other, span))) end += 1;
-        else break;
-      }
-      if (end - start >= 2) {
-        const span = chars.slice(start, end).join("");
-        if (!STYLE.has(span)) spans.push(span);
-        start = end;
-      } else {
-        start += 1;
-      }
+  const chars = Array.from(text).filter((char) => /[\u3400-\u9fff]/.test(char));
+  const found: string[] = [];
+  for (let length = 6; length >= 2; length -= 1) {
+    for (let start = 0; start <= chars.length - length; start += 1) {
+      const span = chars.slice(start, start + length).join("");
+      if (STYLE.has(span) || span === "有線新聞" || span === "香港電台") continue;
+      if (others.every((other) => !contains(other, span))) found.push(span);
     }
   }
-  return spans;
+  const ordered = preferLonger(found).filter((span) => span.length <= 6);
+  const taken: Array<{ start: number; end: number }> = [];
+  const kept: string[] = [];
+  for (const span of ordered) {
+    const trimmed = trimShared(span, others);
+    if (trimmed.length < 3) continue;
+    const start = text.indexOf(trimmed);
+    if (start < 0) continue;
+    const end = start + trimmed.length;
+    if (kept.includes(trimmed)) continue;
+    if (taken.some((range) => start < range.end && end > range.start)) continue;
+    taken.push({ start, end });
+    kept.push(trimmed);
+  }
+  return kept;
+}
+
+function trimShared(span: string, others: readonly string[]): string {
+  let next = span;
+  while (next.length > 3 && others.some((other) => contains(other, next.slice(0, 2)))) next = next.slice(1);
+  while (next.length > 3 && others.some((other) => contains(other, next.slice(-2)))) next = next.slice(0, -1);
+  return next;
 }
 
 function contains(text: string, token: string): boolean {

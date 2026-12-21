@@ -141,7 +141,7 @@ function SiteNav({
           key={link.href}
           href={link.href}
           aria-current={link.current ? "page" : undefined}
-          className={`reader-link inline-flex min-h-11 items-center text-sm ${
+          className={`reader-link nav-chip inline-flex min-h-11 items-center text-sm ${
             link.current ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground"
           }`}
         >

@@ -42,14 +42,71 @@ const STYLE = new Set([
   "香港電台",
 ]);
 
+/** Detail words that can differ across accounts without changing the claim. */
+const DETAIL = new Set([
+  "課程",
+  "學術",
+  "數學",
+  "一個",
+  "下午",
+  "兩人",
+  "握手",
+  "聽取",
+  "鼓勵",
+  "申請",
+  "入學",
+  "考核",
+  "治理",
+  "發生意外",
+  "香港特區",
+  "特區政府工作情況",
+  "香港當前形勢",
+  "中南海瀛台會見",
+  "private",
+  "fees",
+  "fee",
+  "consumer",
+  "involve",
+  "involves",
+  "received",
+  "regarding",
+  "lodged",
+  "against",
+  "residential",
+  "rches",
+  "which",
+  "connection",
+  "suspected",
+  "afternoon",
+  "police",
+  "scene",
+  "allegedly",
+  "make",
+  "care",
+  "homes",
+  "home",
+  "about",
+  "their",
+  "there",
+  "these",
+  "those",
+  "were",
+  "was",
+  "used",
+  "into",
+  "onto",
+]);
+
 const ALIASES = [
   ["香港大學", "港大"],
   ["安老院", "安老院舍"],
+  ["匯流升級計劃", "滙流升級計劃"],
+  ["匯流", "滙流"],
 ];
 
 /**
  * Phrases in each received text that another account of the same event does not use.
- * Only wording present in the text is returned. Style words alone are ignored.
+ * Only wording present in the text is returned. Style words and incidental details are ignored.
  */
 export function differingPhrases(texts: readonly string[]): string[][] {
   if (texts.length < 2) return texts.map(() => []);
@@ -58,18 +115,30 @@ export function differingPhrases(texts: readonly string[]): string[][] {
   return found;
 }
 
+export function isClaimPhrase(phrase: string): boolean {
+  const key = phrase.trim();
+  if (!key) return false;
+  if (STYLE.has(key) || STYLE.has(key.toLowerCase())) return false;
+  if (DETAIL.has(key) || DETAIL.has(key.toLowerCase())) return false;
+  return true;
+}
+
 function phrasesIn(text: string, texts: readonly string[], index: number): string[] {
   const phrases: string[] = [];
+  const others = texts.filter((_, otherIndex) => otherIndex !== index);
   for (const token of claimTokens(text, texts, index)) {
-    if (STYLE.has(token.toLowerCase())) continue;
-    const others = texts.filter((_, otherIndex) => otherIndex !== index);
+    if (!isClaimPhrase(token)) continue;
     const numeric = /[\d%]|^(?:one|two|three|four|five|six|seven|eight|nine|ten|most)$/i.test(token) || /^[〇零一二三四五六七八九十百千萬億兩两]/.test(token);
     const missing = numeric
       ? others.some((other) => !appears(other, token))
       : others.every((other) => !appears(other, token));
-    if (missing && contains(text, token)) phrases.push(token);
+    if (missing && contains(text, token)) phrases.push(cleanPhrase(completePhrase(text, token, others)));
   }
-  return preferLonger(phrases);
+  return preferLonger(phrases.filter((phrase) => isClaimPhrase(phrase) && phrase.length >= 2));
+}
+
+function cleanPhrase(phrase: string): string {
+  return phrase.replace(/[的了被在和與及，,]+$/u, "");
 }
 
 function claimTokens(text: string, texts: readonly string[], index: number): string[] {
@@ -82,9 +151,9 @@ function claimTokens(text: string, texts: readonly string[], index: number): str
   for (const match of source.matchAll(/\d+(?:\.\d+)?%?|[〇零一二三四五六七八九十百千萬億兩两]{1,6}(?:米|歲|萬元|萬|元|班|度)|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|most)\b/gi)) {
     if (match[0]) tokens.add(match[0]);
   }
-  for (const match of source.matchAll(/[A-Za-z]{6,}/g)) {
+  for (const match of source.matchAll(/[A-Za-z]{5,}/g)) {
     const word = match[0];
-    if (!STYLE.has(word.toLowerCase())) tokens.add(word);
+    if (isClaimPhrase(word)) tokens.add(word);
   }
   for (const span of distinctiveWords(source, texts, index)) tokens.add(span);
   return [...tokens];
@@ -98,7 +167,7 @@ function distinctiveWords(text: string, texts: readonly string[], index: number)
   let current = "";
   const flush = () => {
     const phrase = current.trim();
-    if (phrase.length >= 2 && !STYLE.has(phrase)) phrases.push(phrase);
+    if (phrase.length >= 2 && isClaimPhrase(phrase)) phrases.push(phrase);
     current = "";
   };
   for (const part of parts) {
@@ -106,7 +175,7 @@ function distinctiveWords(text: string, texts: readonly string[], index: number)
     const differs =
       part.isWordLike &&
       word.length >= 2 &&
-      !STYLE.has(word) &&
+      isClaimPhrase(word) &&
       others.every((other) => !appears(other, word));
     if (differs) current += word;
     else flush();
@@ -115,8 +184,31 @@ function distinctiveWords(text: string, texts: readonly string[], index: number)
   return phrases;
 }
 
+/** Finish a highlight that the segmenter cut through, such as 承辦商工. */
+function completePhrase(text: string, phrase: string, others: readonly string[]): string {
+  const at = text.indexOf(phrase);
+  if (at < 0) return phrase;
+  let end = at + phrase.length;
+  const segmenter = new Intl.Segmenter("zh-Hant", { granularity: "word" });
+  let added = 0;
+  const limit = /^\d/.test(phrase) ? 4 : 2;
+  while (added < limit && end < text.length && /[\u4e00-\u9fff]/.test(text[end] ?? "")) {
+    const next = [...segmenter.segment(text.slice(end))].find((part) => part.isWordLike);
+    if (!next || next.segment.length !== 1 || /[的了被在和與及或但]/.test(next.segment)) break;
+    const grown = text.slice(at, end + 1);
+    if (!others.every((other) => !appears(other, grown))) break;
+    end += 1;
+    added += 1;
+  }
+  return text.slice(at, end);
+}
+
+function fold(text: string): string {
+  return text.replaceAll("滙", "匯").replaceAll("發佈", "發布").toLocaleLowerCase();
+}
+
 function contains(text: string, token: string): boolean {
-  return text.toLocaleLowerCase().includes(token.toLocaleLowerCase());
+  return fold(text).includes(fold(token));
 }
 
 function appears(text: string, token: string): boolean {

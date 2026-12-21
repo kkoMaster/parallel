@@ -20,7 +20,7 @@ import {
 import type { ReaderDraft } from "./reader-draft";
 import type { SourceOverrideMap } from "./source-settings-store";
 import { readerBrief } from "./brief";
-import { differingPhrases } from "./highlight";
+import { differingPhrases, isClaimPhrase } from "./highlight";
 import { readerClaims } from "./claims";
 import type { OperatorFeed } from "./serving";
 
@@ -193,7 +193,7 @@ export function projectEventDetail(
     latest_published_at: latest,
     summary: cluster.summary,
     summary_zh_translation: null,
-    brief: markBrief(brief),
+    brief: markBrief(brief, headlines),
     claims: markClaims(readerClaims(claimSources).map((claim) => ({ ...claim, zh_translation: null, highlights: [] }))),
     headlines,
     coverage,
@@ -201,12 +201,44 @@ export function projectEventDetail(
   };
 }
 
-function markBrief(brief: ReaderEventDetail["brief"]): ReaderEventDetail["brief"] {
+function markBrief(
+  brief: ReaderEventDetail["brief"],
+  headlines: readonly { source_id: string; title: string; highlights: string[] }[],
+): ReaderEventDetail["brief"] {
   const marks = differingPhrases(brief.accounts.map((account) => account.text));
   brief.accounts.forEach((account, index) => {
-    account.highlights = marks[index] ?? [];
+    const headline = headlines.find((item) => item.source_id === account.source_id);
+    const fromAccount = (marks[index] ?? []).filter((phrase) => claimMark(phrase, account.text, headline));
+    const fromHeadline = (headline?.highlights ?? []).filter(
+      (phrase) => isClaimPhrase(phrase) && account.text.includes(phrase),
+    );
+    account.highlights = preferAccountMarks([...fromHeadline, ...fromAccount]);
   });
   return brief;
+}
+
+function claimMark(
+  phrase: string,
+  text: string,
+  headline: { title: string; highlights: string[] } | undefined,
+): boolean {
+  if (!isClaimPhrase(phrase)) return false;
+  if (/^[\u4e00-\u9fff]{1,2}$/.test(phrase) && !headline?.highlights.includes(phrase)) return false;
+  if (/[\d%]/.test(phrase)) return true;
+  if (/^(?:one|two|three|four|five|six|seven|eight|nine|ten|most)$/i.test(phrase)) return true;
+  if (text.includes(`「${phrase}」`) || text.includes(`"${phrase}"`)) return true;
+  const marks = headline?.highlights ?? [];
+  return marks.some((mark) => phrase.includes(mark) || mark.includes(phrase));
+}
+
+function preferAccountMarks(phrases: readonly string[]): string[] {
+  const ordered = [...new Set(phrases)].sort((a, b) => b.length - a.length || a.localeCompare(b));
+  const kept: string[] = [];
+  for (const phrase of ordered) {
+    if (kept.some((item) => item.includes(phrase))) continue;
+    kept.push(phrase);
+  }
+  return kept;
 }
 
 function markClaims(claims: ReaderEventDetail["claims"]): ReaderEventDetail["claims"] {

@@ -38,10 +38,17 @@ describe("reader brief", () => {
     assert.equal(finishExcerpt("大學決定增設評估。港大發言人表示，大"), "大學決定增設評估。");
   });
 
-  it("uses the opening received sentence as the brief", () => {
+  it("joins two received sentences and does not add a third", () => {
     assert.equal(
-      firstSentence("香港大學決定臨時增設網上評估。其後再公布細節。"),
-      "香港大學決定臨時增設網上評估。",
+      firstSentence("香港大學決定臨時增設網上評估。其後再公布細節。第三句不應加入。"),
+      "香港大學決定臨時增設網上評估。其後再公布細節。",
+    );
+  });
+
+  it("trims an outlet label and keeps only received sentences", () => {
+    assert.equal(
+      firstSentence("【有線新聞】香港大學決定臨時增設網上評估。其後再公布細節。"),
+      "香港大學決定臨時增設網上評估。其後再公布細節。",
     );
   });
 

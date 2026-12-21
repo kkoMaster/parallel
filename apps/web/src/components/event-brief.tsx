@@ -20,13 +20,29 @@ export function EventBrief({
       <p className="page-kicker">{c.summaryTitle}</p>
       <p className="event-brief-basis">{basisNote(brief, c)}</p>
       {brief.accounts.some((account) => account.highlights.length > 0) ? <p className="claim-diff-legend">{c.highlightNote}</p> : null}
-      {brief.basis === "excerpts" ? <BriefLine text={brief.text} language={brief.language} translation={brief.zh_translation} highlights={brief.accounts[0]?.highlights ?? []} copy={c} /> : null}
+      {brief.basis === "excerpts" ? (
+        <BriefLine
+          text={brief.text}
+          language={brief.language}
+          translation={brief.zh_translation}
+          highlights={brief.accounts[0]?.highlights ?? []}
+          copy={c}
+          lang={lang}
+        />
+      ) : null}
       {brief.basis === "differ" || brief.basis === "headlines" ? (
         <ul className="event-brief-accounts">
           {(compact ? brief.accounts.slice(0, 2) : brief.accounts).map((account) => (
-            <li key={`${account.source_id}-${account.url}`}>
-              <p className="text-sm font-medium">{textOf(lang, account.name)}</p>
-              <BriefLine text={account.text} language={account.language} translation={account.zh_translation} highlights={account.highlights} copy={c} />
+            <li key={`${account.source_id}-${account.url}`} className="brief-account">
+              <p className="brief-outlet">{textOf(lang, account.name)}</p>
+              <BriefLine
+                text={account.text}
+                language={account.language}
+                translation={account.zh_translation}
+                highlights={account.highlights}
+                copy={c}
+                lang={lang}
+              />
               <a href={account.url} target="_blank" rel="noopener noreferrer" className="reader-link inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4">
                 {c.openOriginal}
                 <span aria-hidden="true"> ↗</span>
@@ -62,39 +78,53 @@ function BriefLine({
   translation,
   highlights,
   copy: c,
+  lang,
 }: {
   text: string;
   language: "zh-Hant" | "en" | null;
   translation: string | null;
   highlights: readonly string[];
   copy: Copy;
+  lang: Lang;
 }) {
   if (language === "en") {
     return (
-      <div className="space-y-2">
+      <div className="brief-lines">
+        {lang === "zhHant" ? (
+          <>
+            <p className="brief-translation-label">{c.translationLabel}</p>
+            {translation ? (
+              <p className="claim-quote brief-account-text">
+                <span lang="zh-Hant">{translation}</span>
+              </p>
+            ) : (
+              <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
+            )}
+          </>
+        ) : null}
         <FoldText label={c.originalWording}>
           <p className="claim-quote text-sm" lang="en">
             <HighlightedText text={text} phrases={highlights} />
           </p>
         </FoldText>
-        <FoldText label={c.translationLabel}>
-          {translation ? (
-            <p className="text-sm leading-6">
-              <span lang="zh-Hant">{translation}</span>
-            </p>
-          ) : (
-            <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
-          )}
-        </FoldText>
+        {lang === "en" ? (
+          <FoldText label={c.translationLabel}>
+            {translation ? (
+              <p className="text-sm leading-6">
+                <span lang="zh-Hant">{translation}</span>
+              </p>
+            ) : (
+              <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
+            )}
+          </FoldText>
+        ) : null}
       </div>
     );
   }
   return (
-    <FoldText label={c.zhOriginalLabel}>
-      <p className="claim-quote">
-        <HighlightedText text={text} phrases={highlights} />
-      </p>
-    </FoldText>
+    <p className="claim-quote brief-account-text">
+      <HighlightedText text={text} phrases={highlights} />
+    </p>
   );
 }
 

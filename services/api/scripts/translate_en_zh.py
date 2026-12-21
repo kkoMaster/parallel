@@ -78,6 +78,14 @@ def usable(source: str, translated: str) -> bool:
         return False
     if "傑克遜" in text and not re.search(r"jackson", source, re.I):
         return False
+    if "萬歲" in text and not re.search(r"万岁|萬歲|long live", source, re.I):
+        return False
+    if "大型醫院" in text and not re.search(r"hospital", source, re.I):
+        return False
+    if "收費和收費" in text or "收費或收費" in text:
+        return False
+    if "我在想" in text and not re.search(r"\bi think\b|\bi wonder\b", source, re.I):
+        return False
     if re.search(r"duty visit", source, re.I) and "看望" in text:
         return False
     if re.search(r"duty visit", source, re.I) and "述職" not in text:

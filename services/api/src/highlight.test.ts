@@ -45,4 +45,26 @@ describe("differing phrases", () => {
     assert.equal(left?.includes("有線新聞"), false);
     assert.equal(left?.some((phrase) => phrase.includes("臨時增設") || phrase.includes("篩選")), true);
   });
+
+  it("does not mark incidental detail words in a summary", () => {
+    const [left, right] = differingPhrases([
+      "香港大學今年接獲內地生申請入學人數遠超課程學額，決定臨時增設網上評估篩選考生。",
+      "港大要求部分經國際考試渠道申請入學的內地生，參與網上學術評估，考核英文口試、數學等。",
+    ]);
+    assert.equal(left?.includes("課程"), false);
+    assert.equal(right?.includes("學術"), false);
+    assert.equal(right?.includes("數學"), false);
+    assert.equal(right?.some((phrase) => phrase.includes("國際考試渠道")), true);
+    assert.equal(left?.some((phrase) => phrase.includes("臨時增設")), true);
+  });
+
+  it("does not cut through 承辦商工人", () => {
+    const [, right] = differingPhrases([
+      "啟德體育園一個電視屏幕在約2米高墜下，擊中一名男員工，送院治理。",
+      "啟德體育園主場館發生意外，一名承辦商工人被2米高墮下的電視屏幕打傷，清醒送院。",
+    ]);
+    assert.equal(right?.includes("承辦商工"), false);
+    assert.equal(right?.some((phrase) => phrase.includes("承辦商工人") || phrase.includes("工人")), true);
+    assert.equal(right?.includes("承辦商工人被"), false);
+  });
 });

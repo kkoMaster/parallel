@@ -16,13 +16,14 @@ export type BriefSource = {
 
 /**
  * Build a short brief only from received headlines and excerpts.
- * Differing excerpts stay as separate accounts. Nothing is paraphrased.
+ * Differing excerpts stay as separate accounts. Sentences may be joined or trimmed.
+ * Nothing is paraphrased, and no fact is added.
  */
 export function readerBrief(items: readonly BriefSource[]): ReaderBrief {
   const excerpts = items.flatMap((item) => {
     const text = usable(item.excerpt);
     if (!text || text === item.headline.trim()) return [];
-    return [account(item, firstSentence(finishExcerpt(clip(text))))];
+    return [account(item, shortAccount(finishExcerpt(clip(text, 320))))];
   });
   if (excerpts.length > 0) {
     const distinct = new Set(excerpts.map((item) => item.text));
@@ -68,22 +69,67 @@ function usable(text: string): string {
   return clean;
 }
 
-/** Keep the opening received sentence, so the brief reads as a short account. */
+/** Join up to two received sentences, trimming a long second sentence. Nothing is added. */
+export function shortAccount(text: string): string {
+  const clean = stripBoilerplate(text);
+  const parts = splitSentences(clean);
+  if (parts.length === 0) return clean;
+  const first = parts[0]!;
+  if (parts.length === 1) return first.length > 180 ? trimSentence(first, 180) : first;
+  if (first.length >= 110) return first;
+  const second = trimSentence(parts[1]!, Math.max(36, 168 - first.length));
+  return joinSentences(first, second);
+}
+
+/** Keep the opening received sentences, so the brief reads as a short account. */
 export function firstSentence(text: string): string {
-  const match = text.match(/^.*?[。！？]/);
-  if (match?.[0] && match[0].length >= 12) return match[0].trim();
-  const english = text.match(/^.*?[.!?](?:\s|$)/);
-  if (english?.[0] && english[0].trim().length >= 24) return english[0].trim();
-  return text;
+  return shortAccount(text);
+}
+
+function stripBoilerplate(text: string): string {
+  return text
+    .replace(/^【[^】]{1,16}】\s*/, "")
+    .replace(/\s*編輯[：:]\s*\S+\s*$/u, "")
+    .trim();
+}
+
+function splitSentences(text: string): string[] {
+  return (text.match(/[^。！？.!?]+[。！？.!?]+/g) ?? []).map((part) => part.trim()).filter(Boolean);
+}
+
+function trimSentence(sentence: string, max: number): string {
+  if (sentence.length <= max) return sentence;
+  const slice = sentence.slice(0, max);
+  const marks = ["，", "、", ", ", "。", "！", "？"];
+  let cut = -1;
+  for (const mark of marks) {
+    const at = slice.lastIndexOf(mark);
+    if (at > cut) cut = at + mark.length;
+  }
+  const trimmed = (cut >= 24 ? slice.slice(0, cut) : slice).trim();
+  return trimmed.replace(/[，、,]\s*$/u, "");
+}
+
+function joinSentences(first: string, second: string): string {
+  if (!second) return first;
+  if (/[。！？]$/.test(first) || /^[\u4e00-\u9fff「『]/.test(second)) return `${first}${second}`;
+  return `${first} ${second}`;
 }
 
 /** Drop a trailing fragment when the received excerpt already stops mid-sentence. */
 export function finishExcerpt(text: string): string {
   if (/[。！？.!?]$/.test(text)) return text;
-  const ends = ["。", "！", "？"];
+  const ends = ["。", "！", "？", ". ", "! ", "? "];
   let cut = -1;
-  for (const mark of ends) cut = Math.max(cut, text.lastIndexOf(mark));
-  return cut >= 8 ? text.slice(0, cut + 1) : text;
+  let width = 1;
+  for (const mark of ends) {
+    const at = text.lastIndexOf(mark);
+    if (at > cut) {
+      cut = at;
+      width = mark.length;
+    }
+  }
+  return cut >= 8 ? text.slice(0, cut + width).trim() : text;
 }
 
 /** Keep the opening of a received line. Cut on a sentence end when one is near the limit. */

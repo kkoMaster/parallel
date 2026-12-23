@@ -95,6 +95,23 @@ const DETAIL = new Set([
   "used",
   "into",
   "onto",
+  "and",
+  "but",
+  "for",
+  "his",
+  "her",
+  "its",
+  "of",
+  "on",
+  "in",
+  "at",
+  "by",
+  "or",
+  "as",
+  "an",
+  "the",
+  "kong's",
+  "kong’s",
 ]);
 
 const ALIASES = [

@@ -184,7 +184,10 @@ export function titleOverlap(left: string, right: string): number {
   const rightCjk = (right.match(/[\u3400-\u9fff]/g) ?? []).length;
   const bothCjk = leftCjk >= 4 && rightCjk >= 4;
   if (bothCjk) {
-    if (shared < 4 || longestCjkRun(left, right) < 5) return 0;
+    const run = longestCjkRun(left, right);
+    if (shared < 4 || run < 5) return 0;
+    // A shared outlet or court phrase such as 華爾街日報 or 終極上訴 is not enough on its own.
+    if (run < 6 && shared < 7) return 0;
     return shared;
   }
   if (shared < 2) return 0;
@@ -206,6 +209,12 @@ const WEAK_EN = new Set([
   "surge",
   "again",
   "amid",
+  "injured",
+  "accident",
+  "weather",
+  "warning",
+  "traffic",
+  "killed",
 ]);
 
 function longestCjkRun(left: string, right: string): number {

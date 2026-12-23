@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BrandMark } from "@/components/brand-mark";
 import { copy, type Lang } from "@/lib/reader-copy";
 import { useLang } from "@/lib/use-lang";
 
@@ -8,6 +9,10 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
   zhHant: {
     title: "關於並報",
     sections: [
+      {
+        heading: "我們是誰",
+        body: "我們是來自大專院校的學生。製作並報，是希望幫助大家更仔細地觀察新聞：同一事件的原標題並排閱讀，並回到原文核對。",
+      },
       {
         heading: "這個項目",
         body: "並報（Parallel）是未付費志願、開源的新聞對照項目。把同一事件的各家原標題放在一起，標明這個執行個體有沒有收到，摘要連回原文。",
@@ -38,6 +43,10 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
   en: {
     title: "About Parallel",
     sections: [
+      {
+        heading: "Who we are",
+        body: "We are students from tertiary institutions. We made Parallel to help people observe the news more carefully: read the original headlines for the same event side by side, then check the original articles.",
+      },
       {
         heading: "The project",
         body: "Parallel is an unpaid volunteer, open-source project for comparing news. It places each outlet's original headline for the same event side by side, shows whether this instance received it, and links the summary back to the original.",
@@ -76,7 +85,13 @@ export function AboutPage() {
     <article className="reader-panel about-page max-w-3xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
       <header className="space-y-3 border-b border-border pb-5">
         <p className="page-kicker">{c.navAbout}</p>
-        <h2 className="font-serif text-[2.1rem] tracking-tight sm:text-4xl">{page.title}</h2>
+        <div className="about-brand">
+          <BrandMark />
+          <div>
+            <h2 className="font-serif text-[2.1rem] tracking-tight sm:text-4xl">{page.title}</h2>
+            <p className="mt-2 text-base leading-7">{c.introLine}</p>
+          </div>
+        </div>
         <p className="text-sm leading-6 text-muted-foreground">{c.volunteerLine}</p>
       </header>
       {page.sections.map((section) => (

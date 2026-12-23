@@ -5,6 +5,7 @@ export type Copy = {
   pageKicker: string;
   jumpLabel: string;
   tagline: string;
+  introLine: string;
   samplePill: string;
   livePill: string;
   langLabel: string;
@@ -63,6 +64,7 @@ export type Copy = {
     excluded: string;
   };
   summaryTitle: string;
+  originalLinksTitle: string;
   summarySlot: string;
   summarySample: string;
   summaryLinks: string;
@@ -160,6 +162,7 @@ export const copy: Record<Lang, Copy> = {
     pageKicker: "原標題對照",
     jumpLabel: "本頁",
     tagline: "把各來源的原標題並排，並標明這個執行個體有沒有收到",
+    introLine: "我們是來自大專院校的學生。製作這個網站，是希望幫助大家更仔細地觀察新聞。",
     samplePill: "樣本資料",
     livePill: "公開報道",
     langLabel: "語言",
@@ -222,6 +225,7 @@ export const copy: Record<Lang, Copy> = {
       excluded: "已排除",
     },
     summaryTitle: "經過",
+    originalLinksTitle: "原文連結",
     summarySlot: "這則沒有可合併的摘要。請打開下面的原文。",
     summarySample: "目錄裡的樣本說明",
     summaryLinks: "摘要只摘錄已收到的短摘或原標題，連回各篇原文。請以原文為準。",
@@ -322,6 +326,7 @@ export const copy: Record<Lang, Copy> = {
     pageKicker: "Original headlines",
     jumpLabel: "On this page",
     tagline: "Original headlines side by side, and whether this instance received them",
+    introLine: "We are students from tertiary institutions. We made this site to help people observe the news more carefully.",
     samplePill: "Sample data",
     livePill: "Public reports",
     langLabel: "Language",
@@ -387,6 +392,7 @@ export const copy: Record<Lang, Copy> = {
       excluded: "Excluded",
     },
     summaryTitle: "What happened",
+    originalLinksTitle: "Original links",
     summarySlot: "There is no single summary to show. Open the originals below.",
     summarySample: "Sample note from the catalog",
     summaryLinks:

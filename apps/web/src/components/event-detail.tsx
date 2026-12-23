@@ -352,7 +352,7 @@ function LaterSlots({
     <div className="grid gap-4 border-t border-border pt-6 lg:grid-cols-2">
       <section data-slot="summary" aria-labelledby="summary-links-heading" className="reader-panel detail-block px-4 py-5 sm:px-6">
         <h2 id="summary-links-heading" className="font-serif text-2xl">
-          {c.summaryTitle}
+          {c.originalLinksTitle}
         </h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.summaryLinks}</p>
         <OriginalLinks event={event} lang={lang} copy={c} />

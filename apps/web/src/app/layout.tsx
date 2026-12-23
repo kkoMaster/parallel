@@ -20,7 +20,7 @@ const geist = Geist({
 export const metadata: Metadata = {
   title: "並報 Parallel",
   description:
-    "Original headlines and this instance's coverage. Unpaid volunteer, open-source project; check the original articles. 並報（Parallel）是未付費志願、開源的新聞對照項目。請核對原文。",
+    "We are students from tertiary institutions. We made Parallel to help people observe the news more carefully. 我們是來自大專院校的學生。製作這個網站，是希望幫助大家更仔細地觀察新聞。",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

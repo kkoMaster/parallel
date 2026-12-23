@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, type ReactNode } from "react";
+import { BrandMark } from "@/components/brand-mark";
 import { copy } from "@/lib/reader-copy";
 import { useCatalogMode } from "@/lib/use-catalog-mode";
 import { useLang } from "@/lib/use-lang";
@@ -26,36 +27,19 @@ export function SiteFrame({ children }: { children: ReactNode }) {
         {c.skipToContent}
       </a>
       <header className="site-mast">
-        <div className="mast-kicker" aria-hidden="true">
-          <span>原標題對照</span>
-          <span>HEADLINE DESK</span>
-        </div>
         <div className="site-mast-inner">
           <div className="site-mast-copy">
-            <h1 className="flex items-center font-serif text-[2rem] leading-none tracking-tight sm:text-5xl">
-              <span className="brand-mark" aria-hidden="true">
-                <span />
-                <span />
-              </span>
-              <Link href="/" className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4">
-                並報
+            <h1 className="brand-lockup">
+              <Link href="/" className="brand-lockup-link rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4">
+                <BrandMark />
+                <span className="brand-wordmark">
+                  <span className="brand-name">並報</span>
+                  <span className="brand-latin">PARALLEL</span>
+                </span>
               </Link>
-              <span className="ml-3 align-middle font-sans text-[0.7rem] font-medium tracking-[0.28em] text-[color:var(--mast-muted)]">
-                PARALLEL
-              </span>
             </h1>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-[color:var(--mast-muted)] sm:mt-3">
-              {lang === "zhHant" ? (
-                <>
-                  把各來源的原標題並排，
-                  <br className="sm:hidden" />
-                  並標明這個執行個體有沒有收到
-                </>
-              ) : (
-                c.tagline
-              )}
-            </p>
-            <p className="mt-1 text-sm leading-6 text-[color:var(--mast-muted)]">{c.volunteerLine}</p>
+            <p className="brand-intro">{c.introLine}</p>
+            <p className="brand-volunteer">{c.volunteerLine}</p>
           </div>
           <div className="site-mast-tools">
             {mode === "unknown" ? null : (
@@ -135,7 +119,7 @@ function SiteNav({
   ];
 
   return (
-    <nav aria-label={label} className="site-nav flex flex-wrap gap-x-6 gap-y-1">
+    <nav aria-label={label} className="site-nav flex flex-nowrap gap-x-6 gap-y-1 overflow-x-auto">
       {links.map((link) => (
         <Link
           key={link.href}

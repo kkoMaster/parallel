@@ -194,7 +194,10 @@ export function projectEventDetail(
     summary: cluster.summary,
     summary_zh_translation: null,
     brief: markBrief(brief, headlines),
-    claims: markClaims(readerClaims(claimSources).map((claim) => ({ ...claim, zh_translation: null, highlights: [] }))),
+    claims: markClaims(
+      readerClaims(claimSources).map((claim) => ({ ...claim, zh_translation: null, highlights: [] })),
+      headlines,
+    ),
     headlines,
     coverage,
     ...counts,
@@ -241,10 +244,19 @@ function preferAccountMarks(phrases: readonly string[]): string[] {
   return kept;
 }
 
-function markClaims(claims: ReaderEventDetail["claims"]): ReaderEventDetail["claims"] {
+function markClaims(
+  claims: ReaderEventDetail["claims"],
+  headlines: readonly { source_id: string; title: string; highlights: string[] }[],
+): ReaderEventDetail["claims"] {
   const marks = differingPhrases(claims.map((claim) => claim.text.zhHant || claim.text.en));
   claims.forEach((claim, index) => {
-    claim.highlights = marks[index] ?? [];
+    const text = claim.text.zhHant || claim.text.en;
+    const headline = headlines.find((item) => claim.source_ids.includes(item.source_id));
+    const fromClaim = (marks[index] ?? []).filter((phrase) => claimMark(phrase, text, headline));
+    const fromHeadline = (headline?.highlights ?? []).filter(
+      (phrase) => isClaimPhrase(phrase) && text.includes(phrase),
+    );
+    claim.highlights = preferAccountMarks([...fromHeadline, ...fromClaim]);
   });
   return claims;
 }

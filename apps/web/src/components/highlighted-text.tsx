@@ -35,6 +35,10 @@ function mergedRanges(text: string, phrases: readonly string[]): { start: number
     while (from < lower.length) {
       const at = lower.indexOf(needle, from);
       if (at < 0) break;
+      if (latinPhrase(phrase) && !wordBoundary(text, at, at + phrase.length)) {
+        from = at + 1;
+        continue;
+      }
       ranges.push({ start: at, end: at + phrase.length });
       from = at + phrase.length;
     }
@@ -47,4 +51,14 @@ function mergedRanges(text: string, phrases: readonly string[]): { start: number
     else merged.push({ ...range });
   }
   return merged;
+}
+
+function latinPhrase(phrase: string): boolean {
+  return /^[A-Za-z0-9][A-Za-z0-9'’%.-]*$/.test(phrase);
+}
+
+function wordBoundary(text: string, start: number, end: number): boolean {
+  const before = start === 0 ? "" : text[start - 1] ?? "";
+  const after = end >= text.length ? "" : text[end] ?? "";
+  return !/[A-Za-z0-9]/.test(before) && !/[A-Za-z0-9]/.test(after);
 }

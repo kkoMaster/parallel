@@ -86,6 +86,16 @@ def usable(source: str, translated: str) -> bool:
         return False
     if "我在想" in text and not re.search(r"\bi think\b|\bi wonder\b", source, re.I):
         return False
+    if re.search(r"lantau", source, re.I) and "大嶼" not in text:
+        return False
+    if "淑女" in text and not re.search(r"\blady\b|\bmadam\b", source, re.I):
+        return False
+    if re.search(r"\bplunges?\b|\bfalls?\b", source, re.I) and "撞死" in text and not re.search(r"crash|collid", source, re.I):
+        return False
+    if re.search(r"avoids? questions?", source, re.I) and "質疑" in text:
+        return False
+    if re.search(r"knife robbery|robbery", source, re.I) and "偷刀" in text:
+        return False
     if re.search(r"duty visit", source, re.I) and "看望" in text:
         return False
     if re.search(r"duty visit", source, re.I) and "述職" not in text:

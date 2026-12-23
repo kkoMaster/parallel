@@ -92,6 +92,40 @@ describe("title overlap", () => {
     assert.equal(titleOverlap("青石行人天橋封閉三週維修", "海港隧道周五加價"), 0);
     assert.equal(titleOverlap("山城市政公布青石天橋封閉", "山城市政公布海港隧道加價"), 0);
     assert.equal(titleOverlap("Council meets on Monday", "Council meets on Tuesday"), 0);
+    assert.equal(
+      titleOverlap(
+        "蔡天鳳案｜女子助鄺港智潛逃罪成 申終極上訴許可 終院要求提出不應駁回原因",
+        "民主派顛覆政權案｜11人申終極上訴 終院周四宣布決定",
+      ),
+      0,
+    );
+    assert.equal(
+      titleOverlap(
+        "鄭嘉如私人檢控前僱主《華爾街日報》一罪成 明年1.28判刑",
+        "【華爾街日報】最新私隱噩夢：AI能讀懂碎紙文件、推斷密碼",
+      ),
+      0,
+    );
+    assert.equal(
+      titleOverlap(
+        "Hong Kong worker injured in TV display accident at Kai Tak Stadium",
+        "Woman dies, four injured in Lantau traffic accident",
+      ),
+      0,
+    );
+    assert.equal(
+      titleOverlap(
+        "Doctor warns of rising flu threat in cold weather",
+        "Hong Kong cancels cold weather warning but Christmas weekend chill is on the way",
+      ),
+      0,
+    );
+    assert.ok(
+      titleOverlap(
+        "蔡天鳳案 鄺港智、蔡遺產管理人爭議名錶等擁有權 官指樂意裁決候雙方通知意向",
+        "蔡天鳳案｜鄺港智被捕時檢現金名錶 與蔡遺產管理人爭議擁有權",
+      ) >= 4,
+    );
   });
 });
 

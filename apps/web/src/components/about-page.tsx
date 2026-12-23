@@ -15,7 +15,7 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
       },
       {
         heading: "我們是誰",
-        body: "我們是來自大專院校的學生。並報（Parallel）是未付費的志願開源新聞對照項目，旨在幫助讀者更仔細地觀察新聞。本項目不設收費職位，也不代表任何一所院校。",
+        body: "我們是來自大專院校的學生。並報（Parallel）是未付費的志願開源新聞對照項目，希望幫助讀者更仔細地觀察新聞。本項目不設收費職位，也不代表任何一所院校。",
       },
       {
         heading: "如何閱讀",
@@ -106,6 +106,17 @@ export function AboutPage() {
           <p className="text-base leading-7">{page.sections[1].body}</p>
         </section>
       ) : null}
+      <ol className="about-steps">
+        {(lang === "zhHant"
+          ? ["並排閱讀原標題", "查看哪些來源已有報道", "回到原文核對"]
+          : ["Read the original headlines side by side", "See which sources have a report", "Return to the original articles"]
+        ).map((step, index) => (
+          <li key={step}>
+            <span>{String(index + 1).padStart(2, "0")}</span>
+            {step}
+          </li>
+        ))}
+      </ol>
       <div className="about-grid">
         {page.sections.slice(2).map((section) => (
           <section key={section.heading} className="about-card space-y-2">

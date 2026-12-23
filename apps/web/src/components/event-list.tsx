@@ -150,11 +150,10 @@ function CardAccount({
   const text = brief.language === "en" ? brief.zh_translation : brief.text;
   if (!text || text.trim() === lead.trim()) return null;
   return (
-    <div className="card-account">
-      <p className="page-kicker">{c.summaryTitle}</p>
-      {brief.language === "en" ? <p className="brief-translation-label">{c.translationLabel}</p> : null}
-      <p lang="zh-Hant">{text}</p>
-    </div>
+    <p className="card-account" lang="zh-Hant">
+      {brief.language === "en" ? <span className="brief-translation-label">{c.translationLabel}</span> : null}
+      {text}
+    </p>
   );
 }
 

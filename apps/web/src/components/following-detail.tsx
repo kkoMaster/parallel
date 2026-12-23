@@ -64,6 +64,7 @@ export function FollowingDetail() {
           {thread.latest_published_at ? <HongKongTime iso={thread.latest_published_at} lang={lang} withRelative /> : c.noPublished}
         </p>
         <p className="text-sm leading-6 text-muted-foreground">{c.activityNote}</p>
+        <FollowDetailAccount thread={thread} copy={c} />
       </header>
 
       <Timeline title={c.timelineTitle} items={thread.timeline} lang={lang} copy={c} />
@@ -71,6 +72,24 @@ export function FollowingDetail() {
       <Claims thread={thread} lang={lang} copy={c} />
       <Report thread={thread} lang={lang} copy={c} />
     </article>
+  );
+}
+
+function FollowDetailAccount({
+  thread,
+  copy: c,
+}: {
+  thread: ReaderFollowDetail;
+  copy: Copy;
+}) {
+  const text =
+    thread.latest_account_language === "en" ? thread.latest_account_zh_translation : thread.latest_account;
+  if (!text) return null;
+  return (
+    <p className="card-account" lang="zh-Hant">
+      {thread.latest_account_language === "en" ? <span className="brief-translation-label">{c.translationLabel}</span> : null}
+      {text}
+    </p>
   );
 }
 

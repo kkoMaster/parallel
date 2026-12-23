@@ -121,10 +121,14 @@ function FollowAccount({ thread, lang }: { thread: ReaderFollowSummary; lang: La
     thread.latest_account_language === "en" ? thread.latest_account_zh_translation : thread.latest_account;
   if (!text) return null;
   return (
-    <div className="card-account">
-      <p className="page-kicker">{c.summaryTitle}</p>
-      {thread.latest_account_language === "en" ? <p className="brief-translation-label">{c.translationLabel}</p> : null}
-      <p lang="zh-Hant">{text}</p>
-    </div>
+    <p className="card-account" lang="zh-Hant">
+      {thread.latest_account_language === "en" ? <span className="brief-translation-label">{c.translationLabel}</span> : null}
+      {shortFollowAccount(text)}
+    </p>
   );
+}
+
+function shortFollowAccount(text: string): string {
+  const clean = text.trim();
+  return clean.match(/^.*?[。！？.!?]/)?.[0]?.trim() ?? clean;
 }

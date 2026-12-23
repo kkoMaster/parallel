@@ -56,6 +56,7 @@ export function EventDetail() {
         </p>
         <p className="page-kicker">{c.pageKicker}</p>
         <p className="text-xs leading-5 text-muted-foreground">{c.translationNote}</p>
+        <p className="claim-diff-legend">{c.highlightNote}</p>
         <p className="event-count">
           <span className="text-xs font-medium tracking-[0.14em] text-muted-foreground">
             {lang === "zhHant" ? "已見" : "Seen"}
@@ -131,7 +132,6 @@ function HeadlineTable({
         {c.headlinesTitle}
       </h2>
       <p className="text-sm leading-6 text-muted-foreground max-sm:sr-only">{c.headlinesNote}</p>
-      {event.headlines.some((item) => item.highlights.length > 0) ? <p className="claim-diff-legend">{c.highlightNote}</p> : null}
       <ol className="divide-y divide-border">
         {event.headlines.map((item, index) => (
           <HeadlineRow key={item.source_id} item={item} lang={lang} copy={c} index={index} />

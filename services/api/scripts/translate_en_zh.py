@@ -179,6 +179,8 @@ def polish(source: str, translated: str) -> str:
         text = text.replace("沙姆水泊", "深水埗").replace("沙姆水埗", "深水埗")
     if re.search(r"kai tak", source, re.I):
         text = text.replace("Kai Tak", "啟德").replace("kai tak", "啟德")
+    if re.search(r"neurological condition", source, re.I):
+        text = text.replace("神經系統狀況", "神經方面的問題").replace("神經系統疾病", "神經方面的問題")
     if re.search(r"flagship events stadium", source, re.I):
         text = text.replace("旗艦賽事場館", "主要賽事場館").replace("旗艦活動場館", "主要賽事場館")
     if re.search(r"mid-levels", source, re.I):
@@ -283,7 +285,7 @@ def patterned(source: str) -> str | None:
         ),
         (
             r"^A Hong Kong court has denied food delivery company Deliveroo.s bid to throw out a compensation claim brought by a delivery rider who was left with a neurological condition after a crash nearly four years ago\.$",
-            "香港法庭駁回外賣公司 Deliveroo 剔除一宗索償的申請。提出索償的外賣員在近四年前的車禍後留下神經系統狀況。",
+            "香港法庭駁回外賣公司 Deliveroo 剔除一宗索償的申請。提出索償的外賣員在近四年前的車禍後，留下神經方面的問題。",
         ),
         (
             r"^A Hong Kong court has denied food delivery company Deliveroo.s bid to$",

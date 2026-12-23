@@ -56,6 +56,7 @@ export function EventList({ scope = "multi" }: { scope?: "multi" | "single" }) {
         )}
       </header>
       <p className="text-xs leading-5 text-muted-foreground">{c.translationNote}</p>
+      <p className="claim-diff-legend">{c.highlightNote}</p>
       {scope === "multi" && (state.data.single_count ?? 0) > 0 ? (
         <p>
           <Link href="/single" className="reader-link text-sm underline decoration-border underline-offset-4">
@@ -121,7 +122,6 @@ function EventCard({
           <span className="text-muted-foreground"> · {c.hongKong}</span>
         </p>
       </header>
-      {event.headlines.some((item) => item.highlights.length > 0) ? <p className="claim-diff-legend">{c.highlightNote}</p> : null}
       <ol className="headline-stack">
         {event.headlines.map((item) => (
           <li key={item.source_id} className="headline-item space-y-1">
@@ -129,7 +129,20 @@ function EventCard({
               <SourceTypeBadge type={item.source_type} lang={lang} />
               <span className="font-medium">{textOf(lang, item.name)}</span>
             </p>
-            <FoldText label={item.language === "en" ? c.englishTitleLabel : c.zhOriginalLabel}>
+            {item.language === "en" ? (
+              <FoldText label={c.englishTitleLabel}>
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="reader-link block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  <span lang={item.language} className="headline-text block font-serif leading-snug tracking-tight">
+                    <HighlightedText text={item.title} phrases={item.highlights} />
+                  </span>
+                </a>
+              </FoldText>
+            ) : (
               <a
                 href={item.url}
                 target="_blank"
@@ -140,7 +153,7 @@ function EventCard({
                   <HighlightedText text={item.title} phrases={item.highlights} />
                 </span>
               </a>
-            </FoldText>
+            )}
             {item.language === "en" ? (
               <FoldText label={c.translationLabel}>
                 {item.zh_translation ? (

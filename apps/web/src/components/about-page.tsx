@@ -11,15 +11,15 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
     sections: [
       {
         heading: "願景",
-        body: "並報相信，仔細觀察新聞，始於看見同一事件如何被寫下。我們把各家原標題並排呈現，標明哪些來源已有報道、哪些尚未見到，並請讀者回到原文核對。觀察由此開始，而不是停留在單一標題。",
+        body: "仔細觀察新聞，始於看見同一事件如何被寫下。並報把各家原標題並排呈現，標明哪些來源已有報道、哪些尚未見到，並請讀者回到原文核對。觀察由此展開，而不止於單一標題。",
       },
       {
         heading: "我們是誰",
-        body: "我們是來自大專院校的學生。並報（Parallel）是未付費的志願開源新聞對照項目。設立這個網站，是希望幫助大家更仔細地觀察新聞。項目不設收費職位，也不代表任何一所院校。",
+        body: "我們是來自大專院校的學生。並報（Parallel）是未付費的志願開源新聞對照項目，旨在幫助讀者更仔細地觀察新聞。本項目不設收費職位，也不代表任何一所院校。",
       },
       {
         heading: "如何閱讀",
-        body: "同一事件的原標題並排閱讀，查看哪些來源已報道、哪些尚未見到，然後打開原文核對。短述只根據已收到的句子，不另寫新的事實。來源數目不是質素評分。",
+        body: "請並排閱讀同一事件的原標題，查看哪些來源已有報道、哪些尚未見到，再打開原文核對。短述只取自已收到的句子，不另補事實。來源數目並非質素評分。",
       },
       {
         heading: "如何閱讀覆蓋",
@@ -94,8 +94,8 @@ export function AboutPage() {
         </div>
         <p className="text-sm leading-6 text-muted-foreground">{c.volunteerLine}</p>
       </header>
-      {page.sections.map((section) => (
-        <section key={section.heading} className="space-y-2">
+      {page.sections.map((section, index) => (
+        <section key={section.heading} className={index === 0 ? "about-vision space-y-2" : "space-y-2"}>
           <h3 className="font-serif text-xl">{section.heading}</h3>
           <p className="text-base leading-7">{section.body}</p>
         </section>

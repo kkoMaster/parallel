@@ -18,8 +18,7 @@ export function EventBrief({
   return (
     <section className={compact ? "event-brief event-brief-compact" : "event-brief"} aria-label={c.summaryTitle}>
       <p className="page-kicker">{c.summaryTitle}</p>
-      <p className="event-brief-basis">{basisNote(brief, c)}</p>
-      {brief.accounts.some((account) => account.highlights.length > 0) ? <p className="claim-diff-legend">{c.highlightNote}</p> : null}
+      {compact ? null : <p className="event-brief-basis">{basisNote(brief, c)}</p>}
       {brief.text ? (
         <BriefLine
           text={brief.text}

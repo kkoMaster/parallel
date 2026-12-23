@@ -29,6 +29,10 @@ export type Copy = {
   multiEventsNote: string;
   readingNotes: string;
   eventHeadline: string;
+  searchLabel: string;
+  searchPlaceholder: string;
+  searchEmpty: string;
+  searchCount: (count: number) => string;
   singleEventsTitle: string;
   singleEventsNote: string;
   singleEventsLink: (count: number) => string;
@@ -189,6 +193,10 @@ export const copy: Record<Lang, Copy> = {
     multiEventsNote: "預設只列出兩間或以上媒體已報道的事件。列表先看有多少間媒體報道，再看是否新近。同一集團算一間。政府稿和轉載不算進這兩間，也不計入這個排序。這不是熱點榜，也不標名次。",
     readingNotes: "閱讀說明",
     eventHeadline: "一則原標題",
+    searchLabel: "搜尋已收到的事件",
+    searchPlaceholder: "搜尋標題、譯文或短述",
+    searchEmpty: "已收到的事件裡，沒有符合這次搜尋的項目。",
+    searchCount: (count) => `符合 ${count} 則`,
     singleEventsTitle: "只有一間來源的報道",
     singleEventsNote: "這些報道仍保留，但不放在預設事件列表。",
     singleEventsLink: (count) => `查看只有一間來源的報道（${count}）`,
@@ -357,6 +365,10 @@ export const copy: Record<Lang, Copy> = {
       "The default list shows only events already reported by two or more media outlets. The list leads with events covered by more media outlets, then with more recent events. The same group counts once. Government releases and aggregators do not count toward the two outlets or this order. This is not a heat board, and the list does not show ranks.",
     readingNotes: "How to read this list",
     eventHeadline: "One original headline",
+    searchLabel: "Search received events",
+    searchPlaceholder: "Search headlines, translations, or short accounts",
+    searchEmpty: "No received event matches this search.",
+    searchCount: (count) => `${count} matching`,
     singleEventsTitle: "Reports from only one source",
     singleEventsNote: "These reports are kept, and they are not on the default event list.",
     singleEventsLink: (count) => `See reports from only one source (${count})`,

@@ -303,6 +303,29 @@ body {
   margin-bottom: 0.25rem;
 }
 
+.card-account {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.35rem;
+}
+
+.card-account p:last-child {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+
+.event-search input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+}
+
 .event-scan-title,
 .event-title {
   display: block;

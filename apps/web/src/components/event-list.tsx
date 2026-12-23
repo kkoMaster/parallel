@@ -1,9 +1,8 @@
 "use client";
 
-import { type ReaderEventSummary } from "@parallel/shared";
+import { type ReaderBrief, type ReaderEventSummary } from "@parallel/shared";
 import Link from "next/link";
 import { useState } from "react";
-import { EventBrief } from "@/components/event-brief";
 import { HighlightedText } from "@/components/highlighted-text";
 import { FoldText } from "@/components/fold-text";
 import { CoverageMarks } from "@/components/coverage-marks";
@@ -25,6 +24,7 @@ export function EventList({ scope = "multi" }: { scope?: "multi" | "single" }) {
   const state = useReader(scope === "single" ? "/backend/v1/events?scope=single" : "/backend/v1/events", isEventList, attempt);
   const live = (state.status === "ready" ? state.data.origin : undefined) === "feeds" || mode === "feeds";
   const [visibleCount, setVisibleCount] = useState(40);
+  const [query, setQuery] = useState("");
 
   if (state.status === "loading") return <LoadingBlock label={c.loading} />;
   if (state.status === "error" || state.status === "not_found") {
@@ -86,12 +86,28 @@ export function EventList({ scope = "multi" }: { scope?: "multi" | "single" }) {
           </Link>
         </p>
       ) : null}
+      <label className="event-search">
+        <span className="sr-only">{c.searchLabel}</span>
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setVisibleCount(40);
+          }}
+          placeholder={c.searchPlaceholder}
+        />
+      </label>
+      {query.trim() ? <p className="text-sm text-muted-foreground">{c.searchCount(matchedEvents(state.data.events, query).length)}</p> : null}
+      {matchedEvents(state.data.events, query).length === 0 ? (
+        <p className="text-sm leading-6 text-muted-foreground">{c.searchEmpty}</p>
+      ) : null}
       <div className="space-y-5">
-        {state.data.events.slice(0, visibleCount).map((event, index) => (
+        {matchedEvents(state.data.events, query).slice(0, visibleCount).map((event, index) => (
           <EventCard key={event.id} event={event} lang={lang} index={index} />
         ))}
       </div>
-      {visibleCount < state.data.events.length ? (
+      {visibleCount < matchedEvents(state.data.events, query).length ? (
         <p>
           <button
             type="button"
@@ -103,6 +119,42 @@ export function EventList({ scope = "multi" }: { scope?: "multi" | "single" }) {
         </p>
       ) : null}
     </section>
+  );
+}
+
+function matchedEvents(events: readonly ReaderEventSummary[], query: string): ReaderEventSummary[] {
+  const needle = query.trim().toLocaleLowerCase();
+  if (!needle) return [...events];
+  return events.filter((event) => eventSearchText(event).includes(needle));
+}
+
+function eventSearchText(event: ReaderEventSummary): string {
+  const parts = [
+    event.brief.text,
+    event.brief.zh_translation ?? "",
+    ...event.headlines.flatMap((item) => [item.title, item.zh_translation ?? "", textOf("zhHant", item.name), textOf("en", item.name)]),
+  ];
+  return parts.join("\n").toLocaleLowerCase();
+}
+
+function CardAccount({
+  brief,
+  lang,
+  lead,
+}: {
+  brief: ReaderBrief;
+  lang: "zhHant" | "en";
+  lead: string;
+}) {
+  const c = copy[lang];
+  const text = brief.language === "en" ? brief.zh_translation : brief.text;
+  if (!text || text.trim() === lead.trim()) return null;
+  return (
+    <div className="card-account">
+      <p className="page-kicker">{c.summaryTitle}</p>
+      {brief.language === "en" ? <p className="brief-translation-label">{c.translationLabel}</p> : null}
+      <p lang="zh-Hant">{text}</p>
+    </div>
   );
 }
 
@@ -134,6 +186,7 @@ function EventCard({
               {lead.text}
             </span>
           </Link>
+          <CardAccount brief={event.brief} lang={lang} lead={lead.text} />
           {lead.translated ? (
             <FoldText label={c.englishTitleLabel}>
               <a
@@ -243,7 +296,6 @@ function EventCard({
           </li>
         ))}
       </ol>
-      <EventBrief brief={event.brief} lang={lang} compact />
       <div className="event-card-foot space-y-3">
         <CoverageMarks counts={event} lang={lang} seenOnly />
         <p className="flex flex-wrap items-center gap-3">

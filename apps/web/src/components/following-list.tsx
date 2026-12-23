@@ -5,7 +5,8 @@ import { useState } from "react";
 import { FoldText } from "@/components/fold-text";
 import { HongKongTime } from "@/components/hong-kong-time";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/reader-state";
-import { copy } from "@/lib/reader-copy";
+import { copy, type Lang } from "@/lib/reader-copy";
+import type { ReaderFollowSummary } from "@parallel/shared";
 import { isFollowList } from "@/lib/reader-client";
 import { useLang } from "@/lib/use-lang";
 import { useReader } from "@/lib/use-reader";
@@ -14,6 +15,7 @@ export function FollowingList() {
   const { lang } = useLang();
   const c = copy[lang];
   const [attempt, setAttempt] = useState(0);
+  const [query, setQuery] = useState("");
   const state = useReader("/backend/v1/following", isFollowList, attempt);
 
   if (state.status === "loading") return <LoadingBlock label={c.loading} />;
@@ -40,8 +42,17 @@ export function FollowingList() {
           </div>
         </details>
       </header>
+      <label className="event-search">
+        <span className="sr-only">{c.searchLabel}</span>
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={c.searchPlaceholder}
+        />
+      </label>
       <ol className="space-y-4">
-        {state.data.threads.map((thread) => (
+        {state.data.threads.filter((thread) => followMatches(thread, query)).map((thread) => (
           <li key={thread.id} className="event-card space-y-3" style={{ ["--stagger" as string]: "0" }}>
             <p className="flex flex-wrap items-center gap-2 text-sm">
               <span className="status-mark status-seen">
@@ -73,6 +84,7 @@ export function FollowingList() {
                 {thread.latest_title}
               </p>
             )}
+            <FollowAccount thread={thread} lang={lang} />
             <p className="text-sm text-muted-foreground">
               {c.latestPublished}{" "}
               {thread.latest_published_at ? (
@@ -91,5 +103,28 @@ export function FollowingList() {
         ))}
       </ol>
     </section>
+  );
+}
+
+function followMatches(thread: ReaderFollowSummary, query: string): boolean {
+  const needle = query.trim().toLocaleLowerCase();
+  if (!needle) return true;
+  return [thread.latest_title, thread.latest_zh_translation ?? "", thread.latest_account ?? "", thread.latest_account_zh_translation ?? ""]
+    .join("\n")
+    .toLocaleLowerCase()
+    .includes(needle);
+}
+
+function FollowAccount({ thread, lang }: { thread: ReaderFollowSummary; lang: Lang }) {
+  const c = copy[lang];
+  const text =
+    thread.latest_account_language === "en" ? thread.latest_account_zh_translation : thread.latest_account;
+  if (!text) return null;
+  return (
+    <div className="card-account">
+      <p className="page-kicker">{c.summaryTitle}</p>
+      {thread.latest_account_language === "en" ? <p className="brief-translation-label">{c.translationLabel}</p> : null}
+      <p lang="zh-Hant">{text}</p>
+    </div>
   );
 }

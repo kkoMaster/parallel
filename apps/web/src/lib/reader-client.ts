@@ -124,6 +124,9 @@ function isFollowSummary(value: unknown): value is ReaderFollowSummary {
     typeof value.latest_title === "string" &&
     isLanguage(value.latest_language) &&
     isOptionalText(value.latest_zh_translation) &&
+    (value.latest_account === undefined || typeof value.latest_account === "string") &&
+    isLanguage(value.latest_account_language) &&
+    (value.latest_account_zh_translation === undefined || isOptionalText(value.latest_account_zh_translation)) &&
     isCount(value.item_count) &&
     isCount(value.source_count) &&
     isCount(value.activity) &&

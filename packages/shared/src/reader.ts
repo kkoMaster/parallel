@@ -181,6 +181,10 @@ export type ReaderFollowSummary = {
   latest_title: string;
   latest_language?: SourceLanguage;
   latest_zh_translation: string | null;
+  /** Short received account from the latest excerpt. Empty when no usable excerpt was received. */
+  latest_account: string;
+  latest_account_language?: SourceLanguage;
+  latest_account_zh_translation: string | null;
   item_count: number;
   source_count: number;
   /**

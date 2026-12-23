@@ -124,6 +124,36 @@ describe("follow threads", () => {
     );
   });
 
+  it("does not join unrelated court cases or different flu patients", () => {
+    const catalog = fixtureCatalog();
+    catalog.clusters.push(
+      cluster("d1", "i-cable", "藥倍安心｜鄭曦琳被控起底罪 押至明年再訊", "2026-12-18T02:00:00.000Z"),
+      cluster("d2", "stheadline", "藥倍安心「吹哨者」鄭曦琳被控4項起底罪", "2026-12-19T02:00:00.000Z"),
+      cluster("n1", "i-cable", "42歲馬會護士涉用假單報銷逾2.7萬元 准保釋", "2026-12-19T03:00:00.000Z"),
+      cluster("n2", "stheadline", "馬會護士涉用假單報銷 准保釋押後再訊", "2026-12-20T03:00:00.000Z"),
+      cluster("f1", "i-cable", "3歲女童染甲型流感併發急性壞死性腦病變", "2026-12-18T04:00:00.000Z"),
+      cluster("f2", "stheadline", "3歲女童染甲流併發腦病變 情況危殆", "2026-12-19T04:00:00.000Z"),
+      cluster("f3", "hkfp", "6歲女童感染甲流併發腦病變情況危殆", "2026-12-19T05:00:00.000Z"),
+    );
+    const threads = buildFollowThreads(catalog, sources, new Date("2026-12-20T04:00:00.000Z"));
+    assert.equal(
+      threads.some(
+        (thread) =>
+          thread.timeline.some((row) => row.title.includes("鄭曦琳")) &&
+          thread.timeline.some((row) => row.title.includes("馬會護士")),
+      ),
+      false,
+    );
+    assert.equal(
+      threads.some(
+        (thread) =>
+          thread.timeline.some((row) => row.title.includes("3歲")) &&
+          thread.timeline.some((row) => row.title.includes("6歲")),
+      ),
+      false,
+    );
+  });
+
   it("joins an English headline only when a received excerpt writes that exact alias", () => {
     const catalog = fixtureCatalog();
     const first = catalog.clusters[0]!.items[0]!;

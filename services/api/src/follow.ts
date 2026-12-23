@@ -13,6 +13,7 @@ import {
   type Source,
   type StoryCluster,
 } from "@parallel/shared";
+import { finishExcerpt, shortAccount } from "./brief";
 import { readerClaims } from "./claims";
 import { titleOverlap } from "./ingest/text";
 
@@ -135,11 +136,34 @@ export function followSummaries(threads: readonly ReaderFollowDetail[]): ReaderF
     latest_title: thread.latest_title,
     latest_language: thread.latest_language,
     latest_zh_translation: thread.latest_zh_translation,
+    latest_account: thread.latest_account,
+    latest_account_language: thread.latest_account_language,
+    latest_account_zh_translation: thread.latest_account_zh_translation,
     item_count: thread.item_count,
     source_count: thread.source_count,
     activity: thread.activity,
     event_ids: thread.event_ids,
   }));
+}
+
+function followAccount(timeline: readonly { excerpt: string; language?: string }[]): {
+  latest_account: string;
+  latest_account_language?: "zh-Hant" | "en";
+  latest_account_zh_translation: string | null;
+} {
+  for (const item of [...timeline].reverse()) {
+    if (/沒有短摘|did not include an excerpt/i.test(item.excerpt)) continue;
+    const finished = finishExcerpt(item.excerpt);
+    const account = finished ? shortAccount(finished) : "";
+    if (!account || account.startsWith("（這個 feed")) continue;
+    if (account.startsWith("「") && !account.includes("」")) continue;
+    return {
+      latest_account: account,
+      latest_account_language: item.language === "en" ? "en" : "zh-Hant",
+      latest_account_zh_translation: null,
+    };
+  }
+  return { latest_account: "", latest_account_zh_translation: null };
 }
 
 function collectItems(
@@ -309,6 +333,15 @@ function samePrivacyTopic(left: string, right: string): boolean {
   if (leakOnly(right) && scam(left)) return false;
   const namedLeak = (title: string) => /勞力士|rolex/i.test(title);
   if (namedLeak(left) !== namedLeak(right) && /外洩|私隱/.test(left) && /外洩|私隱/.test(right)) return false;
+  const namedCase = (title: string) => /鄭曦琳|藥倍安心/.test(title);
+  if (namedCase(left) !== namedCase(right)) return false;
+  const schoolPlatform = (title: string) => /eClass/i.test(title);
+  const regulator = (title: string) => title.includes("證監會");
+  if ((schoolPlatform(left) && regulator(right)) || (schoolPlatform(right) && regulator(left))) return false;
+  const ages = (title: string) => [...title.matchAll(/(\d+)歲/g)].map((match) => match[1]);
+  const leftAges = ages(left);
+  const rightAges = ages(right);
+  if (leftAges.length > 0 && rightAges.length > 0 && !leftAges.some((age) => rightAges.includes(age))) return false;
   return true;
 }
 
@@ -409,6 +442,7 @@ function projectThread(
     latest_title: latest.title,
     latest_language: latest.language,
     latest_zh_translation: null,
+    ...followAccount(timeline),
     item_count: timeline.length,
     source_count: seen.size,
     activity: reportActivity(

@@ -32,6 +32,9 @@ export async function attachReaderTranslations(view: {
   }
   for (const thread of view.following) {
     if (englishLanguage(thread.latest_language, thread.latest_title)) texts.push(thread.latest_title);
+    if (thread.latest_account && englishLanguage(thread.latest_account_language, thread.latest_account)) {
+      texts.push(thread.latest_account);
+    }
     collectFollowItems(thread.timeline, texts);
     collectFollowItems(thread.report.timeline, texts);
     collectFollowItems(thread.report.later, texts);
@@ -60,6 +63,13 @@ export async function attachReaderTranslations(view: {
       thread.latest_title,
       englishLanguage(thread.latest_language, thread.latest_title) ? "en" : thread.latest_language,
     );
+    thread.latest_account_zh_translation = thread.latest_account
+      ? translationOf(
+          translated,
+          thread.latest_account,
+          englishLanguage(thread.latest_account_language, thread.latest_account) ? "en" : thread.latest_account_language,
+        )
+      : null;
     applyFollowItems(thread.timeline, translated);
     applyFollowItems(thread.report.timeline, translated);
     applyFollowItems(thread.report.later, translated);

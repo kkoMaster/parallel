@@ -372,8 +372,32 @@ def patterned(source: str) -> str | None:
             "李家超將於星期日前往北京，進行每年一度的述職，這將是他在2027年下屆行政長官選舉前最後一次前往首都述職。",
         ),
         (
+            r"^Hong Kong police probe mechanical failure, driver.s health after fatal car plunge$",
+            "香港警方調查致命汽車墮下事故，了解是否機械故障及司機健康狀況",
+        ),
+        (
             r"^US calls for humanitarian parole for media mogul Jimmy Lai following hospitalisation$",
             "黎智英入院後，美國呼籲給予這名傳媒人人道假釋",
+        ),
+        (
+            r"^Hong Kong.s Jimmy Lai hospitalised",
+            "報道指黎智英入院",
+        ),
+        (
+            r"^Hong Kong pro-democracy media tycoon Jimmy Lai, who was sentenced to 20 years in prison earlier this year, has been hospitalised, local media said Tuesday\.$",
+            "本地傳媒星期二報道，黎智英今年較早時被判入獄20年，現已入院。",
+        ),
+        (
+            r"^Hong Kong pro-democracy media tycoon Jimmy Lai$",
+            "香港傳媒人黎智英",
+        ),
+        (
+            r"^The United States called on Wednesday for humanitarian parole for jailed Hong Kong media mogul Jimmy Lai, after the 79-year-old was hospitalised in the Chinese territory\.$",
+            "美國星期三呼籲，讓被判囚的香港傳媒人黎智英獲得人道假釋。報道指，這名79歲男子在獄中入院。",
+        ),
+        (
+            r"^The three former in-laws of Hong Kong model Abby Choi, who were found guilty of murdering her in a gruesome attack nearly four years ago, have lodged appeals against their conviction\.$",
+            "蔡天鳳的三名前姻親早前被裁定謀殺罪成，現就定罪提出上訴。",
         ),
     ]
     for pattern, chinese in rules:

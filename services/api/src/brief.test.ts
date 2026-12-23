@@ -39,9 +39,10 @@ describe("reader brief", () => {
   });
 
   it("drops an unfinished trailing clause instead of cutting a word", () => {
+    assert.equal(finishExcerpt("入境處預計，聖誕節及元旦假期有約1038萬人次出入境，當中超過880萬人次經陸"), "");
     assert.equal(
-      finishExcerpt("入境處預計，聖誕節及元旦假期有約1038萬人次出入境，當中超過880萬人次經陸"),
-      "入境處預計，聖誕節及元旦假期有約1038萬人次出入境",
+      finishExcerpt("啟德體育園一個電視屏幕在約2米高墜下，擊中一名男員工，送院治理。警方下午2時許接報，送院時清醒"),
+      "啟德體育園一個電視屏幕在約2米高墜下，擊中一名男員工，送院治理。",
     );
   });
 
@@ -55,7 +56,7 @@ describe("reader brief", () => {
 
   it("joins two received sentences and does not add a third", () => {
     assert.equal(
-      firstSentence(      "香港大學決定臨時增設網上評估。其後再公布細節。第三句不應加入。"),
+      firstSentence("香港大學決定臨時增設網上評估。其後再公布細節。第三句不應加入。"),
       "香港大學決定臨時增設網上評估。其後再公布細節。",
     );
   });
@@ -68,10 +69,11 @@ describe("reader brief", () => {
   });
 
   it("trims a long received sentence so the account stays short", () => {
-    const text = `${"甲".repeat(40)}，${"乙".repeat(90)}，其後再寫。`;
+    const text = `${"甲".repeat(40)}，${"乙".repeat(250)}，其後再寫。`;
     const account = firstSentence(text);
     assert.equal(text.startsWith(account), true);
-    assert.equal(account.length <= 72, true);
+    assert.equal(account.length <= 280, true);
+    assert.equal(/[A-Za-z]$/.test(account) && !account.includes("，"), false);
     assert.equal(account.includes("其後再寫"), false);
   });
 

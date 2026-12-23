@@ -23,7 +23,9 @@ export function readerBrief(items: readonly BriefSource[]): ReaderBrief {
   const excerpts = items.flatMap((item) => {
     const text = usable(item.excerpt);
     if (!text || text === item.headline.trim()) return [];
-    return [account(item, shortAccount(finishExcerpt(clip(text, 320))))];
+    const finished = finishExcerpt(clip(text, 320));
+    if (!finished) return [];
+    return [account(item, shortAccount(finished))];
   });
   if (excerpts.length > 0) {
     const distinct = new Set(excerpts.map((item) => item.text));
@@ -119,10 +121,15 @@ function usable(text: string): string {
 export function shortAccount(text: string): string {
   const clean = stripBoilerplate(text);
   const parts = splitSentences(clean);
-  if (parts.length === 0) return clean.length > 72 ? trimSentence(clean, 72) : clean;
+  if (parts.length === 0) return "";
   const first = parts[0]!;
-  if (first.length >= 36 || parts.length === 1) return first.length > 72 ? trimSentence(first, 72) : first;
-  const second = trimSentence(parts[1]!, Math.max(28, 72 - first.length));
+  if (first.length > 280) {
+    const trimmed = trimSentence(first, 220);
+    return trimmed.length >= 24 ? trimmed : first;
+  }
+  if (first.length >= 36 || parts.length === 1) return first;
+  const second = parts[1]!;
+  if (first.length + second.length > 72) return first;
   return joinSentences(first, second);
 }
 
@@ -168,7 +175,9 @@ function joinSentences(first: string, second: string): string {
 
 /** Drop a trailing fragment when the received excerpt already stops mid-sentence. */
 export function finishExcerpt(text: string): string {
-  if (/[。！？.!?]$/.test(text)) return text;
+  const clean = stripBoilerplate(text);
+  if (/[。！？.!?]$/.test(clean)) return clean;
+  text = clean;
   const ends = ["。", "！", "？", ". ", "! ", "? "];
   let cut = -1;
   let width = 1;
@@ -180,9 +189,7 @@ export function finishExcerpt(text: string): string {
     }
   }
   if (cut >= 8) return text.slice(0, cut + width).trim();
-  const comma = Math.max(text.lastIndexOf("，"), text.lastIndexOf(", "));
-  if (comma >= 16) return text.slice(0, comma).trim();
-  return text;
+  return "";
 }
 
 /** Keep the opening of a received line. Cut on a sentence end when one is near the limit. */

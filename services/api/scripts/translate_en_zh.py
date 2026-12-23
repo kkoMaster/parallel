@@ -179,6 +179,8 @@ def polish(source: str, translated: str) -> str:
         text = text.replace("沙姆水泊", "深水埗").replace("沙姆水埗", "深水埗")
     if re.search(r"kai tak", source, re.I):
         text = text.replace("Kai Tak", "啟德").replace("kai tak", "啟德")
+    if re.search(r"flagship events stadium", source, re.I):
+        text = text.replace("旗艦賽事場館", "主要賽事場館").replace("旗艦活動場館", "主要賽事場館")
     if re.search(r"mid-levels", source, re.I):
         text = text.replace("Mid-Levels", "半山").replace("Mid Levels", "半山")
     if re.search(r"smoking[- ]ban", source, re.I) and "因禁止" in text and "吸煙" in text:
@@ -269,11 +271,19 @@ def patterned(source: str) -> str | None:
         ),
         (
             r"^A display monitor at Hong Kong.s flagship events stadium has fallen$",
-            "香港旗艦賽事場館的顯示屏幕墜下",
+            "香港主要賽事場館的顯示屏幕墜下",
         ),
         (
             r"^A Hong Kong court has cleared the way for a former Deliveroo rider$",
             "香港法庭為一名前 Deliveroo 外賣員的申索清除障礙",
+        ),
+        (
+            r"^A Hong Kong court has cleared the way for a former Deliveroo rider, who suffered severe brain injuries in a traffic accident while working, to take the platform to a full trial over his employment status and compensation\.$",
+            "香港法庭容許一名前 Deliveroo 外賣員，就受僱身分和賠償，把該平台提交全面審訊。該外賣員工作期間遇上交通意外，腦部嚴重受傷。",
+        ),
+        (
+            r"^A Hong Kong court has denied food delivery company Deliveroo.s bid to throw out a compensation claim brought by a delivery rider who was left with a neurological condition after a crash nearly four years ago\.$",
+            "香港法庭駁回外賣公司 Deliveroo 剔除一宗索償的申請。提出索償的外賣員在近四年前的車禍後留下神經系統狀況。",
         ),
         (
             r"^A Hong Kong court has denied food delivery company Deliveroo.s bid to$",
@@ -285,7 +295,7 @@ def patterned(source: str) -> str | None:
         ),
         (
             r"^A display monitor at Hong Kong.s flagship events stadium has fallen from a height of two metres onto a worker.s head, injuring his spine\.",
-            "香港旗艦賽事場館的顯示屏幕從兩米高墜下，砸中工人頭部，導致脊椎受傷。",
+            "啟德體育園的顯示屏幕從兩米高墜下，砸中工人頭部，導致脊椎受傷。",
         ),
         (
             r"^Hong Kong worker injured in TV display accident at Kai Tak Stadium$",

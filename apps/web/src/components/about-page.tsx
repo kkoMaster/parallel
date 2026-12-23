@@ -11,11 +11,11 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
     sections: [
       {
         heading: "願景",
-        body: "並報希望讀者先看見同一事件如何被寫下，再回到原文細讀。我們把各家原標題並排放在一起，標明哪些來源已有報道、哪些尚未見到，讓觀察從對照開始，而不是從單一標題開始。",
+        body: "並報相信，仔細觀察新聞，始於看見同一事件如何被寫下。我們把各家原標題並排呈現，標明哪些來源已有報道、哪些尚未見到，並請讀者回到原文核對。觀察由此開始，而不是停留在單一標題。",
       },
       {
         heading: "我們是誰",
-        body: "我們是來自大專院校的學生。並報（Parallel）是未付費的志願開源新聞對照項目。這個網站用來幫助大家更仔細地觀察新聞，不設收費職位，也不代表任何一所院校。",
+        body: "我們是來自大專院校的學生。並報（Parallel）是未付費的志願開源新聞對照項目。設立這個網站，是希望幫助大家更仔細地觀察新聞。項目不設收費職位，也不代表任何一所院校。",
       },
       {
         heading: "如何閱讀",
@@ -45,7 +45,7 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
     sections: [
       {
         heading: "Vision",
-        body: "Parallel asks readers to see how the same event was written, then return to the original articles. Original headlines sit side by side, with a mark for sources that have a report and sources that do not. Observation starts from that comparison.",
+        body: "Parallel holds that careful observation begins with seeing how the same event was written. Original headlines sit side by side, sources with a report and sources not yet received are marked, and readers are asked to return to the original articles.",
       },
       {
         heading: "Who we are",

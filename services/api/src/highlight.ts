@@ -157,7 +157,42 @@ function phrasesIn(text: string, texts: readonly string[], index: number): strin
       : others.every((other) => !appears(other, token));
     if (missing && contains(text, token)) phrases.push(cleanPhrase(completePhrase(text, token, others)));
   }
-  return preferLonger(repairCompounds(text, phrases, others).filter((phrase) => isClaimPhrase(phrase) && phrase.length >= 2));
+  const repaired = repairCompounds(text, phrases, others).filter((phrase) => isClaimPhrase(phrase) && phrase.length >= 2);
+  return preferLonger(
+    mergeAdjacent(text, repaired, others).filter((phrase) => isClaimPhrase(phrase) && !shortEnglishToken(phrase)),
+  );
+}
+
+function shortEnglishToken(phrase: string): boolean {
+  return /^[A-Za-z]{1,4}$/.test(phrase) && !/^(?:most|five|four|nine)$/i.test(phrase);
+}
+
+/** Join neighboring differing words into one received phrase, stopping before shared wording. */
+function mergeAdjacent(text: string, phrases: string[], others: readonly string[]): string[] {
+  const ranges: { start: number; end: number }[] = [];
+  for (const phrase of phrases) {
+    const start = text.toLocaleLowerCase().indexOf(phrase.toLocaleLowerCase());
+    if (start < 0) continue;
+    ranges.push({ start, end: start + phrase.length });
+  }
+  ranges.sort((a, b) => a.start - b.start || b.end - a.end);
+  const merged: { start: number; end: number }[] = [];
+  for (const range of ranges) {
+    const last = merged[merged.length - 1];
+    if (!last) {
+      merged.push({ ...range });
+      continue;
+    }
+    const gap = text.slice(last.end, range.start);
+    const combined = text.slice(last.start, Math.max(last.end, range.end));
+    const close = range.start <= last.end || /^[\s'’\-]*$/.test(gap);
+    if (close && combined.length <= 42 && others.every((other) => !appears(other, combined))) {
+      last.end = Math.max(last.end, range.end);
+    } else if (range.start >= last.end) {
+      merged.push({ ...range });
+    }
+  }
+  return merged.map((range) => text.slice(range.start, range.end).trim()).filter((phrase) => phrase.length >= 2);
 }
 
 /** Restore a compound the segmenter split, such as 承辦商工人. */

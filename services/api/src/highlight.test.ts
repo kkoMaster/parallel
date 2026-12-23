@@ -80,11 +80,24 @@ describe("differing phrases", () => {
     assert.equal(witnessMarks?.some((phrase) => phrase.includes("樂意") || phrase.includes("裁決")), true);
   });
 
+  it("marks differing English wording as phrases rather than separate words", () => {
+    const denied = "Hong Kong court denies Deliveroo’s bid to throw out injured rider’s compensation claim";
+    const trial = "Hong Kong court lets injured ex-Deliveroo rider take employment claim to trial";
+    const [deniedMarks, trialMarks] = differingPhrases([denied, trial]);
+    assert.equal(deniedMarks?.some((phrase) => phrase.includes(" ") && denied.includes(phrase)), true);
+    assert.equal(deniedMarks?.includes("out"), false);
+    assert.equal(deniedMarks?.includes("bid"), false);
+    assert.equal(deniedMarks?.some((phrase) => phrase.includes("Hong Kong court")), false);
+    assert.equal(trialMarks?.includes("lets"), false);
+    assert.equal(trialMarks?.includes("ex"), false);
+    assert.equal(trialMarks?.some((phrase) => phrase.includes("employment")), true);
+  });
+
   it("keeps 深水埗 as one place name", () => {
     const cable = "深水埗商店涉賣未經註冊藥劑製品 兩人被捕";
     const rthk = "衞生署搜屯門藥房發現多種疑未註冊藥劑製品包括抗肥胖症針劑";
     const [cableMarks] = differingPhrases([cable, rthk]);
     assert.equal(cableMarks?.includes("深水"), false);
-    assert.equal(cableMarks?.includes("深水埗"), true);
+    assert.equal(cableMarks?.some((phrase) => phrase.includes("深水埗")), true);
   });
 });

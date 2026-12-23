@@ -7,15 +7,15 @@ import { SourceTypeBadge } from "@/components/source-type-badge";
 import { HongKongTime } from "@/components/hong-kong-time";
 import { ErrorBlock, LoadingBlock } from "@/components/reader-state";
 import { copy, textOf, type Copy, type Lang } from "@/lib/reader-copy";
-import { isEventList } from "@/lib/reader-client";
+import { isEventList, type ReaderEventList } from "@/lib/reader-client";
 import { useLang } from "@/lib/use-lang";
 import { useReader } from "@/lib/use-reader";
 
-export function SourceList() {
+export function SourceList({ initialData }: { initialData?: ReaderEventList }) {
   const { lang } = useLang();
   const c = copy[lang];
   const [attempt, setAttempt] = useState(0);
-  const state = useReader("/backend/v1/events", isEventList, attempt);
+  const state = useReader("/backend/v1/events", isEventList, attempt, initialData);
 
   if (state.status === "loading") return <LoadingBlock label={c.loading} />;
   if (state.status !== "ready") return <ErrorBlock copy={c} onRetry={() => setAttempt((value) => value + 1)} />;
@@ -39,7 +39,7 @@ export function SourceList() {
       <div className="hidden border-b border-border pb-2 text-xs text-muted-foreground lg:grid lg:grid-cols-[minmax(0,1.2fr)_7rem_5rem_8rem_8rem_6rem] lg:gap-x-3">
         <span>{c.columnSource}</span>
         <span>{c.columnType}</span>
-        <span>{c.columnStatus}</span>
+        <span>{c.columnCheck}</span>
         <span>{c.lastSuccess}</span>
         <span>{c.lastFailure}</span>
         <span>{c.homepage}</span>
@@ -65,8 +65,8 @@ function SourceRow({ source, lang, copy: c }: { source: ReaderSource; lang: Lang
         <SourceTypeBadge type={source.type} lang={lang} />
       </p>
       <p>
-        <span className="text-muted-foreground lg:sr-only">{c.columnStatus} </span>
-        {source.enabled ? c.enabled : c.disabled}
+        <span className="text-muted-foreground lg:sr-only">{c.columnCheck} </span>
+        {sourceCheck(source, c)}
       </p>
       <p>
         <span className="text-muted-foreground lg:sr-only">{c.lastSuccess} </span>
@@ -89,6 +89,12 @@ function SourceRow({ source, lang, copy: c }: { source: ReaderSource; lang: Lang
       </p>
     </li>
   );
+}
+
+function sourceCheck(source: ReaderSource, c: Copy): string {
+  if (!source.enabled) return c.disabled;
+  if (source.last_fetch_success_at) return c.checkReceived;
+  return c.status.unverified;
 }
 
 function FetchTime({ iso, lang, empty }: { iso: string | null; lang: Lang; empty: string }) {

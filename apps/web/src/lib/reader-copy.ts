@@ -32,6 +32,7 @@ export type Copy = {
   searchLabel: string;
   searchPlaceholder: string;
   searchEmpty: string;
+  searchClear: string;
   searchCount: (count: number) => string;
   singleEventsTitle: string;
   singleEventsNote: string;
@@ -60,6 +61,8 @@ export type Copy = {
   columnPublished: string;
   columnDiscovered: string;
   columnStatus: string;
+  columnCheck: string;
+  checkReceived: string;
   columnAction: string;
   noneOfType: string;
   noPublished: string;
@@ -196,6 +199,7 @@ export const copy: Record<Lang, Copy> = {
     searchLabel: "搜尋已收到的事件",
     searchPlaceholder: "搜尋標題、譯文或短述",
     searchEmpty: "已收到的事件裡，沒有符合這次搜尋的項目。",
+    searchClear: "清除搜尋",
     searchCount: (count) => `符合 ${count} 則`,
     singleEventsTitle: "只有一間來源的報道",
     singleEventsNote: "這些報道仍保留，但不放在預設事件列表。",
@@ -227,6 +231,8 @@ export const copy: Record<Lang, Copy> = {
     columnPublished: "發稿時間",
     columnDiscovered: "收到時間",
     columnStatus: "狀態",
+    columnCheck: "核對",
+    checkReceived: "已收到",
     columnAction: "原文",
     noneOfType: "這個類型沒有已啟用的來源",
     noPublished: "已啟用的來源裡還沒有收到發稿時間",
@@ -273,7 +279,7 @@ export const copy: Record<Lang, Copy> = {
     notFoundTitle: "沒有這個事件",
     notFoundBody: "這份目錄裡找不到對應的事件。",
     sourcesTitle: "來源",
-    sourcesNote: "這份清單是覆蓋表的分母。未啟用的來源不計入。公開頁不能編輯。",
+    sourcesNote: "這份清單是覆蓋表的分母。未啟用的來源不計入。公開頁不能編輯。「已收到」表示這個執行個體成功取得該來源的公開供應。「無法核對」表示這次未能檢查該來源，包括沒有公開供應，或這次抓取失敗。這不表示該來源選擇沉默。",
     settingsLink: "到來源設定",
     enabled: "啟用",
     disabled: "未啟用",
@@ -368,6 +374,7 @@ export const copy: Record<Lang, Copy> = {
     searchLabel: "Search received events",
     searchPlaceholder: "Search headlines, translations, or short accounts",
     searchEmpty: "No received event matches this search.",
+    searchClear: "Clear search",
     searchCount: (count) => `${count} matching`,
     singleEventsTitle: "Reports from only one source",
     singleEventsNote: "These reports are kept, and they are not on the default event list.",
@@ -400,6 +407,8 @@ export const copy: Record<Lang, Copy> = {
     columnPublished: "Published",
     columnDiscovered: "Received",
     columnStatus: "Status",
+    columnCheck: "Check",
+    checkReceived: "Received",
     columnAction: "Original",
     noneOfType: "No enabled source of this type",
     noPublished: "No publish time has been received for the enabled sources",
@@ -450,7 +459,7 @@ export const copy: Record<Lang, Copy> = {
     notFoundBody: "This catalog has no event with that id.",
     sourcesTitle: "Sources",
     sourcesNote:
-      "This list is the coverage-table denominator. Disabled sources are left out. The public page cannot edit it.",
+      "This list is the coverage-table denominator. Disabled sources are left out. The public page cannot edit it. Received means this instance successfully fetched that source's public supply. Could not verify means this instance could not check that source, including when no public supply is recorded or this fetch failed. It does not mean the outlet chose silence.",
     settingsLink: "Source settings",
     enabled: "Enabled",
     disabled: "Disabled",

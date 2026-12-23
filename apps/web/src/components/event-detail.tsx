@@ -15,7 +15,6 @@ import { useState } from "react";
 import { EventBrief } from "@/components/event-brief";
 import { HighlightedText } from "@/components/highlighted-text";
 import { FoldText } from "@/components/fold-text";
-import { CoverageMarks } from "@/components/coverage-marks";
 import { AdvancedFiltered } from "@/components/filtered-items";
 import { SourceTypeBadge } from "@/components/source-type-badge";
 import { HongKongTime } from "@/components/hong-kong-time";
@@ -26,7 +25,7 @@ import { isEventDetail } from "@/lib/reader-client";
 import { useLang } from "@/lib/use-lang";
 import { useReader } from "@/lib/use-reader";
 
-export function EventDetail() {
+export function EventDetail({ initialData }: { initialData?: ReaderEventDetail }) {
   const params = useParams<{ id: string }>();
   const id = typeof params.id === "string" ? params.id : "";
   const { lang } = useLang();
@@ -36,6 +35,7 @@ export function EventDetail() {
     id ? `/backend/v1/events/${encodeURIComponent(id)}` : null,
     isEventDetail,
     attempt,
+    initialData,
   );
 
   if (state.status === "loading") return <LoadingBlock label={c.loading} />;
@@ -79,9 +79,7 @@ export function EventDetail() {
           </span>
         </p>
         <p className="sr-only">{c.seenLine(event.seen, event.total, event.media_outlets)}</p>
-        <div className="hidden sm:block">
-          <CoverageMarks counts={event} lang={lang} />
-        </div>
+        <CoverageGlance event={event} lang={lang} copy={c} />
         <p className="text-sm leading-6">
           <span className="text-muted-foreground">{c.latestPublished}</span>{" "}
           {event.latest_published_at ? (
@@ -276,6 +274,46 @@ function EnglishSummary({
   }
   if (!showAbsence) return null;
   return <p className="text-sm leading-6 text-muted-foreground">{c.noZhSummary}</p>;
+}
+
+function CoverageGlance({
+  event,
+  lang,
+  copy: c,
+}: {
+  event: ReaderEventDetail;
+  lang: Lang;
+  copy: Copy;
+}) {
+  const groups = [
+    { status: "seen" as const, label: c.status.seen },
+    { status: "not_seen" as const, label: c.status.not_seen },
+    { status: "unverified" as const, label: c.status.unverified },
+  ];
+  return (
+    <div className="coverage-glance">
+      {groups.map((group) => {
+        const rows = event.coverage.filter((row) => row.status === group.status);
+        return (
+          <section key={group.status} className={`coverage-glance-group status-${group.status}`}>
+            <h3>
+              {group.label}
+              <span className="tabular-nums">{rows.length}</span>
+            </h3>
+            {rows.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{c.noneOfType}</p>
+            ) : (
+              <ul>
+                {rows.map((row) => (
+                  <li key={row.source_id}>{textOf(lang, row.name)}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
 }
 
 function CoverageTable({

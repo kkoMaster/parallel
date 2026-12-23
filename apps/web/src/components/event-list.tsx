@@ -11,17 +11,28 @@ import { HongKongTime } from "@/components/hong-kong-time";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/reader-state";
 import { leadHeadline } from "@/lib/lead-headline";
 import { copy, textOf } from "@/lib/reader-copy";
-import { isEventList } from "@/lib/reader-client";
+import { isEventList, type ReaderEventList } from "@/lib/reader-client";
 import { useCatalogMode } from "@/lib/use-catalog-mode";
 import { useLang } from "@/lib/use-lang";
 import { useReader } from "@/lib/use-reader";
 
-export function EventList({ scope = "multi" }: { scope?: "multi" | "single" }) {
+export function EventList({
+  scope = "multi",
+  initialData,
+}: {
+  scope?: "multi" | "single";
+  initialData?: ReaderEventList;
+}) {
   const { lang } = useLang();
   const c = copy[lang];
   const mode = useCatalogMode();
   const [attempt, setAttempt] = useState(0);
-  const state = useReader(scope === "single" ? "/backend/v1/events?scope=single" : "/backend/v1/events", isEventList, attempt);
+  const state = useReader(
+    scope === "single" ? "/backend/v1/events?scope=single" : "/backend/v1/events",
+    isEventList,
+    attempt,
+    initialData,
+  );
   const live = (state.status === "ready" ? state.data.origin : undefined) === "feeds" || mode === "feeds";
   const [visibleCount, setVisibleCount] = useState(40);
   const [query, setQuery] = useState("");
@@ -98,9 +109,21 @@ export function EventList({ scope = "multi" }: { scope?: "multi" | "single" }) {
           placeholder={c.searchPlaceholder}
         />
       </label>
-      {query.trim() ? <p className="text-sm text-muted-foreground">{c.searchCount(matchedEvents(state.data.events, query).length)}</p> : null}
-      {matchedEvents(state.data.events, query).length === 0 ? (
-        <p className="text-sm leading-6 text-muted-foreground">{c.searchEmpty}</p>
+      {query.trim() ? (
+        <div className="search-status">
+          <p className="text-sm text-muted-foreground">{c.searchCount(matchedEvents(state.data.events, query).length)}</p>
+          <button type="button" className="search-clear" onClick={() => setQuery("")}>
+            {c.searchClear}
+          </button>
+        </div>
+      ) : null}
+      {query.trim() && matchedEvents(state.data.events, query).length === 0 ? (
+        <div className="search-empty">
+          <p>{c.searchEmpty}</p>
+          <button type="button" className="search-clear" onClick={() => setQuery("")}>
+            {c.searchClear}
+          </button>
+        </div>
       ) : null}
       <div className="space-y-5">
         {matchedEvents(state.data.events, query).slice(0, visibleCount).map((event, index) => (
@@ -209,6 +232,12 @@ function EventCard({
             {c.openOriginal}
             <span aria-hidden="true"> ↗</span>
           </a>
+          <p>
+            <Link href={`/events/${event.id}#headlines`} className="compare-cta">
+              {c.compareAll}
+              <span aria-hidden="true">→</span>
+            </Link>
+          </p>
         </div>
       ) : null}
       <header className="event-meta">

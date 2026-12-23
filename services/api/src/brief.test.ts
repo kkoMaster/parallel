@@ -40,16 +40,24 @@ describe("reader brief", () => {
 
   it("joins two received sentences and does not add a third", () => {
     assert.equal(
-      firstSentence("香港大學決定臨時增設網上評估。其後再公布細節。第三句不應加入。"),
+      firstSentence(      "香港大學決定臨時增設網上評估。其後再公布細節。第三句不應加入。"),
       "香港大學決定臨時增設網上評估。其後再公布細節。",
     );
   });
 
   it("trims an outlet label and keeps only received sentences", () => {
     assert.equal(
-      firstSentence("【有線新聞】香港大學決定臨時增設網上評估。其後再公布細節。"),
+      firstSentence(      "【有線新聞】香港大學決定臨時增設網上評估。其後再公布細節。"),
       "香港大學決定臨時增設網上評估。其後再公布細節。",
     );
+  });
+
+  it("trims a long received sentence so the account stays short", () => {
+    const text = `${"甲".repeat(40)}，${"乙".repeat(90)}，其後再寫。`;
+    const account = firstSentence(text);
+    assert.equal(text.startsWith(account), true);
+    assert.equal(account.length <= 72, true);
+    assert.equal(account.includes("其後再寫"), false);
   });
 
   it("clips a long excerpt without inventing an ending", () => {

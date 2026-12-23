@@ -10,16 +10,16 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
     title: "關於並報",
     sections: [
       {
+        heading: "願景",
+        body: "並報希望讀者先看見同一事件如何被寫下，再回到原文細讀。我們把各家原標題並排放在一起，標明哪些來源已有報道、哪些尚未見到，讓觀察從對照開始，而不是從單一標題開始。",
+      },
+      {
         heading: "我們是誰",
-        body: "我們是來自大專院校的學生。製作並報，是希望幫助大家更仔細地觀察新聞：同一事件的原標題並排閱讀，並回到原文核對。",
+        body: "我們是來自大專院校的學生。並報（Parallel）是未付費的志願開源新聞對照項目。這個網站用來幫助大家更仔細地觀察新聞，不設收費職位，也不代表任何一所院校。",
       },
       {
-        heading: "這個項目",
-        body: "並報（Parallel）是未付費志願、開源的新聞對照項目。把同一事件的各家原標題放在一起，標明這個執行個體有沒有收到，摘要連回原文。",
-      },
-      {
-        heading: "摘要",
-        body: "摘要由未付費志願項目整理，請以原文為準。頁面不以長文代替閱讀，也不把來源數寫成質素評分。",
+        heading: "如何閱讀",
+        body: "同一事件的原標題並排閱讀，查看哪些來源已報道、哪些尚未見到，然後打開原文核對。短述只根據已收到的句子，不另寫新的事實。來源數目不是質素評分。",
       },
       {
         heading: "如何閱讀覆蓋",
@@ -31,7 +31,7 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
       },
       {
         heading: "英文來源",
-        body: "英文來源並列英文原標題，並附上繁體中文翻譯。翻譯會標明是譯文，不是來源自己的中文標題。譯不出來時照實說明。若短摘本來就是中文，仍顯示該繁體摘要。",
+        body: "英文來源並列英文原標題，並附上繁體中文翻譯。翻譯會標明是譯文，不是來源自己的中文標題。原文和譯文都可以摺疊。譯不出來時照實說明。",
       },
       {
         heading: "自行架設",
@@ -44,16 +44,16 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
     title: "About Parallel",
     sections: [
       {
+        heading: "Vision",
+        body: "Parallel asks readers to see how the same event was written, then return to the original articles. Original headlines sit side by side, with a mark for sources that have a report and sources that do not. Observation starts from that comparison.",
+      },
+      {
         heading: "Who we are",
-        body: "We are students from tertiary institutions. We made Parallel to help people observe the news more carefully: read the original headlines for the same event side by side, then check the original articles.",
+        body: "We are students from tertiary institutions. Parallel is an unpaid volunteer, open-source news comparison project. The site exists to help people observe the news more carefully. It offers no paid roles and does not speak for any one school.",
       },
       {
-        heading: "The project",
-        body: "Parallel is an unpaid volunteer, open-source project for comparing news. It places each outlet's original headline for the same event side by side, shows whether this instance received it, and links the summary back to the original.",
-      },
-      {
-        heading: "Summaries",
-        body: "Summaries are prepared by an unpaid volunteer project. The original is the article. This site does not replace reading with a long account, and a source count is not a quality score.",
+        heading: "How to read",
+        body: "Read the original headlines for the same event side by side, see who covered it and who has not, then open the original articles. A short account uses only received sentences and adds no new facts. A source count is not a quality score.",
       },
       {
         heading: "How to read coverage",
@@ -65,7 +65,7 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
       },
       {
         heading: "English-language sources",
-        body: "An English-language source keeps its English original title and adds a Traditional Chinese translation. The translation is labeled as a translation, not as the outlet's own Chinese headline. If a line cannot be translated, the page says so. When the excerpt is already Chinese, that Traditional Chinese summary is still shown.",
+        body: "An English-language source keeps its English original title and adds a Traditional Chinese translation. The translation is labeled as a translation, not as the outlet's own Chinese headline. The original and the translation can both be folded. If a line cannot be translated, the page says so.",
       },
       {
         heading: "Self-hosting",

@@ -290,6 +290,19 @@ export function projectFilteredItems(
 }
 
 /**
+ * List order for the default reader page.
+ * Score = media outlet count × 0.5^(age hours / 18).
+ * The outlet count uses the same rule as the two-outlet list: the same group
+ * counts once, and government releases and aggregators do not count.
+ * The score is not shown, and the list does not display ranks.
+ */
+export function readerListScore(mediaOutlets: number, publishedAt: string | null, now: Date): number {
+  const at = publishedAt ? Date.parse(publishedAt) : Number.NaN;
+  const ageHours = Number.isNaN(at) ? 72 : Math.max(0, (now.getTime() - at) / 3_600_000);
+  return mediaOutlets * 0.5 ** (ageHours / 18);
+}
+
+/**
  * Independent media outlets on one event.
  * The same group counts once. Government releases and aggregators do not count.
  */

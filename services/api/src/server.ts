@@ -8,6 +8,7 @@ import { buildFollowThreads, followSummaries } from "./follow";
 import {
   buildReaderSources,
   mediaOutletCount,
+  readerListScore,
   projectEventDetail,
   projectEventList,
   projectFilteredItems,
@@ -67,11 +68,23 @@ export function createApp(adapter: ServingAdapter, options?: { settingsFile?: st
     if (!viewed.ok) return c.json({ error: "settings_unreadable" }, 500);
     const catalog = await adapter.load();
     const scope = c.req.query("scope") === "single" ? "single" : "multi";
+    const detailById = new Map(viewed.eventsDetail.map((detail) => [detail.id, detail]));
     const counted = viewed.events.map((event) => ({
       event,
-      media: mediaOutletCount(event.headlines, catalog.sources),
+      media: mediaOutletCount(detailById.get(event.id)?.headlines ?? event.headlines, catalog.sources),
     }));
-    const events = counted.filter((row) => (scope === "single" ? row.media < 2 : row.media >= 2)).map((row) => row.event);
+    const now = new Date();
+    const events = counted
+      .filter((row) => (scope === "single" ? row.media < 2 : row.media >= 2))
+      .sort((a, b) => {
+        const score = readerListScore(b.media, b.event.latest_published_at, now) - readerListScore(a.media, a.event.latest_published_at, now);
+        if (score !== 0) return score;
+        const aTime = a.event.latest_published_at ? Date.parse(a.event.latest_published_at) : 0;
+        const bTime = b.event.latest_published_at ? Date.parse(b.event.latest_published_at) : 0;
+        if (aTime !== bTime) return bTime - aTime;
+        return a.event.id.localeCompare(b.event.id);
+      })
+      .map((row) => row.event);
     await attachReaderTranslations({ events, eventsDetail: [], filtered: [], following: [] });
     return c.json({
       origin: catalog.origin ?? adapter.operatorView().mode,

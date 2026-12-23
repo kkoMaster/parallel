@@ -79,4 +79,12 @@ describe("differing phrases", () => {
     assert.equal(witnessMarks?.every((phrase) => witness.includes(phrase) && phrase.length <= 6), true);
     assert.equal(witnessMarks?.some((phrase) => phrase.includes("樂意") || phrase.includes("裁決")), true);
   });
+
+  it("keeps 深水埗 as one place name", () => {
+    const cable = "深水埗商店涉賣未經註冊藥劑製品 兩人被捕";
+    const rthk = "衞生署搜屯門藥房發現多種疑未註冊藥劑製品包括抗肥胖症針劑";
+    const [cableMarks] = differingPhrases([cable, rthk]);
+    assert.equal(cableMarks?.includes("深水"), false);
+    assert.equal(cableMarks?.includes("深水埗"), true);
+  });
 });

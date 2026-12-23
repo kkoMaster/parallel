@@ -42,7 +42,7 @@ Seven types, each counted on its own:
 - `independent_media`
 - `aggregator` (轉載／聚合)
 
-Heat is computed by `heatByType`, not stored. The numbers are counts, not a ranking and not a hot-topics board. A source on a story counts once. Outlets that share a `group` in `sources.yaml` count once together, unless that outlet sets `countSeparately`. A government item increments `government` only. The counts are not collapsed into a single score.
+Heat is computed by `heatByType`, not stored. The numbers are counts, not a hot-topics board. The default event list is ordered separately, and that order is not shown as a score. The list score is media outlet count × 0.5^(age hours / 18). The outlet count uses the same rule as the two-outlet list: the same group counts once, and government releases and aggregators do not count. Government heat weight stays 0.25, and a pure reprint stays weight 0. A source on a story counts once. Outlets that share a `group` in `sources.yaml` count once together, unless that outlet sets `countSeparately`. A government item increments `government` only. The counts are not collapsed into a single score.
 
 There is no lean, spectrum, left/right, or blue/green field. The check rejects those names.
 
@@ -68,7 +68,7 @@ Clustering groups items that share distinctive title words inside a time window,
 
 Not built:
 
-- a ranking or hot-topics board
+- a hot-topics board
 - a perfect advertorial classifier
 - rewriting a feed summary into another language and presenting it as the source text
 
@@ -149,9 +149,11 @@ flowchart LR
 
 歸類用標題裡的特點詞，並把同一來源的轉載收成一則，避免熱度多計一次。說法差很遠、標題對不上的稿會分不開。feed 題目的摘要取自該 feed 的 description、summary，或很短的內容片段；那些文字有實質差別時，摘要留空，不合併成一段。`GET /v1/events/:id` 在標題或短摘有實質差別時，把原句放進 `claims`，並連回原文。樣本仍用原來的摘要。沒有熱點榜。
 
+預設事件列表可以排序，但不做熱點榜，也不在頁面上標名次或顯示分數。排序分數是：媒體來源數 × 0.5^(經過小時 / 18)。媒體來源數與兩間門檻相同：同一集團算一間，政府稿和轉載／聚合不計。政府稿熱度權重仍是 0.25，純轉載權重仍是 0。分數只決定列表次序。
+
 還沒做的：
 
-- 熱點榜或任何排名
+- 熱點榜
 - 一個可靠的廣告稿分類器
 - 把 feed 摘要改寫成另一種語言，並當成來源原文
 

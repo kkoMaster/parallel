@@ -83,11 +83,10 @@ function usable(text: string): string {
 export function shortAccount(text: string): string {
   const clean = stripBoilerplate(text);
   const parts = splitSentences(clean);
-  if (parts.length === 0) return clean;
+  if (parts.length === 0) return clean.length > 72 ? trimSentence(clean, 72) : clean;
   const first = parts[0]!;
-  if (parts.length === 1) return first.length > 180 ? trimSentence(first, 180) : first;
-  if (first.length >= 110) return first;
-  const second = trimSentence(parts[1]!, Math.max(36, 168 - first.length));
+  if (first.length >= 36 || parts.length === 1) return first.length > 72 ? trimSentence(first, 72) : first;
+  const second = trimSentence(parts[1]!, Math.max(28, 72 - first.length));
   return joinSentences(first, second);
 }
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Source } from "@parallel/shared";
-import { mediaOutletCount } from "./reader-project";
+import { mediaOutletCount, readerListScore } from "./reader-project";
 
 const sources: Source[] = [
   { id: "gia", name: { zhHant: "新聞公報", en: "GIA" }, type: "government", homepage: "https://example.com/gia", group: "isd" },
@@ -53,5 +53,14 @@ describe("media outlet count", () => {
       ),
       2,
     );
+  });
+
+  it("ranks a fresher event with more media outlets ahead of an older one", () => {
+    const now = new Date("2026-12-23T08:00:00.000Z");
+    const wider = readerListScore(3, "2026-12-23T02:00:00.000Z", now);
+    const newerThin = readerListScore(2, "2026-12-23T07:00:00.000Z", now);
+    const olderWide = readerListScore(3, "2026-12-21T08:00:00.000Z", now);
+    assert.equal(wider > newerThin, true);
+    assert.equal(wider > olderWide, true);
   });
 });

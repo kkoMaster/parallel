@@ -156,7 +156,7 @@ function phrasesIn(text: string, texts: readonly string[], index: number): strin
 
 /** Restore a compound the segmenter split, such as 承辦商工人. */
 function repairCompounds(text: string, phrases: string[], others: readonly string[]): string[] {
-  const compounds = ["承辦商工人"];
+  const compounds = ["承辦商工人", "深水埗"];
   let next = [...phrases];
   for (const compound of compounds) {
     if (!contains(text, compound) || !others.every((other) => !appears(other, compound))) continue;

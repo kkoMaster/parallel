@@ -20,6 +20,7 @@ import { AdvancedFiltered } from "@/components/filtered-items";
 import { SourceTypeBadge } from "@/components/source-type-badge";
 import { HongKongTime } from "@/components/hong-kong-time";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/reader-state";
+import { leadHeadline } from "@/lib/lead-headline";
 import { copy, textOf, type Copy, type Lang } from "@/lib/reader-copy";
 import { isEventDetail } from "@/lib/reader-client";
 import { useLang } from "@/lib/use-lang";
@@ -131,26 +132,22 @@ function EventTitle({
   lang: Lang;
   copy: Copy;
 }) {
-  const ordered = [...event.headlines].sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at));
-  const headline = ordered.find((item) => item.language !== "en") ?? ordered[0];
-  if (!headline) return null;
+  const lead = leadHeadline(event.headlines);
+  const headline = event.headlines.find((item) => item.source_id === lead?.sourceId);
+  if (!lead || !headline) return null;
   return (
     <div className="event-title-block">
       <p className="text-xs tracking-[0.12em] text-muted-foreground">
-        {c.eventHeadline} · {textOf(lang, headline.name)}
+        {lead.translated ? c.translationLabel : c.eventHeadline} · {textOf(lang, headline.name)}
       </p>
       <h2 className="event-title font-serif tracking-tight">
-        <span lang={headline.language}>{headline.title}</span>
+        <span lang={lead.language}>{lead.text}</span>
       </h2>
       {headline.language === "en" ? (
-        <FoldText label={c.translationLabel}>
-          {headline.zh_translation ? (
-            <p className="text-sm leading-6">
-              <span lang="zh-Hant">{headline.zh_translation}</span>
-            </p>
-          ) : (
-            <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
-          )}
+        <FoldText label={c.englishTitleLabel}>
+          <p className="text-sm leading-6" lang="en">
+            {headline.title}
+          </p>
         </FoldText>
       ) : null}
     </div>

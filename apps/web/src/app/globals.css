@@ -295,14 +295,20 @@ body {
 
 .event-scan {
   margin: 0;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.event-scan .brief-translation-label {
+  margin-bottom: 0.25rem;
 }
 
 .event-scan-title,
 .event-title {
   display: block;
   font-family: var(--font-serif);
-  font-size: 1.35rem;
-  line-height: 1.35;
+  font-size: 1.42rem;
+  line-height: 1.38;
   letter-spacing: -0.02em;
 }
 

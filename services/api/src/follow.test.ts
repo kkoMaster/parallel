@@ -105,6 +105,25 @@ describe("follow threads", () => {
     );
   });
 
+  it("does not join a named data leak with a general privacy-assistance headline", () => {
+    const catalog = fixtureCatalog();
+    catalog.clusters.push(
+      cluster("r1", "stheadline", "私隱公署：勞力士雲端系統遭入侵 逾15.7萬人個人資料外洩", "2026-12-20T02:00:00.000Z"),
+      cluster("r2", "i-cable", "私隱公署：勞力士雲端系統遭入侵 個人資料外洩", "2026-12-20T02:10:00.000Z"),
+      cluster("a1", "i-cable", "民間反詐騙大聯盟將助資料外洩苦主尋求私隱公署法律協助", "2026-12-20T03:00:00.000Z"),
+      cluster("a2", "stheadline", "團體倡研引用私隱公署例助資料外洩受害人追討", "2026-12-20T03:10:00.000Z"),
+    );
+    const threads = buildFollowThreads(catalog, sources, new Date("2026-12-20T04:00:00.000Z"));
+    assert.equal(
+      threads.some(
+        (thread) =>
+          thread.timeline.some((row) => row.title.includes("勞力士")) &&
+          thread.timeline.some((row) => row.title.includes("反詐騙")),
+      ),
+      false,
+    );
+  });
+
   it("joins an English headline only when a received excerpt writes that exact alias", () => {
     const catalog = fixtureCatalog();
     const first = catalog.clusters[0]!.items[0]!;

@@ -50,9 +50,21 @@ export function FollowingList() {
               </span>
               <span className="text-muted-foreground">{c.itemCount(thread.item_count)}</span>
             </p>
-            {thread.latest_language === "en" ? (
+            {thread.latest_language === "en" && thread.latest_zh_translation ? (
+              <>
+                <p className="brief-translation-label">{c.translationLabel}</p>
+                <p lang="zh-Hant" className="font-serif text-[1.45rem] leading-snug tracking-tight sm:text-[1.7rem]">
+                  {thread.latest_zh_translation}
+                </p>
+                <FoldText label={c.englishTitleLabel}>
+                  <p lang="en" className="text-sm leading-6">
+                    {thread.latest_title}
+                  </p>
+                </FoldText>
+              </>
+            ) : thread.latest_language === "en" ? (
               <FoldText label={c.englishTitleLabel}>
-                <p lang={thread.latest_language} className="font-serif text-[1.45rem] leading-snug tracking-tight sm:text-[1.7rem]">
+                <p lang="en" className="font-serif text-[1.45rem] leading-snug tracking-tight sm:text-[1.7rem]">
                   {thread.latest_title}
                 </p>
               </FoldText>
@@ -61,17 +73,6 @@ export function FollowingList() {
                 {thread.latest_title}
               </p>
             )}
-            {thread.latest_language === "en" ? (
-              <FoldText label={c.translationLabel}>
-                {thread.latest_zh_translation ? (
-                  <p className="text-sm leading-6">
-                    <span lang="zh-Hant">{thread.latest_zh_translation}</span>
-                  </p>
-                ) : (
-                  <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
-                )}
-              </FoldText>
-            ) : null}
             <p className="text-sm text-muted-foreground">
               {c.latestPublished}{" "}
               {thread.latest_published_at ? (

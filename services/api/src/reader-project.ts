@@ -67,9 +67,7 @@ export function projectEventList(
         filtered.get(cluster.id) ?? new Set<string>(),
         draft.discovered_at[cluster.id] ?? {},
       );
-      const headlines = [...detail.headlines].sort(
-        (a, b) => Date.parse(b.published_at) - Date.parse(a.published_at),
-      );
+      const headlines = previewHeadlines(detail.headlines);
       return {
         id: detail.id,
         latest_published_at: detail.latest_published_at,
@@ -79,7 +77,7 @@ export function projectEventList(
         media_outlets: detail.media_outlets,
         by_type: detail.by_type,
         headline_count: detail.headlines.length,
-        headlines: headlines.slice(0, READER_PREVIEW_HEADLINE_LIMIT).map((item) => ({
+        headlines: headlines.map((item) => ({
           source_id: item.source_id,
           source_type: item.source_type,
           name: item.name,
@@ -300,6 +298,15 @@ export function projectFilteredItems(
  * counts once, and government releases and aggregators do not count.
  * The score is not shown, and the list does not display ranks.
  */
+function previewHeadlines<T extends { language?: string; published_at: string }>(headlines: readonly T[]): T[] {
+  const newest = [...headlines].sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at));
+  const preview = newest.slice(0, READER_PREVIEW_HEADLINE_LIMIT);
+  if (preview.some((item) => item.language !== "en")) return preview;
+  const chinese = newest.find((item) => item.language !== "en");
+  if (!chinese || preview.length === 0) return preview;
+  return [...preview.slice(0, -1), chinese];
+}
+
 export function readerListScore(mediaOutlets: number, publishedAt: string | null, now: Date): number {
   const at = publishedAt ? Date.parse(publishedAt) : Number.NaN;
   const ageHours = Number.isNaN(at) ? 72 : Math.max(0, (now.getTime() - at) / 3_600_000);

@@ -307,6 +307,8 @@ function samePrivacyTopic(left: string, right: string): boolean {
   const scam = (title: string) => title.includes("精準詐騙");
   if (leakOnly(left) && scam(right)) return false;
   if (leakOnly(right) && scam(left)) return false;
+  const namedLeak = (title: string) => /勞力士|rolex/i.test(title);
+  if (namedLeak(left) !== namedLeak(right) && /外洩|私隱/.test(left) && /外洩|私隱/.test(right)) return false;
   return true;
 }
 

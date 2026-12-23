@@ -371,6 +371,10 @@ def patterned(source: str) -> str | None:
             r"^Hong Kong leader John Lee Ka-chiu will travel to Beijing on Sunday for his annual trip to report on city affairs, in what will be his last duty visit to the national capital before the next chief executive election in 2027\.$",
             "李家超將於星期日前往北京，進行每年一度的述職，這將是他在2027年下屆行政長官選舉前最後一次前往首都述職。",
         ),
+        (
+            r"^US calls for humanitarian parole for media mogul Jimmy Lai following hospitalisation$",
+            "黎智英入院後，美國呼籲給予這名傳媒人人道假釋",
+        ),
     ]
     for pattern, chinese in rules:
         if re.search(pattern, text, re.I):

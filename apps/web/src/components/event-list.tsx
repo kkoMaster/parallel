@@ -10,6 +10,7 @@ import { CoverageMarks } from "@/components/coverage-marks";
 import { SourceTypeBadge } from "@/components/source-type-badge";
 import { HongKongTime } from "@/components/hong-kong-time";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/reader-state";
+import { leadHeadline } from "@/lib/lead-headline";
 import { copy, textOf } from "@/lib/reader-copy";
 import { isEventList } from "@/lib/reader-client";
 import { useCatalogMode } from "@/lib/use-catalog-mode";
@@ -116,19 +117,47 @@ function EventCard({
 }) {
   const c = copy[lang];
   const extra = event.headline_count - event.headlines.length;
-  const scan = event.headlines.find((item) => item.language !== "en") ?? event.headlines[0];
-
+  const lead = leadHeadline(event.headlines);
+  const leadSource = event.headlines.find((item) => item.source_id === lead?.sourceId);
 
   return (
     <article className="event-card space-y-4" style={{ ["--stagger" as string]: String(Math.min(index, 8)) }}>
-      {scan ? (
-        <p className="event-scan">
+      {lead && leadSource ? (
+        <div className="event-scan">
+          <p className="flex flex-wrap items-center gap-2 text-sm">
+            <SourceTypeBadge type={leadSource.source_type} lang={lang} />
+            <span className="font-medium">{textOf(lang, leadSource.name)}</span>
+            {lead.translated ? <span className="brief-translation-label">{c.translationLabel}</span> : null}
+          </p>
           <Link href={`/events/${event.id}`} className="reader-link">
-            <span lang={scan.language} className="event-scan-title">
-              {scan.title}
+            <span lang={lead.language} className="event-scan-title">
+              {lead.text}
             </span>
           </Link>
-        </p>
+          {lead.translated ? (
+            <FoldText label={c.englishTitleLabel}>
+              <a
+                href={leadSource.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="reader-link block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                <span lang="en" className="headline-text block font-serif leading-snug tracking-tight">
+                  <HighlightedText text={leadSource.title} phrases={leadSource.highlights} />
+                </span>
+              </a>
+            </FoldText>
+          ) : null}
+          <a
+            href={leadSource.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4"
+          >
+            {c.openOriginal}
+            <span aria-hidden="true"> ↗</span>
+          </a>
+        </div>
       ) : null}
       <header className="event-meta">
         <p className="event-count">
@@ -155,7 +184,7 @@ function EventCard({
         </p>
       </header>
       <ol className="headline-stack">
-        {event.headlines.map((item) => (
+        {event.headlines.filter((item) => item.source_id !== lead?.sourceId).map((item) => (
           <li key={item.source_id} className="headline-item space-y-1">
             <p className="flex flex-wrap items-center gap-2 text-sm">
               <SourceTypeBadge type={item.source_type} lang={lang} />
@@ -216,7 +245,7 @@ function EventCard({
       </ol>
       <EventBrief brief={event.brief} lang={lang} compact />
       <div className="event-card-foot space-y-3">
-        <CoverageMarks counts={event} lang={lang} />
+        <CoverageMarks counts={event} lang={lang} seenOnly />
         <p className="flex flex-wrap items-center gap-3">
           <Link href={`/events/${event.id}#headlines`} className="compare-cta">
             {c.compareAll}

@@ -39,23 +39,26 @@ export function FollowingDetail() {
           </Link>
         </p>
         <p className="page-kicker">{thread.status === "following" ? c.followingStatus : c.concludedStatus}</p>
-        <p className="text-xs leading-5 text-muted-foreground">{c.translationNote}</p>
-        <FoldText label={thread.latest_language === "en" ? c.englishTitleLabel : c.zhOriginalLabel}>
+        {thread.latest_language === "en" ? (
+          <p className="text-xs leading-5 text-muted-foreground">{c.translationNote}</p>
+        ) : null}
+        {thread.latest_language === "en" && thread.latest_zh_translation ? (
+          <>
+            <p className="brief-translation-label">{c.translationLabel}</p>
+            <h2 lang="zh-Hant" className="font-serif text-[1.7rem] leading-snug tracking-tight sm:text-3xl">
+              {thread.latest_zh_translation}
+            </h2>
+            <FoldText label={c.englishTitleLabel}>
+              <p lang="en" className="text-sm leading-6">
+                {thread.latest_title}
+              </p>
+            </FoldText>
+          </>
+        ) : (
           <h2 lang={thread.latest_language} className="font-serif text-[1.7rem] leading-snug tracking-tight sm:text-3xl">
             {thread.latest_title}
           </h2>
-        </FoldText>
-        {thread.latest_language === "en" ? (
-          <FoldText label={c.translationLabel}>
-            {thread.latest_zh_translation ? (
-              <p className="text-sm leading-6">
-                <span lang="zh-Hant">{thread.latest_zh_translation}</span>
-              </p>
-            ) : (
-              <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
-            )}
-          </FoldText>
-        ) : null}
+        )}
         <p className="text-sm text-muted-foreground">
           {c.latestPublished}{" "}
           {thread.latest_published_at ? <HongKongTime iso={thread.latest_published_at} lang={lang} withRelative /> : c.noPublished}

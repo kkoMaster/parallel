@@ -82,7 +82,7 @@ export function AboutPage() {
   const c = copy[lang];
 
   return (
-    <article className="reader-panel about-page max-w-3xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
+    <article className="reader-panel about-page max-w-4xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
       <header className="space-y-3 border-b border-border pb-5">
         <p className="page-kicker">{c.navAbout}</p>
         <div className="about-brand">
@@ -94,12 +94,26 @@ export function AboutPage() {
         </div>
         <p className="text-sm leading-6 text-muted-foreground">{c.volunteerLine}</p>
       </header>
-      {page.sections.map((section, index) => (
-        <section key={section.heading} className={index === 0 ? "about-vision space-y-2" : "space-y-2"}>
-          <h3 className="font-serif text-xl">{section.heading}</h3>
-          <p className="text-base leading-7">{section.body}</p>
+      {page.sections[0] ? (
+        <section className="about-vision space-y-3">
+          <p className="page-kicker">{page.sections[0].heading}</p>
+          <h3 className="about-vision-lead">{page.sections[0].body}</h3>
         </section>
-      ))}
+      ) : null}
+      {page.sections[1] ? (
+        <section className="about-who space-y-2">
+          <h3 className="font-serif text-2xl">{page.sections[1].heading}</h3>
+          <p className="text-base leading-7">{page.sections[1].body}</p>
+        </section>
+      ) : null}
+      <div className="about-grid">
+        {page.sections.slice(2).map((section) => (
+          <section key={section.heading} className="about-card space-y-2">
+            <h3 className="font-serif text-xl">{section.heading}</h3>
+            <p className="text-sm leading-7">{section.body}</p>
+          </section>
+        ))}
+      </div>
       <p className="border-l-2 border-border pl-4 text-sm leading-6 text-muted-foreground">{page.note}</p>
       <p className="text-sm">
         <Link href="/sources" className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4">

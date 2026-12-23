@@ -46,19 +46,40 @@ export function EventList({ scope = "multi" }: { scope?: "multi" | "single" }) {
           </p>
         ) : null}
         {scope === "multi" ? (
-          <p className="text-[0.8125rem] leading-6 text-muted-foreground sm:text-sm sm:leading-7">{c.multiEventsNote}</p>
+          <details className="reader-details reading-notes">
+            <summary className="fold-summary">{c.readingNotes}</summary>
+            <div className="reading-notes-body">
+              <p>{c.multiEventsNote}</p>
+              <p>{c.translationNote}</p>
+              <p>{c.highlightNote}</p>
+              {(state.data.single_count ?? 0) > 0 ? (
+                <p>
+                  <Link href="/single" className="reader-link underline decoration-border underline-offset-4">
+                    {c.singleEventsLink(state.data.single_count ?? 0)}
+                  </Link>
+                </p>
+              ) : null}
+            </div>
+          </details>
         ) : (
-          <p>
-            <Link href="/" className="reader-link text-sm underline decoration-border underline-offset-4">
-              {c.backToMultiEvents}
-            </Link>
-          </p>
+          <>
+            <details className="reader-details reading-notes">
+              <summary className="fold-summary">{c.readingNotes}</summary>
+              <div className="reading-notes-body">
+                <p>{c.translationNote}</p>
+                <p>{c.highlightNote}</p>
+              </div>
+            </details>
+            <p>
+              <Link href="/" className="reader-link text-sm underline decoration-border underline-offset-4">
+                {c.backToMultiEvents}
+              </Link>
+            </p>
+          </>
         )}
       </header>
-      <p className="text-xs leading-5 text-muted-foreground">{c.translationNote}</p>
-      <p className="claim-diff-legend">{c.highlightNote}</p>
       {scope === "multi" && (state.data.single_count ?? 0) > 0 ? (
-        <p>
+        <p className="single-source-link">
           <Link href="/single" className="reader-link text-sm underline decoration-border underline-offset-4">
             {c.singleEventsLink(state.data.single_count ?? 0)}
           </Link>
@@ -95,9 +116,20 @@ function EventCard({
 }) {
   const c = copy[lang];
   const extra = event.headline_count - event.headlines.length;
+  const scan = event.headlines.find((item) => item.language !== "en") ?? event.headlines[0];
+
 
   return (
     <article className="event-card space-y-4" style={{ ["--stagger" as string]: String(Math.min(index, 8)) }}>
+      {scan ? (
+        <p className="event-scan">
+          <Link href={`/events/${event.id}`} className="reader-link">
+            <span lang={scan.language} className="event-scan-title">
+              {scan.title}
+            </span>
+          </Link>
+        </p>
+      ) : null}
       <header className="event-meta">
         <p className="event-count">
           <span className="text-xs font-medium tracking-[0.14em] text-muted-foreground">

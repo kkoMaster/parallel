@@ -31,8 +31,14 @@ export function FollowingList() {
         <h2 id="following-heading" className="font-serif text-[2.15rem] tracking-tight sm:text-[2.6rem]">
           {c.followingTitle}
         </h2>
-        <p className="text-sm leading-7 text-muted-foreground">{c.followingNote}</p>
-        <p className="text-xs leading-5 text-muted-foreground">{c.translationNote}</p>
+        <details className="reader-details reading-notes">
+          <summary className="fold-summary">{c.readingNotes}</summary>
+          <div className="reading-notes-body">
+            <p>{c.followingNote}</p>
+            <p>{c.translationNote}</p>
+            <p>{c.activityNote}</p>
+          </div>
+        </details>
       </header>
       <ol className="space-y-4">
         {state.data.threads.map((thread) => (
@@ -44,11 +50,17 @@ export function FollowingList() {
               </span>
               <span className="text-muted-foreground">{c.itemCount(thread.item_count)}</span>
             </p>
-            <FoldText label={thread.latest_language === "en" ? c.englishTitleLabel : c.zhOriginalLabel}>
+            {thread.latest_language === "en" ? (
+              <FoldText label={c.englishTitleLabel}>
+                <p lang={thread.latest_language} className="font-serif text-[1.45rem] leading-snug tracking-tight sm:text-[1.7rem]">
+                  {thread.latest_title}
+                </p>
+              </FoldText>
+            ) : (
               <p lang={thread.latest_language} className="font-serif text-[1.45rem] leading-snug tracking-tight sm:text-[1.7rem]">
                 {thread.latest_title}
               </p>
-            </FoldText>
+            )}
             {thread.latest_language === "en" ? (
               <FoldText label={c.translationLabel}>
                 {thread.latest_zh_translation ? (
@@ -68,7 +80,6 @@ export function FollowingList() {
                 c.noPublished
               )}
             </p>
-            <p className="text-sm leading-6 text-muted-foreground">{c.activityNote}</p>
             <p>
               <Link href={`/following/${thread.id}`} className="compare-cta">
                 {c.openFollow}

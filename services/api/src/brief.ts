@@ -123,9 +123,12 @@ export function shortAccount(text: string): string {
   const parts = splitSentences(clean);
   if (parts.length === 0) return "";
   const first = parts[0]!;
-  if (first.length > 280) {
-    const trimmed = trimSentence(first, 220);
-    return trimmed.length >= 24 ? trimmed : first;
+  const chinese = /[\u4e00-\u9fff]/.test(first);
+  if (first.length > (chinese ? 72 : 280)) {
+    const trimmed = trimSentence(first, chinese ? 64 : 220);
+    if (trimmed.length < 18) return first;
+    if (chinese && !/[。！？，]$/.test(trimmed) && first.startsWith(`${trimmed}，`)) return `${trimmed}，`;
+    return trimmed;
   }
   if (first.length >= 36 || parts.length === 1) return first;
   const second = parts[1]!;

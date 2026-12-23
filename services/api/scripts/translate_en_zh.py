@@ -315,6 +315,62 @@ def patterned(source: str) -> str | None:
             r"^Over 80% of Hong Kong firms using outsourced IT services fall short on cybersecurity governance",
             "調查指，超過八成使用外判資訊科技服務的香港企業，未達網絡安全管治標準",
         ),
+        (
+            r"^Driver killed after car plunges from Mid-Levels car park and bursts into flames$",
+            "司機在半山停車場墮車並起火後身亡",
+        ),
+        (
+            r"^Driver killed after car plunges 20 metres from car park, catches fire in Hong Kong$",
+            "司機從停車場墮下20米並起火，在香港身亡",
+        ),
+        (
+            r"^Hong Kong leader John Lee avoids question over 2027 election as China’s Xi praises gov.t work$",
+            "李家超迴避2027年選舉提問，習近平稱讚政府工作",
+        ),
+        (
+            r"^Woman dead, 5 others injured after car and van collide on Hong Kong.s Lantau Island$",
+            "大嶼山一輛私家車與客貨車相撞，一名女子死亡，另有5人受傷",
+        ),
+        (
+            r"^Woman dies, four injured in Lantau traffic accident$",
+            "大嶼山交通意外，一名女子死亡，四人受傷",
+        ),
+        (
+            r"^A driver has died after his car plunged from a car park and burst into flames in Hong Kong.s upscale Mid-Levels neighbourhood\.$",
+            "一名司機在香港半山一個停車場墮車並起火後死亡。",
+        ),
+        (
+            r"^A driver has been killed after his vehicle crashed through a car park fence, flipped over and burst into flames in Hong Kong.s Mid-Levels, with a minibus narrowly escaping being hit by the falling car\.$",
+            "一名司機在香港半山駕駛車輛撞穿停車場圍欄、翻轉並起火後死亡，一輛小巴險被墮下的車輛擊中。",
+        ),
+        (
+            r"^Hong Kong leader John Lee has sidestepped a question over whether he will seek a second term next year as he wrapped up his final duty visit to Beijing of his current tenure\.$",
+            "李家超結束今屆任期最後一次北京述職時，迴避了明年會否尋求連任的提問。",
+        ),
+        (
+            r"^A woman died and five others were injured in a head-on collision between a car and a light goods van on Hong Kong.s Lantau Island, the city.s second fatal crash in 20 minutes on Tuesday morning\.$",
+            "大嶼山一輛私家車與輕型貨車迎頭相撞，一名女子死亡，另有五人受傷。這是星期二早上二十分鐘內第二宗致命車禍。",
+        ),
+        (
+            r"^Hong Kong.s consumer watchdog has said that 85 per cent of complaints it received about private elderly care homes over the past seven years involved fee disputes\.$",
+            "香港消費者委員會表示，過去七年收到的私營安老院投訴中，有85%涉及收費爭議。",
+        ),
+        (
+            r"^Hong Kong.s consumer watchdog has said that 85 per cent of complaints lodged against private elderly care homes over the past eight years involved disputes over fees and charges, and called for a sample admission agreement to serve as an industry standard\.$",
+            "香港消費者委員會表示，過去八年針對私營安老院的投訴中，有85%涉及收費爭議，並呼籲以樣本入院協議作為業界標準。",
+        ),
+        (
+            r"^The Labour Department has handed out 90 fines of HK\$3,000 to offenders since a construction site smoking ban took effect in July, and will prosecute five contractors for failing to enforce the rules\.$",
+            "勞工處表示，建築工地禁煙令自七月生效以來，已向違例者發出90張罰款，每張3,000港元，並將檢控五名沒有執行規定的承建商。",
+        ),
+        (
+            r"^Some amusement rides at the AIA Carnival to be held at Hong Kong.s Central harbourfront will not be available to the public when it opens on Tuesday, after delayed shipments left insufficient time for safety tests, prompting the organiser to offer redress\.$",
+            "AIA嘉年華將於中環海濱舉行，部分機動遊戲在星期二開放時不會向公眾開放，因為付運延誤令安全測試時間不足，主辦方因而提出補償。",
+        ),
+        (
+            r"^Hong Kong leader John Lee Ka-chiu will travel to Beijing on Sunday for his annual trip to report on city affairs, in what will be his last duty visit to the national capital before the next chief executive election in 2027\.$",
+            "李家超將於星期日前往北京，進行每年一度的述職，這將是他在2027年下屆行政長官選舉前最後一次前往首都述職。",
+        ),
     ]
     for pattern, chinese in rules:
         if re.search(pattern, text, re.I):

@@ -55,8 +55,14 @@ export function EventDetail() {
           </Link>
         </p>
         <p className="page-kicker">{c.pageKicker}</p>
-        <p className="text-xs leading-5 text-muted-foreground">{c.translationNote}</p>
-        <p className="claim-diff-legend">{c.highlightNote}</p>
+        <EventTitle event={event} lang={lang} copy={c} />
+        <details className="reader-details reading-notes">
+          <summary className="fold-summary">{c.readingNotes}</summary>
+          <div className="reading-notes-body">
+            <p>{c.translationNote}</p>
+            <p>{c.highlightNote}</p>
+          </div>
+        </details>
         <p className="event-count">
           <span className="text-xs font-medium tracking-[0.14em] text-muted-foreground">
             {lang === "zhHant" ? "已見" : "Seen"}
@@ -113,6 +119,41 @@ export function EventDetail() {
       <LaterSlots event={event} lang={lang} copy={c} />
       <AdvancedFiltered eventId={event.id} lang={lang} />
     </article>
+  );
+}
+
+function EventTitle({
+  event,
+  lang,
+  copy: c,
+}: {
+  event: ReaderEventDetail;
+  lang: Lang;
+  copy: Copy;
+}) {
+  const ordered = [...event.headlines].sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at));
+  const headline = ordered.find((item) => item.language !== "en") ?? ordered[0];
+  if (!headline) return null;
+  return (
+    <div className="event-title-block">
+      <p className="text-xs tracking-[0.12em] text-muted-foreground">
+        {c.eventHeadline} · {textOf(lang, headline.name)}
+      </p>
+      <h2 className="event-title font-serif tracking-tight">
+        <span lang={headline.language}>{headline.title}</span>
+      </h2>
+      {headline.language === "en" ? (
+        <FoldText label={c.translationLabel}>
+          {headline.zh_translation ? (
+            <p className="text-sm leading-6">
+              <span lang="zh-Hant">{headline.zh_translation}</span>
+            </p>
+          ) : (
+            <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
+          )}
+        </FoldText>
+      ) : null}
+    </div>
   );
 }
 

@@ -68,6 +68,22 @@ describe("reader brief", () => {
     );
   });
 
+  it("keeps a shorter complete received sentence when one outlet provides it", () => {
+    const brief = readerBrief([
+      source("daily", "資料外洩", "本港近期接連發生不少機構被黑客非法存取個人資料並外洩事件，立法會議員表示希望探尋可索償的途徑。"),
+      source("radio", "資料外洩", "團體將協助資料外洩的人尋求法律協助。"),
+    ]);
+    assert.equal(brief.text, "團體將協助資料外洩的人尋求法律協助。");
+  });
+
+  it("shortens one long Chinese sentence at a received clause", () => {
+    const text = "本港近期接連發生不少機構被黑客非法存取個人資料並外洩事件，立法會議員吳傑莊表示，他與團隊深人研究法例，希望為公眾探尋一條可索償的途徑，認為循《私隱條例》第66B 條是可行方向。";
+    const account = firstSentence(text);
+    assert.equal(text.startsWith(account), true);
+    assert.equal(account.length < text.length, true);
+    assert.equal(account.includes("可索償"), false);
+  });
+
   it("trims a long received sentence so the account stays short", () => {
     const text = `${"甲".repeat(40)}，${"乙".repeat(250)}，其後再寫。`;
     const account = firstSentence(text);

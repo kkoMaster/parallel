@@ -1006,6 +1006,15 @@ body {
   color: var(--muted-foreground);
 }
 
+.reader-details > .fold-summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  color: var(--foreground);
+}
+
 .fold-summary:focus-visible {
   outline: 2px solid var(--foreground);
   outline-offset: 2px;
@@ -1017,30 +1026,25 @@ body {
 }
 
 .claim-diff {
-  background: linear-gradient(180deg, transparent 62%, #b7e0e6 62%);
+  background: transparent;
   color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.22em;
-  padding: 0 0.04em;
-  margin-inline: 0.06em;
+  text-decoration: none;
+  border-bottom: 2px solid #1d6a78;
+  padding: 0 0.02em 0.04em;
+  margin-inline: 0.14em;
   animation: highlight-in 780ms ease both;
 }
 
 .claim-diff + .claim-diff {
-  margin-inline-start: 0.22em;
+  margin-inline-start: 0.42em;
 }
 
 @keyframes highlight-in {
   from {
-    background: transparent;
-    text-decoration-color: transparent;
-    letter-spacing: 0.04em;
+    border-bottom-color: transparent;
   }
   to {
-    background: linear-gradient(180deg, transparent 62%, #b7e0e6 62%);
-    text-decoration-color: #1d6a78;
-    letter-spacing: 0;
+    border-bottom-color: #1d6a78;
   }
 }
 
@@ -1072,7 +1076,7 @@ body {
 .reader-details {
   background: var(--card);
   border: 1px solid var(--border);
-  padding: 0.35rem 1rem 0.4rem;
+  padding: 0.15rem 1rem 0.2rem;
 }
 
 .coverage-fold .reader-panel {

@@ -739,7 +739,9 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  padding: 0.45rem 0.95rem;
+  padding: 0.55rem 1rem;
+  line-height: 1.3;
+  white-space: nowrap;
   border: 1px solid var(--foreground);
   background: var(--foreground);
   color: var(--card);
@@ -1067,6 +1069,14 @@ body {
   background: var(--card);
   border: 1px solid var(--border);
   padding: 0.35rem 1rem 0.4rem;
+}
+
+.coverage-fold .reader-panel {
+  margin-top: 0.6rem;
+  padding-left: 0;
+  padding-right: 0;
+  border: 0;
+  background: transparent;
 }
 
 .reader-details[open] .reader-details-body {

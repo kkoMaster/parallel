@@ -53,6 +53,7 @@ export type Copy = {
   headlinesTitle: string;
   headlinesNote: string;
   coverageTitle: string;
+  coverageDetail: string;
   coverageNote: (total: number) => string;
   excludedNote: string;
   columnType: string;
@@ -222,6 +223,7 @@ export const copy: Record<Lang, Copy> = {
     headlinesNote:
       "每一行是該來源自己的標題，連到原文。發稿時間是原文的時間，收到時間是這個執行個體收到的時間，都顯示為香港時間。",
     coverageTitle: "覆蓋",
+    coverageDetail: "按來源查看覆蓋",
     coverageNote: (total) =>
       `分母是這個執行個體已啟用的來源，共 ${total} 個。已過濾的軟文不出現，也不計入分母。「未見報道」只表示已核對而尚未收到，不表示該來源選擇沉默。「無法核對」表示這次未能檢查該來源。`,
     excludedNote: "已排除的廣告稿不計入已見，也不是未見報道。",
@@ -398,6 +400,7 @@ export const copy: Record<Lang, Copy> = {
     headlinesNote:
       "Each row is that source's own title and links to the original. Published time is the article's time. Received time is when this instance got it. Both are shown in Hong Kong time.",
     coverageTitle: "Coverage",
+    coverageDetail: "Coverage by source",
     coverageNote: (total) =>
       `The denominator is this instance's enabled source list: ${total}. Filtered advertorials do not appear and are not counted. "Not received" means this instance checked and has not received it. It does not mean the outlet chose silence. "Could not verify" means this instance could not check that source.`,
     excludedNote: "An excluded advertorial is not counted as seen, and it is not “not received”.",

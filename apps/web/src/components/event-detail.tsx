@@ -112,7 +112,10 @@ export function EventDetail({ initialData }: { initialData?: ReaderEventDetail }
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(16rem,0.8fr)]">
         <HeadlineTable event={event} lang={lang} copy={c} />
-        <CoverageTable event={event} lang={lang} copy={c} />
+        <details className="reader-details coverage-fold" id="coverage">
+          <summary className="fold-summary">{c.coverageDetail}</summary>
+          <CoverageTable event={event} lang={lang} copy={c} />
+        </details>
       </div>
 
       <LaterSlots event={event} lang={lang} copy={c} />
@@ -326,7 +329,7 @@ function CoverageTable({
   copy: Copy;
 }) {
   return (
-    <section aria-labelledby="coverage-heading" className="reader-panel detail-block space-y-3 px-4 py-5 sm:px-6" id="coverage">
+    <section aria-labelledby="coverage-heading" className="reader-panel detail-block space-y-3 px-4 py-5 sm:px-6">
       <p className="page-kicker">{c.columnStatus}</p>
       <h2 id="coverage-heading" className="font-serif text-3xl tracking-tight">
         {c.coverageTitle}

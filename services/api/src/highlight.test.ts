@@ -93,6 +93,23 @@ describe("differing phrases", () => {
     assert.equal(trialMarks?.some((phrase) => phrase.includes("employment")), true);
   });
 
+  it("marks only the differing Rolex phrases and does not underline the shared headline", () => {
+    const rthk = "私隱公署：勞力士外洩事故或涉15萬7千人身份證號碼及財務資料";
+    const cable = "私隱公署：勞力士雲端系統遭入侵 逾15.7萬人個人資料外洩 涉身份證號碼、財務資料等";
+    const [rthkMarks, cableMarks] = differingPhrases([rthk, cable]);
+    assert.equal(cableMarks?.some((phrase) => phrase.includes("私隱公署")), false);
+    assert.equal(cableMarks?.some((phrase) => phrase.includes("財務資料")), false);
+    assert.equal(cableMarks?.some((phrase) => phrase.includes("身份證")), false);
+    assert.equal(rthkMarks?.some((phrase) => phrase.includes("身份證")), false);
+    assert.equal(cableMarks?.some((phrase) => cable.includes(phrase) && phrase.length > 16), false);
+    assert.equal(cableMarks?.some((phrase) => phrase.includes("雲端系統") || phrase.includes("入侵")), true);
+    assert.equal(cableMarks?.some((phrase) => phrase.includes("15.7")), true);
+    assert.equal(cableMarks?.includes("15.7萬人個人"), false);
+    assert.equal(cableMarks?.includes("個人"), false);
+    assert.equal(cableMarks?.some((phrase) => phrase.includes("個人資料")), true);
+    assert.equal(rthkMarks?.some((phrase) => phrase.includes("15萬7千") || phrase.includes("事故")), true);
+  });
+
   it("keeps 深水埗 as one place name", () => {
     const cable = "深水埗商店涉賣未經註冊藥劑製品 兩人被捕";
     const rthk = "衞生署搜屯門藥房發現多種疑未註冊藥劑製品包括抗肥胖症針劑";

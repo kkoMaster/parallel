@@ -157,7 +157,8 @@ function phrasesIn(text: string, texts: readonly string[], index: number): strin
       : others.every((other) => !appears(other, token));
     if (missing && contains(text, token)) phrases.push(cleanPhrase(completePhrase(text, token, others)));
   }
-  const repaired = repairCompounds(text, phrases, others).filter((phrase) => isClaimPhrase(phrase) && phrase.length >= 2);
+  const counted = phrases.map((phrase) => fullPersonal(text, fullCount(text, phrase, others), others));
+  const repaired = repairCompounds(text, counted, others).filter((phrase) => isClaimPhrase(phrase) && phrase.length >= 2);
   return preferLonger(
     mergeAdjacent(text, repaired, others).filter((phrase) => isClaimPhrase(phrase) && !shortEnglishToken(phrase)),
   );
@@ -185,7 +186,8 @@ function mergeAdjacent(text: string, phrases: string[], others: readonly string[
     }
     const gap = text.slice(last.end, range.start);
     const combined = text.slice(last.start, Math.max(last.end, range.end));
-    const close = range.start <= last.end || /^[\s'’\-]*$/.test(gap);
+    const numberThenWord = /[\d萬千人]$/.test(text.slice(last.start, last.end)) && !/^(?:人|名|歲|米|元|萬|千|萬人|千人)$/.test(text.slice(range.start, range.end));
+    const close = !numberThenWord && (range.start <= last.end || /^[\s'’\-]*$/.test(gap) || (gap === "遭" && combined.length <= 12));
     if (close && combined.length <= 42 && others.every((other) => !appears(other, combined))) {
       last.end = Math.max(last.end, range.end);
     } else if (range.start >= last.end) {
@@ -256,7 +258,17 @@ function completePhrase(text: string, phrase: string, others: readonly string[])
   if (wholeWord && !/^\d/.test(phrase)) return phrase;
   let end = at + phrase.length;
   let added = 0;
-  const limit = /^\d/.test(phrase) ? 4 : 2;
+  if (/^\d/.test(phrase)) {
+    const unit = text.slice(end).match(/^(?:萬\d+千人|萬人|千人|萬|千|百|億)?(?:人|名|歲|米|元)?/);
+    if (unit?.[0]) {
+      let start = at;
+      if (text[start - 1] === "逾" && others.every((other) => !appears(other, "逾"))) start -= 1;
+      const grown = text.slice(start, end + unit[0].length);
+      if (others.every((other) => !appears(other, grown))) return grown;
+    }
+    return phrase;
+  }
+  const limit = 2;
   if ([...phrase].length >= 6) return phrase;
   while (added < limit && end < text.length && /[\u4e00-\u9fff]/.test(text[end] ?? "")) {
     const next = [...segmenter.segment(text.slice(end))].find((part) => part.isWordLike);
@@ -267,6 +279,20 @@ function completePhrase(text: string, phrase: string, others: readonly string[])
     added += 1;
   }
   return text.slice(at, end);
+}
+
+/** Keep a received count together, such as 15萬7千人, instead of marking only 千人. */
+function fullCount(text: string, phrase: string, others: readonly string[]): string {
+  const match = text.match(/\d+萬\d+千人|\d+(?:\.\d+)?萬人/);
+  if (!match || !phrase || !(match[0].includes(phrase) || phrase.includes(match[0]))) return phrase;
+  if (others.some((other) => appears(other, match[0]))) return phrase;
+  return match[0];
+}
+
+function fullPersonal(text: string, phrase: string, others: readonly string[]): string {
+  if (phrase !== "個人" || !contains(text, "個人資料")) return phrase;
+  if (others.some((other) => appears(other, "個人資料"))) return phrase;
+  return "個人資料";
 }
 
 function fold(text: string): string {

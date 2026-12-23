@@ -326,13 +326,7 @@ function EventCard({
       </ol>
       <div className="event-card-foot space-y-3">
         <CoverageMarks counts={event} lang={lang} seenOnly />
-        <p className="flex flex-wrap items-center gap-3">
-          <Link href={`/events/${event.id}#headlines`} className="compare-cta">
-            {c.compareAll}
-            <span aria-hidden="true">→</span>
-          </Link>
-          {extra > 0 ? <span className="text-sm text-muted-foreground">{c.moreHeadlines(extra)}</span> : null}
-        </p>
+        {extra > 0 ? <p className="text-sm text-muted-foreground">{c.moreHeadlines(extra)}</p> : null}
       </div>
     </article>
   );

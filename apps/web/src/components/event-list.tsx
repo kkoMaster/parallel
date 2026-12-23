@@ -64,13 +64,6 @@ export function EventList({
               <p>{c.multiEventsNote}</p>
               <p>{c.translationNote}</p>
               <p>{c.highlightNote}</p>
-              {(state.data.single_count ?? 0) > 0 ? (
-                <p>
-                  <Link href="/single" className="reader-link underline decoration-border underline-offset-4">
-                    {c.singleEventsLink(state.data.single_count ?? 0)}
-                  </Link>
-                </p>
-              ) : null}
             </div>
           </details>
         ) : (
@@ -264,7 +257,8 @@ function EventCard({
           <span className="text-muted-foreground"> · {c.hongKong}</span>
         </p>
       </header>
-      <ol className="headline-stack">
+      {event.headlines.some((item) => item.source_id !== lead?.sourceId) ? (
+      <ol className="headline-stack card-other-headlines">
         {event.headlines.filter((item) => item.source_id !== lead?.sourceId).map((item) => (
           <li key={item.source_id} className="headline-item space-y-1">
             <p className="flex flex-wrap items-center gap-2 text-sm">
@@ -324,6 +318,7 @@ function EventCard({
           </li>
         ))}
       </ol>
+      ) : null}
       <div className="event-card-foot space-y-3">
         <CoverageMarks counts={event} lang={lang} seenOnly />
         {extra > 0 ? <p className="text-sm text-muted-foreground">{c.moreHeadlines(extra)}</p> : null}

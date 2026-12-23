@@ -80,6 +80,10 @@ export function EventDetail({ initialData }: { initialData?: ReaderEventDetail }
         </p>
         <p className="sr-only">{c.seenLine(event.seen, event.total, event.media_outlets)}</p>
         <CoverageGlance event={event} lang={lang} copy={c} />
+        <details className="reader-details coverage-fold" id="coverage">
+          <summary className="fold-summary">{c.coverageDetail}</summary>
+          <CoverageTable event={event} lang={lang} copy={c} />
+        </details>
         <p className="text-sm leading-6">
           <span className="text-muted-foreground">{c.latestPublished}</span>{" "}
           {event.latest_published_at ? (
@@ -110,13 +114,7 @@ export function EventDetail({ initialData }: { initialData?: ReaderEventDetail }
         <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.summaryLinks}</p>
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(16rem,0.8fr)]">
-        <HeadlineTable event={event} lang={lang} copy={c} />
-        <details className="reader-details coverage-fold" id="coverage">
-          <summary className="fold-summary">{c.coverageDetail}</summary>
-          <CoverageTable event={event} lang={lang} copy={c} />
-        </details>
-      </div>
+      <HeadlineTable event={event} lang={lang} copy={c} />
 
       <LaterSlots event={event} lang={lang} copy={c} />
       <AdvancedFiltered eventId={event.id} lang={lang} />

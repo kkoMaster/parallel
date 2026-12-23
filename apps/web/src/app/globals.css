@@ -278,20 +278,24 @@ body {
 
 .about-steps {
   display: grid;
-  gap: 0.65rem;
-  margin: 0;
+  gap: 0.85rem;
+  margin: 0.15rem 0 0.1rem;
   padding: 0;
   list-style: none;
 }
 
 .about-steps li {
-  display: flex;
-  gap: 0.75rem;
-  align-items: baseline;
-  padding: 0.7rem 0.85rem;
-  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  min-height: 5.75rem;
+  padding: 1rem 1.05rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: #f7fbfc;
   font-family: var(--font-serif);
-  font-size: 1.05rem;
+  font-size: 1.12rem;
+  line-height: 1.45;
 }
 
 .about-steps span {
@@ -304,11 +308,6 @@ body {
 @media (min-width: 720px) {
   .about-steps {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .about-steps li {
-    border-top: 0;
-    border-left: 1px solid var(--border);
   }
 }
 
@@ -1021,10 +1020,15 @@ body {
   background: linear-gradient(180deg, transparent 62%, #b7e0e6 62%);
   color: inherit;
   text-decoration: underline;
-  text-decoration-thickness: 2.5px;
-  text-underline-offset: 0.2em;
-  padding: 0 0.08em;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+  padding: 0 0.04em;
+  margin-inline: 0.06em;
   animation: highlight-in 780ms ease both;
+}
+
+.claim-diff + .claim-diff {
+  margin-inline-start: 0.22em;
 }
 
 @keyframes highlight-in {

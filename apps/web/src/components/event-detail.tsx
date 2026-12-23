@@ -436,47 +436,91 @@ function LaterSlots({
         <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.summaryLinks}</p>
         <OriginalLinks event={event} lang={lang} copy={c} />
       </section>
-      <section id="claims-slot" data-slot="claims" aria-labelledby="claims-heading" className="reader-panel detail-block px-4 py-5 sm:px-6">
-        <p className="page-kicker">{c.claimsTitle}</p>
-        <h2 id="claims-heading" className="mt-1 font-serif text-2xl">
-          {c.claimsTitle}
-        </h2>
-        {event.claims.length === 0 ? (
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.claimsSlot}</p>
-        ) : (
-          <>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.claimsNote}</p>
-            <ul className="mt-3 space-y-4">
-              {event.claims.map((claim) => (
-                <li key={claim.id} className="space-y-3 text-sm leading-6">
-                  {claim.source_ids.map((sourceId) => {
-                    const item = event.headlines.find((headline) => headline.source_id === sourceId);
-                    const name = item ? textOf(lang, item.name) : sourceId;
-                    return (
-                      <div key={sourceId} className="space-y-1">
-                        <p className="font-medium">{name}</p>
-                        <ClaimWording item={item} text={claim.text} translation={claim.zh_translation} highlights={claim.highlights} copy={c} />
-                        {item ? (
-                          <a
-                            href={item.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-11 items-center font-medium underline decoration-border underline-offset-4"
-                          >
-                            {c.openOriginal}
-                            <span aria-hidden="true"> ↗</span>
-                          </a>
-                        ) : null}
-                      </div>
-                    );
-                  })}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </section>
+      <ClaimsSlot event={event} lang={lang} copy={c} />
     </div>
+  );
+}
+
+function claimRepeatsHeadline(
+  item: ReaderHeadline | undefined,
+  text: ReaderEventDetail["claims"][number]["text"],
+): boolean {
+  if (!item) return false;
+  const line = (item.language === "en" ? text.en || text.zhHant : text.zhHant || text.en).trim();
+  return line === item.title.trim();
+}
+
+function ClaimsSlot({
+  event,
+  lang,
+  copy: c,
+}: {
+  event: ReaderEventDetail;
+  lang: Lang;
+  copy: Copy;
+}) {
+  const claims = event.claims
+    .map((claim) => ({
+      ...claim,
+      source_ids: claim.source_ids.filter((sourceId) => {
+        const item = event.headlines.find((headline) => headline.source_id === sourceId);
+        return !claimRepeatsHeadline(item, claim.text);
+      }),
+    }))
+    .filter((claim) => claim.source_ids.length > 0);
+  const body =
+    claims.length === 0 ? (
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.claimsSlot}</p>
+    ) : (
+      <>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">{c.claimsNote}</p>
+        <ul className="mt-3 space-y-4">
+          {claims.map((claim) => (
+            <li key={claim.id} className="space-y-3 text-sm leading-6">
+              {claim.source_ids.map((sourceId) => {
+                const item = event.headlines.find((headline) => headline.source_id === sourceId);
+                const name = item ? textOf(lang, item.name) : sourceId;
+                return (
+                  <div key={sourceId} className="space-y-1">
+                    <p className="font-medium">{name}</p>
+                    <ClaimWording item={item} text={claim.text} translation={claim.zh_translation} highlights={claim.highlights} copy={c} />
+                    {item ? (
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-11 items-center font-medium underline decoration-border underline-offset-4"
+                      >
+                        {c.openOriginal}
+                        <span aria-hidden="true"> ↗</span>
+                      </a>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </li>
+          ))}
+        </ul>
+      </>
+    );
+  if (claims.length === 0) {
+    return (
+      <details id="claims-slot" className="reader-details detail-block">
+        <summary className="fold-summary" id="claims-heading">
+          {c.claimsTitle}
+        </summary>
+        {body}
+      </details>
+    );
+  }
+  return (
+    <section id="claims-slot" data-slot="claims" aria-labelledby="claims-heading" className="reader-panel detail-block px-4 py-5 sm:px-6">
+      <p className="page-kicker">{c.claimsTitle}</p>
+      <h2 id="claims-heading" className="mt-1 font-serif text-2xl">
+        {c.claimsTitle}
+      </h2>
+      {body}
+    </section>
   );
 }
 

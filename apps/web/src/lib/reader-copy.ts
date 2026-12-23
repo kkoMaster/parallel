@@ -177,7 +177,7 @@ export const copy: Record<Lang, Copy> = {
     navSettings: "來源設定",
     eventsTitle: "事件",
     seenLine: (seen, total, independent) =>
-      `已見 ${seen}／${total}，其中獨立媒體 ${independent}`,
+      `已見 ${seen}／${total}，媒體 ${independent} 間`,
     latestPublished: "最新發稿",
     hongKong: "香港時間",
     openOriginal: "開原文",
@@ -295,12 +295,12 @@ export const copy: Record<Lang, Copy> = {
     sourceId: "識別碼",
     followingTitle: "跟進中的事件",
     followingNote:
-      "這裡列出仍在收到後續公開報道的事件，以及報道已告一段落的事件。公開報道活躍程度較高的事件排在前面，方便先看到，但這不是熱點榜，也不標名次。活躍程度按名單內獨立來源的公開報道計算：同一集團預設合併，政府稿權重 0.25，純轉載不計。這不是社交平台或全網討論度。",
+      "這裡列出仍在收到後續公開報道的事件，以及報道已告一段落的事件。較近、且有較多獨立來源後續報道的事件排在前面。這不是熱點榜，也不標名次，頁面不顯示分數。",
     followingEmpty: "目前沒有符合跟進條件的事件。跟進只收錄原標題裡反覆出現的名稱，以及其後續真實報道。",
     followingStatus: "跟進中",
     concludedStatus: "報道已告一段落",
     activityLabel: "公開報道活躍程度",
-    activityNote: "按過去 48 小時名單內獨立來源的公開報道計算，不是社交平台討論度。",
+    activityNote: "排序只根據名單內獨立來源的後續公開報道，頁面不顯示分數。",
     timelineTitle: "時間順序",
     laterTitle: "後續報道",
     reportTitle: "詳細報告",
@@ -342,7 +342,7 @@ export const copy: Record<Lang, Copy> = {
     navSettings: "Source settings",
     eventsTitle: "Events",
     seenLine: (seen, total, independent) =>
-      `Seen ${seen}/${total}, including ${independent} from independent media`,
+      `Seen ${seen}/${total}, ${independent} media outlets`,
     latestPublished: "Latest published",
     hongKong: "Hong Kong time",
     openOriginal: "Open original",
@@ -467,14 +467,14 @@ export const copy: Record<Lang, Copy> = {
     sourceId: "Id",
     followingTitle: "Events being followed",
     followingNote:
-      "This list shows events that are still receiving later public reports, and events whose coverage has paused. Events with higher public-report activity appear first so they are easier to find. This is not a hot-topics board and it does not show ranks. Activity is counted from independent sources on the recorded list: the same group counts once, government copy weighs 0.25, and pure reprints do not count. This is not social-platform or web-wide discussion.",
+      "This list shows events that are still receiving later public reports, and events whose coverage has paused. More recent events with more independent follow-up appear first. This is not a heat board, the list does not show ranks, and the page does not show a score.",
     followingEmpty:
       "No event currently meets the follow rule. Following only keeps names that recur in original headlines, plus the later real reports.",
     followingStatus: "Following",
     concludedStatus: "Coverage has paused",
     activityLabel: "Public-report activity",
     activityNote:
-      "Counted from public reports by independent sources on the list in the past 48 hours. This is not social-platform discussion.",
+      "Order uses later public reports from independent sources on the recorded list. The page does not show a score.",
     timelineTitle: "Timeline",
     laterTitle: "Later reports",
     reportTitle: "Detailed report",

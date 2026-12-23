@@ -57,6 +57,12 @@ const DETAIL = new Set([
   "入學",
   "考核",
   "治理",
+  "其中",
+  "分別",
+  "包括",
+  "up",
+  "mid",
+  "levels",
   "發生意外",
   "香港特區",
   "特區政府工作情況",
@@ -156,11 +162,11 @@ function phrasesIn(text: string, texts: readonly string[], index: number): strin
 
 /** Restore a compound the segmenter split, such as 承辦商工人. */
 function repairCompounds(text: string, phrases: string[], others: readonly string[]): string[] {
-  const compounds = ["承辦商工人", "深水埗"];
+  const compounds = ["承辦商工人", "深水埗", "25日至27日", "明年2月10日"];
   let next = [...phrases];
   for (const compound of compounds) {
     if (!contains(text, compound) || !others.every((other) => !appears(other, compound))) continue;
-    if (!next.some((phrase) => compound.includes(phrase))) continue;
+    if (!next.some((phrase) => compound.includes(phrase) || phrase.includes(compound.slice(0, Math.min(3, compound.length))))) continue;
     next = next.filter((phrase) => !compound.includes(phrase));
     next.push(compound);
   }

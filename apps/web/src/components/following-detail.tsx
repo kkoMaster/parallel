@@ -60,10 +60,6 @@ export function FollowingDetail() {
           {c.latestPublished}{" "}
           {thread.latest_published_at ? <HongKongTime iso={thread.latest_published_at} lang={lang} withRelative /> : c.noPublished}
         </p>
-        <p className="text-sm">
-          <span className="text-muted-foreground">{c.activityLabel}</span>{" "}
-          <span className="tabular-nums">{thread.activity.toFixed(2)}</span>
-        </p>
         <p className="text-sm leading-6 text-muted-foreground">{c.activityNote}</p>
       </header>
 

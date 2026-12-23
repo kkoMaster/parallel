@@ -48,6 +48,8 @@ const STOP_KEYS = new Set([
   "部分地區",
   "部分地",
   "分地區",
+  "華爾街日報",
+  "華爾街",
 ]);
 
 const BOILERPLATE = [
@@ -228,7 +230,10 @@ function mergeSharedReports(
   for (const thread of threads) {
     const urls = new Set(thread.timeline.map((item) => item.url));
     const hit = groups.find((group) =>
-      group.some((other) => other.timeline.filter((item) => urls.has(item.url)).length >= 2),
+      group.some(
+        (other) =>
+          other.timeline.filter((item) => urls.has(item.url)).length >= 2 || sameDutyVisit(other, thread),
+      ),
     );
     if (hit) hit.push(thread);
     else groups.push([thread]);
@@ -248,6 +253,12 @@ function mergeSharedReports(
   });
 }
 
+function sameDutyVisit(left: ReaderFollowDetail, right: ReaderFollowDetail): boolean {
+  const visit = (thread: ReaderFollowDetail) =>
+    thread.timeline.some((item) => item.title.includes("李家超") && item.title.includes("述職"));
+  return visit(left) && visit(right);
+}
+
 function splitThreadTopics(
   thread: ReaderFollowDetail,
   sources: readonly ReaderSource[],
@@ -264,7 +275,7 @@ function splitThreadTopics(
   const kept = items.filter((item) => !foreignLead(item.title, items));
   const groups: ThreadItem[][] = [];
   for (const item of kept) {
-    const hit = groups.find((group) => group.some((other) => sameWaterfrontTopic(other.title, item.title)));
+    const hit = groups.find((group) => group.some((other) => sameFollowTopic(other.title, item.title)));
     if (hit) hit.push(item);
     else groups.push([item]);
   }
@@ -278,11 +289,24 @@ function splitThreadTopics(
   });
 }
 
+function sameFollowTopic(left: string, right: string): boolean {
+  return sameWaterfrontTopic(left, right) && samePrivacyTopic(left, right);
+}
+
 function sameWaterfrontTopic(left: string, right: string): boolean {
   if (!left.includes("陳茂波") || !right.includes("陳茂波")) return true;
   const food = (title: string) => title.includes("輕食攤檔");
   const path = (title: string) => title.includes("行人通道");
   if (food(left) !== food(right) || path(left) !== path(right)) return false;
+  return true;
+}
+
+/** A data-leak report and a targeted-scam complaint count are not the same follow-up. */
+function samePrivacyTopic(left: string, right: string): boolean {
+  const leakOnly = (title: string) => /外洩/.test(title) && !title.includes("精準詐騙");
+  const scam = (title: string) => title.includes("精準詐騙");
+  if (leakOnly(left) && scam(right)) return false;
+  if (leakOnly(right) && scam(left)) return false;
   return true;
 }
 

@@ -107,10 +107,10 @@ function EventCard({
             <span className="text-muted-foreground">／{event.total}</span>
           </span>
           <span className="text-sm text-muted-foreground">
-            {lang === "zhHant" ? `其中獨立媒體 ${event.independent_seen}` : `including ${event.independent_seen} from independent media`}
+            {lang === "zhHant" ? `媒體 ${event.media_outlets} 間` : `${event.media_outlets} media outlets`}
           </span>
         </p>
-        <p className="sr-only">{c.seenLine(event.seen, event.total, event.independent_seen)}</p>
+        <p className="sr-only">{c.seenLine(event.seen, event.total, event.media_outlets)}</p>
         <p className="text-sm leading-6">
           <span className="block text-xs tracking-[0.12em] text-muted-foreground">{c.latestPublished}</span>
           {event.latest_published_at ? (

@@ -76,6 +76,10 @@ def usable(source: str, translated: str) -> bool:
         return False
     if re.search(r"多過收費|如果是|啊！|啊!", text):
         return False
+    if re.search(r"真高興|申請真|受到毆打|展出監視器|旗艦賽事場的", text):
+        return False
+    if re.search(r"deliveroo", source, re.I) and "Deliveroo" not in text and "戶戶送" not in text:
+        return False
     if "傑克遜" in text and not re.search(r"jackson", source, re.I):
         return False
     if "萬歲" in text and not re.search(r"万岁|萬歲|long live", source, re.I):
@@ -173,6 +177,14 @@ def polish(source: str, translated: str) -> str:
     )
     if re.search(r"sham shui po", source, re.I):
         text = text.replace("沙姆水泊", "深水埗").replace("沙姆水埗", "深水埗")
+    if re.search(r"kai tak", source, re.I):
+        text = text.replace("Kai Tak", "啟德").replace("kai tak", "啟德")
+    if re.search(r"mid-levels", source, re.I):
+        text = text.replace("Mid-Levels", "半山").replace("Mid Levels", "半山")
+    if re.search(r"smoking[- ]ban", source, re.I) and "因禁止" in text and "吸煙" in text:
+        text = "5名承建商因違反建築工地禁煙令而被檢控。"
+    if re.search(r"in-laws", source, re.I):
+        text = text.replace("所有3名前姻親", "三名前姻親均").replace("前姻親", "前姻親")
     if re.search(r"knifepoint|knife robbery", source, re.I):
         text = text.replace("刀口搶劫", "持刀搶劫").replace("用刀搶劫", "持刀搶劫")
     if re.search(r"^Man arrested\b", source) and text.startswith("人因"):
@@ -234,6 +246,54 @@ def patterned(source: str) -> str | None:
         (
             r"^Hong Kong to prosecute 5 contractors over construction site smoking-ban breaches$",
             "香港將起訴 5 名違反建築工地禁煙令的承建商",
+        ),
+        (
+            r"^Labour Dep.t to prosecute 5 contractors over smoking ban on construction sites; 90 fines issued since July$",
+            "勞工處將檢控 5 名違反建築工地禁煙令的承建商，7 月以來已發出 90 張罰款。",
+        ),
+        (
+            r"^Abby Choi murder: All 3 former in-laws lodge appeals against convictions$",
+            "蔡天鳳案：三名前姻親均就定罪提出上訴",
+        ),
+        (
+            r"^Hong Kong court denies Deliveroo.s bid to throw out injured rider.s compensation claim$",
+            "香港法庭駁回 Deliveroo 剔除受傷外賣員索償的申請",
+        ),
+        (
+            r"^Hong Kong court lets injured ex-Deliveroo rider take employment claim to trial$",
+            "香港法庭容許受傷的前 Deliveroo 外賣員把僱傭申索提交審訊",
+        ),
+        (
+            r"^A worker remains in a serious condition in hospital after being hit on$",
+            "一名工人被擊中後仍然情況嚴重，留院治理",
+        ),
+        (
+            r"^A display monitor at Hong Kong.s flagship events stadium has fallen$",
+            "香港旗艦賽事場館的顯示屏幕墜下",
+        ),
+        (
+            r"^A Hong Kong court has cleared the way for a former Deliveroo rider$",
+            "香港法庭為一名前 Deliveroo 外賣員的申索清除障礙",
+        ),
+        (
+            r"^A Hong Kong court has denied food delivery company Deliveroo.s bid to$",
+            "香港法庭駁回外賣公司 Deliveroo 的申請",
+        ),
+        (
+            r"^A worker remains in a serious condition in hospital after being hit on the head in an accident involving falling television displays at Hong Kong.s Kai Tak Stadium\.",
+            "一名工人在啟德體育園被墮下的電視屏幕擊中頭部後，仍然情況嚴重，留院治理。",
+        ),
+        (
+            r"^A display monitor at Hong Kong.s flagship events stadium has fallen from a height of two metres onto a worker.s head, injuring his spine\.",
+            "香港旗艦賽事場館的顯示屏幕從兩米高墜下，砸中工人頭部，導致脊椎受傷。",
+        ),
+        (
+            r"^Hong Kong worker injured in TV display accident at Kai Tak Stadium$",
+            "香港工人在啟德體育園的電視屏幕意外中受傷",
+        ),
+        (
+            r"^Worker suffers spinal injury after display monitor falls on his head at Hong Kong.s Kai Tak Stadium$",
+            "啟德體育園的顯示屏幕砸中工人頭部後，工人脊椎受傷",
         ),
         (
             r"^Some rides at AIA Carnival not available after late shipments delay safety tests$",

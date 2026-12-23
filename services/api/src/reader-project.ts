@@ -41,6 +41,8 @@ export function buildReaderSources(
       name: override?.name ?? source.name,
       type: override?.type ?? source.type,
       language: source.language,
+      group: source.group,
+      countSeparately: source.countSeparately,
       homepage: source.homepage,
       enabled: override?.enabled ?? true,
       last_fetch_success_at: useFeed ? recorded.success : (extra?.last_fetch_success_at ?? null),
@@ -74,6 +76,7 @@ export function projectEventList(
         seen: detail.seen,
         total: detail.total,
         independent_seen: detail.independent_seen,
+        media_outlets: detail.media_outlets,
         by_type: detail.by_type,
         headline_count: detail.headlines.length,
         headlines: headlines.slice(0, READER_PREVIEW_HEADLINE_LIMIT).map((item) => ({
@@ -201,6 +204,7 @@ export function projectEventDetail(
     headlines,
     coverage,
     ...counts,
+    media_outlets: mediaOutletCount(headlines, sources),
   };
 }
 
@@ -308,7 +312,7 @@ export function readerListScore(mediaOutlets: number, publishedAt: string | null
  */
 export function mediaOutletCount(
   headlines: readonly { source_id: string; source_type: string }[],
-  sources: readonly Source[],
+  sources: readonly { id: string; type: string; group?: string; countSeparately?: boolean }[],
 ): number {
   const byId = new Map(sources.map((source) => [source.id, source]));
   const keys = new Set<string>();
@@ -363,6 +367,7 @@ function countCoverage(rows: readonly ReaderCoverageRow[]): ReaderCoverageCounts
     seen,
     total: rows.length,
     independent_seen: independentSeen,
+    media_outlets: 0,
     by_type: byType,
   };
 }

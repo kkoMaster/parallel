@@ -25,6 +25,8 @@ export type ReaderSource = {
   name: LocaleText;
   type: SourceType;
   language?: SourceLanguage;
+  group?: string;
+  countSeparately?: boolean;
   homepage: string;
   /** Included in the coverage denominator when true. */
   enabled: boolean;
@@ -97,6 +99,11 @@ export type ReaderCoverageCounts = {
   total: number;
   /** Enabled independent-media sources with status `seen`. */
   independent_seen: number;
+  /**
+   * Media outlets on this event. The same group counts once.
+   * Government releases and aggregators do not count.
+   */
+  media_outlets: number;
   by_type: Record<SourceType, { seen: number; total: number }>;
 };
 

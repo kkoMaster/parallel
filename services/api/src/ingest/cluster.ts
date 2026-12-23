@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { titleOverlap } from "./text";
+import { sameStadiumDisplayIncident, titleOverlap } from "./text";
 import { canonicalUrl } from "./url";
 
 export type FeedItem = {
@@ -79,7 +79,7 @@ function clusterItems(items: FeedItem[], windowHours: number): FeedItem[][] {
       if (!group || !withinWindow(group, item, windowMs)) continue;
       let score = 0;
       for (const member of group) {
-        score = Math.max(score, titleOverlap(member.title, item.title));
+        score = Math.max(score, titleOverlap(member.title, item.title), sameStadiumDisplayIncident(member.title, item.title) ? 3 : 0);
       }
       if (score > bestScore) {
         bestScore = score;

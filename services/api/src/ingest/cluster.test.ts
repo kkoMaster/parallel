@@ -115,6 +115,13 @@ describe("title overlap", () => {
     );
     assert.equal(
       titleOverlap(
+        "深水埗商店涉賣未經註冊藥劑製品 兩人被捕",
+        "衞生署搜屯門藥房發現多種疑未註冊藥劑製品包括抗肥胖症針劑",
+      ),
+      0,
+    );
+    assert.equal(
+      titleOverlap(
         "Doctor warns of rising flu threat in cold weather",
         "Hong Kong cancels cold weather warning but Christmas weekend chill is on the way",
       ),

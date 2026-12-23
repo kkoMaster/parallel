@@ -38,6 +38,21 @@ describe("reader brief", () => {
     assert.equal(finishExcerpt("大學決定增設評估。港大發言人表示，大"), "大學決定增設評估。");
   });
 
+  it("drops an unfinished trailing clause instead of cutting a word", () => {
+    assert.equal(
+      finishExcerpt("入境處預計，聖誕節及元旦假期有約1038萬人次出入境，當中超過880萬人次經陸"),
+      "入境處預計，聖誕節及元旦假期有約1038萬人次出入境",
+    );
+  });
+
+  it("does not use a bare personal name as the short account", () => {
+    const brief = readerBrief([
+      source("hkfp", "Abby Choi murder: All 3 former in-laws lodge appeals against convictions", "Anthony Kwong Kong-kit"),
+      source("scmp", "Third Kwong appeals Abby Choi murder conviction after father and brother", "The third member of a family convicted."),
+    ]);
+    assert.equal(brief.text.includes("Anthony Kwong"), false);
+  });
+
   it("joins two received sentences and does not add a third", () => {
     assert.equal(
       firstSentence(      "香港大學決定臨時增設網上評估。其後再公布細節。第三句不應加入。"),

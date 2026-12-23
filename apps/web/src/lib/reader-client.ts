@@ -208,6 +208,7 @@ function isEventCore(value: Record<string, unknown>): boolean {
     isCount(value.seen) &&
     isCount(value.total) &&
     isCount(value.independent_seen) &&
+    isCount(value.media_outlets) &&
     isByType(value.by_type) &&
     (value.latest_published_at === null || typeof value.latest_published_at === "string")
   );

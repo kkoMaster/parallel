@@ -29,16 +29,17 @@ export function readerBrief(items: readonly BriefSource[]): ReaderBrief {
     const distinct = new Set(excerpts.map((item) => item.text));
     if (distinct.size === 1) {
       const first = excerpts[0]!;
+      const lead = stubAccount(first.text) || nameOnly(first.text) ? leadFrom(headlinesFrom(items)) : { text: first.text, language: first.language };
       return {
         basis: "excerpts",
-        text: first.text,
-        language: first.language,
+        text: lead.text,
+        language: lead.language,
         zh_translation: null,
         accounts: excerpts,
         highlights: [],
       };
     }
-    const lead = leadFrom(excerpts);
+    const lead = leadFrom(excerpts, headlinesFrom(items));
     return { basis: "differ", text: lead.text, language: lead.language, zh_translation: null, accounts: excerpts, highlights: [] };
   }
 
@@ -53,12 +54,47 @@ export function readerBrief(items: readonly BriefSource[]): ReaderBrief {
   return { basis: "headlines", text: lead.text, language: lead.language, zh_translation: null, accounts: headlines, highlights: [] };
 }
 
+function headlinesFrom(items: readonly BriefSource[]): ReaderBriefAccount[] {
+  return items.flatMap((item) => {
+    const text = usable(item.headline);
+    return text ? [account(item, text)] : [];
+  });
+}
+
 /** Use one received sentence as the short account. Do not blend differing outlets. */
-function leadFrom(accounts: readonly ReaderBriefAccount[]): { text: string; language: SourceLanguage | null } {
-  const chinese = accounts.filter((item) => item.language === "zh-Hant" && item.text.trim());
-  const pool = chinese.length > 0 ? chinese : accounts.filter((item) => item.text.trim());
+function leadFrom(
+  accounts: readonly ReaderBriefAccount[],
+  fallback: readonly ReaderBriefAccount[] = [],
+): { text: string; language: SourceLanguage | null } {
+  const usableAccounts = accounts.filter((item) => item.text.trim() && !nameOnly(item.text) && !stubAccount(item.text));
+  const chinese = usableAccounts.filter((item) => item.language === "zh-Hant");
+  const pool = chinese.length > 0 ? chinese : usableAccounts;
+  const complete = pool.filter((item) => /[。！？.!?]$/.test(item.text.trim()));
+  const rankedPool = complete.length > 0 ? complete : pool;
+  if (rankedPool.length === 0 && fallback.length > 0) return headlineLead(fallback);
+  const chosen = [...rankedPool].sort((a, b) => a.text.length - b.text.length || a.source_id.localeCompare(b.source_id))[0];
+  if ((!chosen || stubAccount(chosen.text)) && fallback.length > 0) return headlineLead(fallback);
+  return { text: chosen?.text ?? "", language: chosen?.language ?? null };
+}
+
+function headlineLead(accounts: readonly ReaderBriefAccount[]): { text: string; language: SourceLanguage | null } {
+  const usableAccounts = accounts.filter((item) => item.text.trim() && !nameOnly(item.text));
+  const chinese = usableAccounts.filter((item) => item.language === "zh-Hant");
+  const pool = chinese.length > 0 ? chinese : usableAccounts;
   const chosen = [...pool].sort((a, b) => a.text.length - b.text.length || a.source_id.localeCompare(b.source_id))[0];
   return { text: chosen?.text ?? "", language: chosen?.language ?? null };
+}
+
+function stubAccount(text: string): boolean {
+  const clean = text.trim();
+  if (/公布$|表示$|指出$/.test(clean)) return true;
+  if (/[。！？.!?]$/.test(clean)) return false;
+  return /[A-Za-z]/.test(clean) || clean.length < 28;
+}
+
+function nameOnly(text: string): boolean {
+  const clean = text.trim();
+  return /^[A-Z][A-Za-z'’-]+(?:\s+[A-Z][A-Za-z'’-]+){1,4}$/.test(clean);
 }
 
 function account(item: BriefSource, text: string): ReaderBriefAccount {
@@ -98,6 +134,7 @@ export function firstSentence(text: string): string {
 function stripBoilerplate(text: string): string {
   return text
     .replace(/^【[^】]{1,16}】\s*/, "")
+    .replace(/^下稿代[^：:]{1,24}發出[：:]\s*/, "")
     .replace(/\s*編輯[：:]\s*\S+\s*$/u, "")
     .trim();
 }
@@ -115,7 +152,11 @@ function trimSentence(sentence: string, max: number): string {
     const at = slice.lastIndexOf(mark);
     if (at > cut) cut = at + mark.length;
   }
-  const trimmed = (cut >= 24 ? slice.slice(0, cut) : slice).trim();
+  let trimmed = (cut >= 24 ? slice.slice(0, cut) : slice).trim();
+  if (cut < 24 && /[A-Za-z]/.test(sentence)) {
+    const space = slice.lastIndexOf(" ");
+    if (space >= 24) trimmed = slice.slice(0, space).trim();
+  }
   return trimmed.replace(/[，、,]\s*$/u, "");
 }
 
@@ -138,7 +179,10 @@ export function finishExcerpt(text: string): string {
       width = mark.length;
     }
   }
-  return cut >= 8 ? text.slice(0, cut + width).trim() : text;
+  if (cut >= 8) return text.slice(0, cut + width).trim();
+  const comma = Math.max(text.lastIndexOf("，"), text.lastIndexOf(", "));
+  if (comma >= 16) return text.slice(0, comma).trim();
+  return text;
 }
 
 /** Keep the opening of a received line. Cut on a sentence end when one is near the limit. */

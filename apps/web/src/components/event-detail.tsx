@@ -66,11 +66,11 @@ export function EventDetail() {
           </span>
           <span className="text-sm text-muted-foreground">
             {lang === "zhHant"
-              ? `其中獨立媒體 ${event.independent_seen}`
-              : `including ${event.independent_seen} from independent media`}
+              ? `媒體 ${event.media_outlets} 間`
+              : `${event.media_outlets} media outlets`}
           </span>
         </p>
-        <p className="sr-only">{c.seenLine(event.seen, event.total, event.independent_seen)}</p>
+        <p className="sr-only">{c.seenLine(event.seen, event.total, event.media_outlets)}</p>
         <div className="hidden sm:block">
           <CoverageMarks counts={event} lang={lang} />
         </div>

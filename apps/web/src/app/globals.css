@@ -365,6 +365,12 @@ body {
   font-size: 0.98rem;
   line-height: 1.7;
   color: #314652;
+  text-wrap: pretty;
+  line-break: strict;
+}
+
+.keep-tail {
+  white-space: nowrap;
 }
 
 .card-account .brief-translation-label {
@@ -618,6 +624,8 @@ body {
 .brief-account-text {
   font-size: 1.12rem;
   line-height: 1.7;
+  text-wrap: pretty;
+  line-break: strict;
 }
 
 .brief-translation-label {
@@ -1105,6 +1113,8 @@ body {
   font-family: var(--font-serif);
   font-size: 1.05rem;
   line-height: 1.55;
+  text-wrap: pretty;
+  line-break: strict;
 }
 
 .reader-details {

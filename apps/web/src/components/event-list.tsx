@@ -9,6 +9,7 @@ import { CoverageMarks } from "@/components/coverage-marks";
 import { SourceTypeBadge } from "@/components/source-type-badge";
 import { HongKongTime } from "@/components/hong-kong-time";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/reader-state";
+import { KeptTail } from "@/components/kept-tail";
 import { leadHeadline } from "@/lib/lead-headline";
 import { copy, textOf } from "@/lib/reader-copy";
 import { isEventList, type ReaderEventList } from "@/lib/reader-client";
@@ -168,7 +169,7 @@ function CardAccount({
   return (
     <p className="card-account" lang="zh-Hant">
       {brief.language === "en" ? <span className="brief-translation-label">{c.translationLabel}</span> : null}
-      {text}
+      <KeptTail text={text} />
     </p>
   );
 }

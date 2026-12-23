@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { FoldText } from "@/components/fold-text";
+import { KeptTail } from "@/components/kept-tail";
 import { HongKongTime } from "@/components/hong-kong-time";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/reader-state";
 import { copy, type Lang } from "@/lib/reader-copy";
@@ -123,7 +124,7 @@ function FollowAccount({ thread, lang }: { thread: ReaderFollowSummary; lang: La
   return (
     <p className="card-account" lang="zh-Hant">
       {thread.latest_account_language === "en" ? <span className="brief-translation-label">{c.translationLabel}</span> : null}
-      {shortFollowAccount(text)}
+      <KeptTail text={shortFollowAccount(text)} />
     </p>
   );
 }

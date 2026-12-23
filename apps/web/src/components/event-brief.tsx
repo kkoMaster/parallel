@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReaderBrief } from "@parallel/shared";
+import { KeptTail } from "@/components/kept-tail";
 import { FoldText } from "@/components/fold-text";
 import { HighlightedText } from "@/components/highlighted-text";
 import { copy, textOf, type Copy, type Lang } from "@/lib/reader-copy";
@@ -94,7 +95,9 @@ function BriefLine({
             <p className="brief-translation-label">{c.translationLabel}</p>
             {translation ? (
               <p className="claim-quote brief-account-text">
-                <span lang="zh-Hant">{translation}</span>
+                <span lang="zh-Hant">
+                  <KeptTail text={translation} />
+                </span>
               </p>
             ) : (
               <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
@@ -122,7 +125,7 @@ function BriefLine({
   }
   return (
     <p className="claim-quote brief-account-text">
-      <HighlightedText text={text} phrases={highlights} />
+      {highlights.length === 0 ? <KeptTail text={text} /> : <HighlightedText text={text} phrases={highlights} />}
     </p>
   );
 }

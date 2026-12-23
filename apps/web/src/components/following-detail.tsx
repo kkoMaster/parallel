@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { FoldText } from "@/components/fold-text";
+import { KeptTail } from "@/components/kept-tail";
 import { SourceTypeBadge } from "@/components/source-type-badge";
 import { HongKongTime } from "@/components/hong-kong-time";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/reader-state";
@@ -88,7 +89,7 @@ function FollowDetailAccount({
   return (
     <p className="card-account" lang="zh-Hant">
       {thread.latest_account_language === "en" ? <span className="brief-translation-label">{c.translationLabel}</span> : null}
-      {text}
+      <KeptTail text={text} />
     </p>
   );
 }

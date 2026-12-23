@@ -171,6 +171,12 @@ def polish(source: str, translated: str) -> str:
         .replace(":", "：")
         .replace(";", "；")
     )
+    if re.search(r"sham shui po", source, re.I):
+        text = text.replace("沙姆水泊", "深水埗").replace("沙姆水埗", "深水埗")
+    if re.search(r"knifepoint|knife robbery", source, re.I):
+        text = text.replace("刀口搶劫", "持刀搶劫").replace("用刀搶劫", "持刀搶劫")
+    if re.search(r"^Man arrested\b", source) and text.startswith("人因"):
+        text = "一名男子" + text[1:]
     if re.search(r"\bJohn Lee\b", source):
         text = text.replace("李約翰", "李家超")
     if re.search(r"duty visit", source, re.I):
@@ -196,6 +202,14 @@ def patterned(source: str) -> str | None:
         (
             r"^Most complaints on private elderly homes over fees$",
             "私營安老院的投訴大多涉及收費",
+        ),
+        (
+            r"^Man arrested over jewellery shop knife robbery$",
+            "一名男子因珠寶店持刀搶劫案被捕",
+        ),
+        (
+            r"^Man arrested after knifepoint robbery at Hong Kong jewellery shop$",
+            "一名男子在香港珠寶店持刀搶劫後被捕",
         ),
         (
             r"^The Consumer Council on Monday said that most complaints regarding private Residential Care Homes for the Elderly, or RCHEs, are about fees or charges\.$",

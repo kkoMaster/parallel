@@ -47,7 +47,7 @@ function mergedRanges(text: string, phrases: readonly string[]): { start: number
   const merged: { start: number; end: number }[] = [];
   for (const range of ranges) {
     const last = merged[merged.length - 1];
-    if (last && range.start <= last.end) last.end = Math.max(last.end, range.end);
+    if (last && range.start < last.end) last.end = Math.max(last.end, range.end);
     else merged.push({ ...range });
   }
   return merged;

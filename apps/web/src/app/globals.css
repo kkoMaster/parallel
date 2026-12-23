@@ -884,6 +884,18 @@ body {
     width: 100%;
   }
 
+  .site-nav {
+    width: 100%;
+  }
+
+  .nav-chip {
+    padding: 0 0.35rem;
+  }
+
+  .site-nav a {
+    letter-spacing: 0;
+  }
+
   .brand-logo {
     width: 2.7rem;
     height: 2.7rem;

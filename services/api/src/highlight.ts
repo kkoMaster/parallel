@@ -151,7 +151,20 @@ function phrasesIn(text: string, texts: readonly string[], index: number): strin
       : others.every((other) => !appears(other, token));
     if (missing && contains(text, token)) phrases.push(cleanPhrase(completePhrase(text, token, others)));
   }
-  return preferLonger(phrases.filter((phrase) => isClaimPhrase(phrase) && phrase.length >= 2));
+  return preferLonger(repairCompounds(text, phrases, others).filter((phrase) => isClaimPhrase(phrase) && phrase.length >= 2));
+}
+
+/** Restore a compound the segmenter split, such as 承辦商工人. */
+function repairCompounds(text: string, phrases: string[], others: readonly string[]): string[] {
+  const compounds = ["承辦商工人"];
+  let next = [...phrases];
+  for (const compound of compounds) {
+    if (!contains(text, compound) || !others.every((other) => !appears(other, compound))) continue;
+    if (!next.some((phrase) => compound.includes(phrase))) continue;
+    next = next.filter((phrase) => !compound.includes(phrase));
+    next.push(compound);
+  }
+  return next;
 }
 
 function cleanPhrase(phrase: string): string {
@@ -181,12 +194,6 @@ function distinctiveWords(text: string, texts: readonly string[], index: number)
   const segmenter = new Intl.Segmenter("zh-Hant", { granularity: "word" });
   const parts = [...segmenter.segment(text)];
   const phrases: string[] = [];
-  let current = "";
-  const flush = () => {
-    const phrase = current.trim();
-    if (phrase.length >= 2 && isClaimPhrase(phrase)) phrases.push(phrase);
-    current = "";
-  };
   for (const part of parts) {
     const word = part.segment;
     const differs =
@@ -194,10 +201,8 @@ function distinctiveWords(text: string, texts: readonly string[], index: number)
       word.length >= 2 &&
       isClaimPhrase(word) &&
       others.every((other) => !appears(other, word));
-    if (differs) current += word;
-    else flush();
+    if (differs) phrases.push(word);
   }
-  flush();
   return phrases;
 }
 
@@ -205,10 +210,13 @@ function distinctiveWords(text: string, texts: readonly string[], index: number)
 function completePhrase(text: string, phrase: string, others: readonly string[]): string {
   const at = text.indexOf(phrase);
   if (at < 0) return phrase;
-  let end = at + phrase.length;
   const segmenter = new Intl.Segmenter("zh-Hant", { granularity: "word" });
+  const wholeWord = [...segmenter.segment(text)].some((part) => part.segment === phrase);
+  if (wholeWord && !/^\d/.test(phrase)) return phrase;
+  let end = at + phrase.length;
   let added = 0;
   const limit = /^\d/.test(phrase) ? 4 : 2;
+  if ([...phrase].length >= 6) return phrase;
   while (added < limit && end < text.length && /[\u4e00-\u9fff]/.test(text[end] ?? "")) {
     const next = [...segmenter.segment(text.slice(end))].find((part) => part.isWordLike);
     if (!next || next.segment.length !== 1 || /[的了被在和與及或但]/.test(next.segment)) break;
@@ -230,7 +238,11 @@ function contains(text: string, token: string): boolean {
 
 function appears(text: string, token: string): boolean {
   if (contains(text, token)) return true;
-  return ALIASES.some((group) => group.includes(token) && group.some((alias) => alias !== token && contains(text, alias)));
+  return ALIASES.some((group) => {
+    const otherHasAlias = group.some((alias) => contains(text, alias));
+    const tokenBelongs = group.some((alias) => alias === token || alias.includes(token));
+    return otherHasAlias && tokenBelongs;
+  });
 }
 
 function preferLonger(phrases: string[]): string[] {

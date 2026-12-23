@@ -38,7 +38,8 @@ export function readerBrief(items: readonly BriefSource[]): ReaderBrief {
         highlights: [],
       };
     }
-    return { basis: "differ", text: "", language: null, zh_translation: null, accounts: excerpts, highlights: [] };
+    const lead = leadFrom(excerpts);
+    return { basis: "differ", text: lead.text, language: lead.language, zh_translation: null, accounts: excerpts, highlights: [] };
   }
 
   const headlines = items.flatMap((item) => {
@@ -48,7 +49,16 @@ export function readerBrief(items: readonly BriefSource[]): ReaderBrief {
   if (headlines.length === 0) {
     return { basis: "insufficient", text: "", language: null, zh_translation: null, accounts: [], highlights: [] };
   }
-  return { basis: "headlines", text: "", language: null, zh_translation: null, accounts: headlines, highlights: [] };
+  const lead = leadFrom(headlines);
+  return { basis: "headlines", text: lead.text, language: lead.language, zh_translation: null, accounts: headlines, highlights: [] };
+}
+
+/** Use one received sentence as the short account. Do not blend differing outlets. */
+function leadFrom(accounts: readonly ReaderBriefAccount[]): { text: string; language: SourceLanguage | null } {
+  const chinese = accounts.filter((item) => item.language === "zh-Hant" && item.text.trim());
+  const pool = chinese.length > 0 ? chinese : accounts.filter((item) => item.text.trim());
+  const chosen = [...pool].sort((a, b) => a.text.length - b.text.length || a.source_id.localeCompare(b.source_id))[0];
+  return { text: chosen?.text ?? "", language: chosen?.language ?? null };
 }
 
 function account(item: BriefSource, text: string): ReaderBriefAccount {

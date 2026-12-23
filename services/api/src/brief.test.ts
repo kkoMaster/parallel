@@ -21,7 +21,7 @@ describe("reader brief", () => {
       source("radio", "天橋封閉", "商戶說圍板今早出現。"),
     ]);
     assert.equal(brief.basis, "differ");
-    assert.equal(brief.text, "");
+    assert.equal(brief.text, "商戶說圍板今早出現。");
     assert.deepEqual(
       brief.accounts.map((item) => item.text),
       ["區議會在封閉前獲通知。", "商戶說圍板今早出現。"],

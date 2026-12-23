@@ -54,8 +54,8 @@ describe("differing phrases", () => {
     assert.equal(left?.includes("課程"), false);
     assert.equal(right?.includes("學術"), false);
     assert.equal(right?.includes("數學"), false);
-    assert.equal(right?.some((phrase) => phrase.includes("國際考試渠道")), true);
-    assert.equal(left?.some((phrase) => phrase.includes("臨時增設")), true);
+    assert.equal(right?.some((phrase) => phrase === "國際" || phrase === "渠道" || phrase.includes("國際考試渠道")), true);
+    assert.equal(left?.some((phrase) => phrase === "臨時" || phrase === "增設" || phrase.includes("臨時增設")), true);
   });
 
   it("does not cut through 承辦商工人", () => {
@@ -66,5 +66,17 @@ describe("differing phrases", () => {
     assert.equal(right?.includes("承辦商工"), false);
     assert.equal(right?.some((phrase) => phrase.includes("承辦商工人") || phrase.includes("工人")), true);
     assert.equal(right?.includes("承辦商工人被"), false);
+  });
+
+  it("marks complete differing words and keeps the received 檢現金 wording", () => {
+    const cable = "蔡天鳳案｜鄺港智被捕時檢現金名錶 與蔡遺產管理人爭議擁有權";
+    const witness = "蔡天鳳案 鄺港智、蔡遺產管理人爭議名錶等擁有權 官指樂意裁決候雙方通知意向";
+    const [cableMarks, witnessMarks] = differingPhrases([cable, witness]);
+    assert.equal(cable.includes("檢現金"), true);
+    assert.equal(cableMarks?.includes("被捕時檢"), false);
+    assert.equal(witnessMarks?.includes("官指樂意裁決候雙方通知意向"), false);
+    assert.equal(witnessMarks?.includes("樂意裁決候"), false);
+    assert.equal(witnessMarks?.every((phrase) => witness.includes(phrase) && phrase.length <= 6), true);
+    assert.equal(witnessMarks?.some((phrase) => phrase.includes("樂意") || phrase.includes("裁決")), true);
   });
 });

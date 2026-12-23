@@ -119,7 +119,7 @@ function SiteNav({
   ];
 
   return (
-    <nav aria-label={label} className="site-nav flex flex-nowrap gap-x-6 gap-y-1 overflow-x-auto">
+    <nav aria-label={label} className="site-nav flex flex-wrap gap-x-3 gap-y-1">
       {links.map((link) => (
         <Link
           key={link.href}

@@ -132,7 +132,7 @@ export type ReaderBriefAccount = {
 /**
  * Short account of what the received reports say.
  * Text is clipped from a received excerpt or headline. Nothing is added.
- * `differ` means the excerpts do not say the same thing, so they stay side by side.
+ * `differ` means the excerpts do not say the same thing, so each outlet's wording stays side by side under the short account.
  */
 export type ReaderBrief = {
   basis: ReaderBriefBasis;

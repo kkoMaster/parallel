@@ -20,12 +20,12 @@ export function EventBrief({
       <p className="page-kicker">{c.summaryTitle}</p>
       <p className="event-brief-basis">{basisNote(brief, c)}</p>
       {brief.accounts.some((account) => account.highlights.length > 0) ? <p className="claim-diff-legend">{c.highlightNote}</p> : null}
-      {brief.basis === "excerpts" ? (
+      {brief.text ? (
         <BriefLine
           text={brief.text}
           language={brief.language}
           translation={brief.zh_translation}
-          highlights={brief.accounts[0]?.highlights ?? []}
+          highlights={brief.accounts.find((account) => account.text === brief.text)?.highlights ?? brief.accounts[0]?.highlights ?? []}
           copy={c}
           lang={lang}
         />

@@ -23,7 +23,7 @@ const serif = Noto_Serif_TC({
 export const metadata: Metadata = {
   title: "並報 Parallel",
   description:
-    "We are students from tertiary institutions. Parallel places original headlines side by side so readers can observe the news more carefully. 我們是來自大專院校的學生。並報把同一的新聞事件原本標題並排呈現，幫助讀者更容易，更仔細地觀察報章們想帶給讀者什麼的新聞內容。並把讀者帶回文章的主旨。",
+    "We are students from tertiary institutions. Parallel places the original headlines of the same news event side by side, helping readers observe more easily and more carefully what news content the newspapers mean to give readers. It also brings readers back to the main point of the article. 我們是來自大專院校的學生。並報把同一的新聞事件原本標題並排呈現，幫助讀者更容易，更仔細地觀察報章們想帶給讀者什麼的新聞內容。並把讀者帶回文章的主旨。",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

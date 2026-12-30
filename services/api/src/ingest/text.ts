@@ -267,6 +267,8 @@ const WEAK_EN = new Set([
   "warning",
   "traffic",
   "killed",
+  "personal",
+  "information",
 ]);
 
 function longestCjkRun(left: string, right: string): number {

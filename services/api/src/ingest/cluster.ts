@@ -11,6 +11,8 @@ export type FeedItem = {
   /** Cleaned description, summary, or content snippet. Empty when the feed had none. */
   summary: string;
   publishedAt: string;
+  /** True when the public page gave a date and no clock time. */
+  dateOnly?: boolean;
   /** When this instance first stored the item. */
   receivedAt?: string;
 };

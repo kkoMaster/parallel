@@ -47,7 +47,26 @@ export function parseFeedXml(xml: string, baseUrl?: string): ParsedFeed {
 export function toIso(raw: string): string | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
+  const local = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/);
+  if (local) {
+    return hongKongIso(local[1]!, local[2]!, local[3]!, local[4]!, local[5]!, local[6] ?? "00");
+  }
   const time = Date.parse(trimmed);
+  if (Number.isNaN(time)) return null;
+  return new Date(time).toISOString();
+}
+
+/** A Hong Kong clock time with no zone, stored as UTC. */
+export function hongKongIso(
+  year: string,
+  month: string,
+  day: string,
+  hour = "00",
+  minute = "00",
+  second = "00",
+): string | null {
+  const stamp = `${year}-${month}-${day}T${hour.padStart(2, "0")}:${minute.padStart(2, "0")}:${second.padStart(2, "0")}+08:00`;
+  const time = Date.parse(stamp);
   if (Number.isNaN(time)) return null;
   return new Date(time).toISOString();
 }

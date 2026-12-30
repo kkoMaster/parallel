@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import type { SourceLanguage, SourceType } from "@parallel/shared";
 import type { FeedSourceConfig } from "./config";
+import { LISTING_SUPPLY } from "./listings";
 import { resolveRepoPath } from "./paths";
 import { assertHttpUrl } from "./url";
 
@@ -142,6 +143,7 @@ function readEditorialSource(value: unknown, label: string): FeedSourceConfig | 
     language: readLanguage(record.language, `${label}.language`),
     homepage,
     feeds,
+    pages: HOLD_INGEST.has(id) ? [] : [...(LISTING_SUPPLY[id] ?? [])],
     group,
     countSeparately: false,
     countInHeat: record.count_in_heat !== false,

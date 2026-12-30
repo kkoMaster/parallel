@@ -11,9 +11,10 @@ export type FeedPlan = {
   skipped: { url: string; reason: string }[];
 };
 
-export function partitionFeeds(source: { homepage: string; feeds: string[] }): FeedPlan {
+export function partitionFeeds(source: { homepage: string; feeds: string[]; pages?: string[] }): FeedPlan {
+  const pages = source.pages ?? [];
   const touchesRthk = [source.homepage, ...source.feeds].some(isRthkHost);
-  if (!touchesRthk) return { poll: [...source.feeds], skipped: [] };
+  if (!touchesRthk) return { poll: [...source.feeds, ...pages], skipped: [] };
   const poll: string[] = [];
   const skipped: { url: string; reason: string }[] = [];
   for (const url of source.feeds) {

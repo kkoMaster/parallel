@@ -35,6 +35,9 @@ describe("docs/sources.yaml", () => {
     assert.equal(sources.some((source) => source.id === "hkex"), false);
     assert.deepEqual(sources.find((source) => source.id === "oriental-daily")?.feeds, []);
     assert.deepEqual(sources.find((source) => source.id === "hket")?.feeds, []);
+    assert.equal((sources.find((source) => source.id === "police")?.pages ?? []).length, 1);
+    assert.equal((sources.find((source) => source.id === "the-standard")?.pages ?? []).length, 0);
+    assert.equal((sources.find((source) => source.id === "hket")?.pages ?? []).length, 0);
     assert.deepEqual(sources.find((source) => source.id === "mingpao")?.feeds, [
       "https://news.mingpao.com/rss/ins/s00001.xml",
     ]);

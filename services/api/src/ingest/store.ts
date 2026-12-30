@@ -12,6 +12,8 @@ export type StoredItem = {
   /** Cleaned feed summary. Missing on stores written before summaries existed. */
   summary?: string;
   publishedAt: string;
+  /** True when the public page gave a date and no clock time. */
+  dateOnly?: boolean;
   /** When this instance first stored the item. Missing on older stores. */
   receivedAt?: string;
 };

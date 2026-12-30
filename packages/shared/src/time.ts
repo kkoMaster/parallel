@@ -2,6 +2,18 @@ export type ReaderLang = "zhHant" | "en";
 
 const HONG_KONG = "Asia/Hong_Kong";
 
+/** Hong Kong calendar date, used when the source published a date and no clock time. */
+export function formatHongKongDate(iso: string, lang: ReaderLang): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat(lang === "zhHant" ? "zh-Hant-HK" : "en-GB", {
+    year: "numeric",
+    month: lang === "zhHant" ? "long" : "short",
+    day: "numeric",
+    timeZone: HONG_KONG,
+  }).format(date);
+}
+
 /** Absolute Hong Kong wall time. Relative wording is a separate, optional line. */
 export function formatHongKongAbsolute(iso: string, lang: ReaderLang): string {
   const date = new Date(iso);

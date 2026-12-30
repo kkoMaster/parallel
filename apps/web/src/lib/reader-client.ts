@@ -230,7 +230,8 @@ function isPreview(value: unknown): boolean {
     Array.isArray(value.highlights) &&
     value.highlights.every((phrase) => typeof phrase === "string") &&
     typeof value.url === "string" &&
-    typeof value.published_at === "string"
+    typeof value.published_at === "string" &&
+    (value.published_date_only === undefined || typeof value.published_date_only === "boolean")
   );
 }
 

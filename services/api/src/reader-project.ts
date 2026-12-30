@@ -133,6 +133,7 @@ export function projectEventDetail(
           highlights: [],
           url: item.url,
           published_at: item.publishedAt,
+          published_date_only: item.publishedDateOnly === true,
           discovered_at: item.receivedAt ?? discovered[item.sourceId] ?? null,
         },
       ];

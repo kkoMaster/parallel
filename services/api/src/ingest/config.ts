@@ -18,6 +18,8 @@ export type FeedSourceConfig = {
   homepage: string;
   /** Public RSS/Atom URLs. Empty when the outlet has no public feed; it still stays in the catalog. */
   feeds: string[];
+  /** Public listing pages or public JSON lists used when no RSS is recorded. */
+  pages?: string[];
   group?: string;
   countSeparately: boolean;
   countInHeat?: boolean;
@@ -160,6 +162,7 @@ function readSource(value: unknown, label: string): FeedSourceConfig {
     language,
     homepage,
     feeds: readFeeds(record, label),
+    pages: readPages(record, label),
     group,
     countSeparately: readBool(record.countSeparately, false, `${label}.countSeparately`),
     countInHeat: readBool(record.countInHeat, type !== "aggregator", `${label}.countInHeat`),
@@ -180,6 +183,18 @@ function readFeeds(record: Record<string, unknown>, label: string): string[] {
     assertHttpUrl(url, `${label} feed`);
     if (!unique.includes(url)) unique.push(url);
   }
+  return unique;
+}
+
+function readPages(record: Record<string, unknown>, label: string): string[] | undefined {
+  if (record.pages === undefined) return undefined;
+  const list = asArray(record.pages, `${label}.pages`);
+  const unique: string[] = [];
+  list.forEach((entry, index) => {
+    const url = requiredString(entry, `${label}.pages[${index}]`);
+    assertHttpUrl(url, `${label}.pages[${index}]`);
+    if (!unique.includes(url)) unique.push(url);
+  });
   return unique;
 }
 

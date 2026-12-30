@@ -230,7 +230,7 @@ function HeadlineRow({
         <EnglishSummary item={item} copy={c} showAbsence />
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
           <span>
-            {c.columnPublished} <HongKongTime iso={item.published_at} lang={lang} />
+            {c.columnPublished} <HongKongTime iso={item.published_at} lang={lang} dateOnly={item.published_date_only === true} />
           </span>
           <span>
             {c.columnDiscovered}{" "}

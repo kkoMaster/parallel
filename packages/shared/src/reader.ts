@@ -59,6 +59,8 @@ export type ReaderHeadlinePreview = {
   highlights: string[];
   url: string;
   published_at: string;
+  /** True when the source published a date and no clock time. */
+  published_date_only?: boolean;
 };
 
 /** Filtered advertorial. Headline and link only. Not part of the public event list. */

@@ -131,6 +131,8 @@ export type CoverageItem = {
   excerpt: LocaleText;
   url: string;
   publishedAt: string;
+  /** True when the public page gave a date and no clock time. */
+  publishedDateOnly?: boolean;
   /** When this instance first stored the item. Omitted when unknown. */
   receivedAt?: string;
 };
@@ -273,5 +275,5 @@ export type {
   ReaderHeadlinePreview,
   ReaderSource,
 } from "./reader";
-export { formatHongKongAbsolute, formatHongKongRelative } from "./time";
+export { formatHongKongAbsolute, formatHongKongDate, formatHongKongRelative } from "./time";
 export type { ReaderLang } from "./time";

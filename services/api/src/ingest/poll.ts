@@ -1,5 +1,6 @@
 import type { IngestConfig } from "./config";
 import { parseFeedXml } from "./feed-xml";
+import { looksLikeChallenge, parseListing } from "./listings";
 import { partitionFeeds } from "./rthk";
 import { failureDelayMs, successDelayMs } from "./schedule";
 import { cleanSummary, plainFragment, truncateChars } from "./text";
@@ -22,8 +23,9 @@ export type PollResult = {
 };
 
 /**
- * Fetch configured public feeds. One failure is recorded and skipped.
- * This does not fetch HTML pages and does not try a second URL.
+ * Fetch configured public feeds and recorded public listing pages.
+ * One failure is recorded and skipped. A listing is read only when that
+ * URL is recorded for the source. HTTP 403 and challenge pages are not bypassed.
  */
 export async function pollFeeds(input: {
   config: IngestConfig;
@@ -59,7 +61,8 @@ export async function pollFeeds(input: {
           store.feeds[key] = record;
           return;
         }
-        store.feeds[key] = await pollOne(url, record, input.config, input.now, fetchImpl);
+        const listing = (source.pages ?? []).includes(url);
+        store.feeds[key] = await pollOne(url, record, input.config, input.now, fetchImpl, listing ? source.id : undefined);
         polled.push(source.id);
         await writeStore();
       });
@@ -107,6 +110,7 @@ async function pollOne(
   config: IngestConfig,
   now: Date,
   fetchImpl: typeof fetch,
+  listingSourceId?: string,
 ): Promise<FeedRecord> {
   const next: FeedRecord = {
     ...record,
@@ -116,7 +120,9 @@ async function pollOne(
   };
   try {
     const headers: Record<string, string> = {
-      Accept: "application/atom+xml, application/rss+xml, application/xml, text/xml;q=0.9",
+      Accept: listingSourceId
+        ? "text/html, application/json, application/atom+xml, application/rss+xml, application/xml, text/xml;q=0.9"
+        : "application/atom+xml, application/rss+xml, application/xml, text/xml;q=0.9",
       "User-Agent": config.poll.userAgent,
     };
     if (record.etag) headers["If-None-Match"] = record.etag;
@@ -138,6 +144,28 @@ async function pollOne(
     }
     const body = await readCapped(response, MAX_BYTES);
     const contentType = response.headers.get("content-type") ?? "";
+    if (listingSourceId) {
+      if (looksLikeChallenge(response.status, body)) {
+        return fail(next, now, config, `HTTP ${response.status}`, retryAfter, response.status);
+      }
+      const incoming = parseListing(listingSourceId, body, response.url || url, now)
+        .filter((item) => item.publishedAt && isHttp(item.url))
+        .map((item) => ({
+          guid: item.guid.slice(0, 500),
+          url: item.url,
+          title: truncateChars(plainFragment(item.title, TITLE_MAX), TITLE_MAX),
+          excerpt: "",
+          summary: "",
+          publishedAt: item.publishedAt,
+          dateOnly: item.dateOnly,
+          receivedAt: now.toISOString(),
+        }));
+      if (incoming.length === 0) {
+        return fail(next, now, config, "listing page had no readable headlines with a usable time", retryAfter, response.status);
+      }
+      next.items = mergeFeedItems(record.items, incoming, config.poll.retainDays, now);
+      return succeed(next, now, config, 200);
+    }
     if (!looksLikeFeed(contentType, body)) {
       return fail(
         next,

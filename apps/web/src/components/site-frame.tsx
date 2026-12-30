@@ -39,7 +39,6 @@ export function SiteFrame({ children }: { children: ReactNode }) {
               </Link>
             </h1>
             <p className="brand-intro">{c.introLine}</p>
-            <p className="brand-volunteer">{c.volunteerLine}</p>
           </div>
           <div className="site-mast-tools">
             {mode === "unknown" ? null : (

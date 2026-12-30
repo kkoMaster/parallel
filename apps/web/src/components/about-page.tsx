@@ -92,7 +92,6 @@ export function AboutPage() {
             <p className="mt-2 text-base leading-7"><KeptTail text={c.introLine} /></p>
           </div>
         </div>
-        <p className="text-sm leading-6 text-muted-foreground">{c.volunteerLine}</p>
       </header>
       {page.sections[0] ? (
         <section className="about-vision space-y-3">

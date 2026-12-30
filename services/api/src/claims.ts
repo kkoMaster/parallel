@@ -1,4 +1,5 @@
 import type { LocaleText, ReaderClaim } from "@parallel/shared";
+import { finishExcerpt } from "./brief";
 import { materiallyDiffer, pairDiffers } from "./ingest/wording";
 
 export type ClaimSource = {
@@ -30,9 +31,14 @@ function headlineClaims(items: readonly ClaimSource[]): ReaderClaim[] {
 }
 
 function excerptClaims(items: readonly ClaimSource[]): ReaderClaim[] {
-  const usable = items.filter(
-    (item) => usableText(item.excerpt) && addsWording(item.headline, item.excerpt),
-  );
+  const usable = items.flatMap((item) => {
+    if (!usableText(item.excerpt) || !addsWording(item.headline, item.excerpt)) return [];
+    const excerpt = {
+      zhHant: finishExcerpt(item.excerpt.zhHant) || item.headline.zhHant,
+      en: finishExcerpt(item.excerpt.en) || item.headline.en,
+    };
+    return [{ ...item, excerpt }];
+  });
   return groupIfDiffer(usable, (item) => item.excerpt, "excerpt");
 }
 
@@ -56,6 +62,8 @@ function groupIfDiffer(
     id: `${prefix}-${[...group.sourceIds].sort().join("-")}`,
     text: group.text,
     source_ids: group.sourceIds,
+    zh_translation: null,
+    highlights: [],
   }));
 }
 

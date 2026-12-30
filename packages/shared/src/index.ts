@@ -55,6 +55,19 @@ export function originalText(language: SourceLanguage | undefined, text: LocaleT
   return text.zhHant === text.en ? text.en : text.zhHant;
 }
 
+/**
+ * Language of one original headline. Mixed-language outlets keep each title
+ * in the script it was published in. This does not translate.
+ */
+export function headlineLanguage(
+  sourceLanguage: SourceLanguage | undefined,
+  title: string,
+): SourceLanguage | undefined {
+  if (/\p{Script=Han}/u.test(title)) return "zh-Hant";
+  if (/[A-Za-z]/.test(title)) return "en";
+  return sourceLanguage;
+}
+
 const NOT_A_SUMMARY = new Set([
   "（這個 feed 項目沒有短摘。）",
   "這一版只並排原標題，不另寫摘要。",
@@ -88,6 +101,11 @@ export type Source = {
    */
   group?: string;
   countSeparately?: boolean;
+  /**
+   * When false, this outlet stays on the coverage list but adds nothing to
+   * the public-report activity figure. Lausan is the recorded example.
+   */
+  countInHeat?: boolean;
 };
 
 export const COVERAGE_STATES = ["seen", "not_seen", "unverified"] as const;
@@ -113,6 +131,10 @@ export type CoverageItem = {
   excerpt: LocaleText;
   url: string;
   publishedAt: string;
+  /** True when the public page gave a date and no clock time. */
+  publishedDateOnly?: boolean;
+  /** When this instance first stored the item. Omitted when unknown. */
+  receivedAt?: string;
 };
 
 export type FilterReason = "advertorial";
@@ -226,6 +248,11 @@ export const SUMMARY_MAX_CHARS = 600;
 export const TITLE_MAX_CHARS = 120;
 
 export {
+  activityWeight,
+  reportActivity,
+} from "./heat";
+export type { ActivityItem, ActivitySource } from "./heat";
+export {
   COVERAGE_STATUSES,
   READER_PREVIEW_HEADLINE_LIMIT,
 } from "./reader";
@@ -235,11 +262,18 @@ export type {
   ReaderCoverageCounts,
   ReaderCoverageRow,
   ReaderEventDetail,
+  ReaderBrief,
+  ReaderBriefAccount,
+  ReaderBriefBasis,
   ReaderEventSummary,
   ReaderFilteredItem,
+  ReaderFollowDetail,
+  ReaderFollowItem,
+  ReaderFollowReport,
+  ReaderFollowSummary,
   ReaderHeadline,
   ReaderHeadlinePreview,
   ReaderSource,
 } from "./reader";
-export { formatHongKongAbsolute, formatHongKongRelative } from "./time";
+export { formatHongKongAbsolute, formatHongKongDate, formatHongKongRelative } from "./time";
 export type { ReaderLang } from "./time";

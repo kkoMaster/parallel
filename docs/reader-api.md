@@ -40,9 +40,11 @@ These live in `services/api/src/reader-draft.ts` until a fetcher exists. They ar
 
 ## Headlines
 
-`title` is a string in `language` (`zh-Hant` or `en`). An English-language source is sent as its English headline. The reader does not send the other language as a stand-in.
+`title` is a string in `language` (`zh-Hant` or `en`). An English-language source is sent as its English headline. The reader does not replace that headline with a translation.
 
-`zh_summary` is a Traditional Chinese summary for an English-language source, copied from that item's excerpt when the text is already Chinese. It is null when there is no reliable Traditional Chinese summary. The API does not translate it. Chinese sources send null.
+`zh_summary` is a Traditional Chinese summary for an English-language source, copied from that item's excerpt when the text is already Chinese. It is null when there is no reliable Traditional Chinese summary. Chinese sources send null.
+
+`zh_translation` is a Traditional Chinese translation of an English original. It is labeled as a translation on the reader pages. It is null when the text is not English, or when the local translator cannot produce a usable translation. The translation does not replace the English original.
 
 List previews are the three latest original headlines by `published_at`. The detail table lists every seen headline, earliest first.
 
@@ -111,9 +113,11 @@ PATCH 和 DELETE 寫入 `data/reader-source-settings.json`。該檔不進 git，
 
 ## 標題
 
-`title` 是 `language`（`zh-Hant` 或 `en`）下的原標題字串。英文來源送出英文原標題。讀者介面不以另一種語言的譯文代替。
+`title` 是 `language`（`zh-Hant` 或 `en`）下的原標題字串。英文來源送出英文原標題。讀者介面不以譯文代替這則原標題。
 
-`zh_summary` 是英文來源的繁體中文摘要，只在短摘本來就是中文時，從該則短摘抄過來。沒有可靠的繁體摘要時是 null。介面不另寫譯文。中文來源送 null。
+`zh_summary` 是英文來源的繁體中文摘要，只在短摘本來就是中文時，從該則短摘抄過來。沒有可靠的繁體摘要時是 null。中文來源送 null。
+
+`zh_translation` 是英文原文的繁體中文翻譯。讀者頁會標明這是翻譯，不是來源自己的中文標題。原文不是英文，或本機翻譯做不出可用譯文時，這個欄位是 null。翻譯不會取代英文原文。
 
 列表預覽是按 `published_at` 最新的三則原標題。詳情表列出全部已見標題，由早到晚。
 

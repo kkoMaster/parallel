@@ -9,7 +9,7 @@
 在檔案管理員中雙擊 `index.html`，或於本目錄執行：
 
 ```bash
-cd /workspace/parallel-mockups
+cd docs/archive/mockups
 python3 -m http.server 8765
 ```
 
@@ -23,14 +23,14 @@ python3 -m http.server 8765
 
 | 路徑 | 用途 |
 | --- | --- |
-| `/workspace/parallel-mockups/index.html` | 事件列表（三張示例事件卡） |
-| `/workspace/parallel-mockups/detail.html` | 指定對應的詳情頁：東隧夜間維修（示例） |
-| `/workspace/parallel-mockups/detail-wind.html` | 其餘兩張卡的可點詳情頁（季候風警告，示例） |
-| `/workspace/parallel-mockups/detail-library.html` | 其餘兩張卡的可點詳情頁（圖書館延長開放，示例） |
-| `/workspace/parallel-mockups/sources.html` | 導航「來源」：七類圖例與示例信源名單 |
-| `/workspace/parallel-mockups/about.html` | 導航「關於」；軟文過濾只在此低調說明 |
-| `/workspace/parallel-mockups/styles.css` | 共用樣式 |
-| `/workspace/parallel-mockups/說明.md` | 本說明 |
+| `index.html` | 事件列表（三張示例事件卡） |
+| `detail.html` | 指定對應的詳情頁：東隧夜間維修（示例） |
+| `detail-wind.html` | 其餘兩張卡的可點詳情頁（季候風警告，示例） |
+| `detail-library.html` | 其餘兩張卡的可點詳情頁（圖書館延長開放，示例） |
+| `sources.html` | 導航「來源」：七類圖例與示例信源名單 |
+| `about.html` | 導航「關於」；軟文過濾只在此低調說明 |
+| `styles.css` | 共用樣式 |
+| `README.md` | 本說明 |
 
 任務指定的核心產出是 `index.html`、`detail.html`、`styles.css` 與本說明。另外三個 HTML 只為讓導航與另外兩張事件卡可以點進去，避免可點稿出現空白連結。
 

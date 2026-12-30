@@ -1,14 +1,23 @@
 # Parallel feed configuration.
 # 並報的 feed 設定。
 #
-# mode: sample  → serve the fictional Hilltown catalog. This is the default.
-#                 `npm run dev` does not fetch anything.
-# mode: feeds   → poll only the public RSS/Atom URLs listed under sources.
+# mode: feeds + roster: editorial
+#   → poll the default outlets and public RSS/Atom URLs recorded in docs/sources.yaml.
+#     Outlets with no recorded public supply stay in the coverage table as 無法核對.
+#     Oriental Daily and Hong Kong Economic Times stay on that list, but are not
+#     polled today: the listed Oriental Daily RSS is stale, and the listed HKET
+#     RSS returned a verification page. The API does not invent feed addresses.
+#     This is the default.
+# mode: sample
+#   → serve the fictional Hilltown catalog. Tests and a self-hosted sample can still use this.
+#     `SOURCES_FILE` can point at a sample file. Sample mode does not fetch anything.
+# mode: feeds without roster
+#   → poll only the public RSS/Atom URLs listed under sources in this file.
 #
-# Copy patterns from sources.example.yaml. Do not put article text or a real outlet roster here.
-# An outlet with no public RSS can omit `feed`; it still appears in the coverage table.
-# Restart the API after you edit it (save does not reload this file by itself).
+# Copy patterns from sources.example.yaml for a self-hosted list.
+# Do not put article text here. Restart the API after you edit this file.
 
-mode: sample
+mode: feeds
+roster: editorial
 
 sources: []

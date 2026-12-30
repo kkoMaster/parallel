@@ -1,5 +1,6 @@
 import type { IngestConfig } from "./config";
 import { parseFeedXml } from "./feed-xml";
+import { looksLikeChallenge, parseListing } from "./listings";
 import { partitionFeeds } from "./rthk";
 import { failureDelayMs, successDelayMs } from "./schedule";
 import { cleanSummary, plainFragment, truncateChars } from "./text";
@@ -22,8 +23,9 @@ export type PollResult = {
 };
 
 /**
- * Fetch configured public feeds. One failure is recorded and skipped.
- * This does not fetch HTML pages and does not try a second URL.
+ * Fetch configured public feeds and recorded public listing pages.
+ * One failure is recorded and skipped. A listing is read only when that
+ * URL is recorded for the source. HTTP 403 and challenge pages are not bypassed.
  */
 export async function pollFeeds(input: {
   config: IngestConfig;
@@ -36,6 +38,13 @@ export async function pollFeeds(input: {
   const store = input.store;
   const polled: string[] = [];
   const skipped: string[] = [];
+  const jobs: Array<() => Promise<void>> = [];
+  let writes = Promise.resolve();
+  const writeStore = async (): Promise<void> => {
+    if (!input.onStore) return;
+    writes = writes.then(() => input.onStore?.(store));
+    await writes;
+  };
   for (const source of input.config.sources) {
     const plan = partitionFeeds(source);
     for (const skip of plan.skipped) {
@@ -44,19 +53,37 @@ export async function pollFeeds(input: {
       skipped.push(source.id);
     }
     for (const url of plan.poll) {
-      const key = feedKey(source.id, url);
-      const record = store.feeds[key] ?? emptyRecord();
-      if (record.nextAttemptAt && Date.parse(record.nextAttemptAt) > input.now.getTime()) {
-        skipped.push(source.id);
-        store.feeds[key] = record;
-        continue;
-      }
-      store.feeds[key] = await pollOne(url, record, input.config, input.now, fetchImpl);
-      polled.push(source.id);
-      if (input.onStore) await input.onStore(store);
+      jobs.push(async () => {
+        const key = feedKey(source.id, url);
+        const record = store.feeds[key] ?? emptyRecord();
+        if (record.nextAttemptAt && Date.parse(record.nextAttemptAt) > input.now.getTime()) {
+          skipped.push(source.id);
+          store.feeds[key] = record;
+          return;
+        }
+        const listing = (source.pages ?? []).includes(url);
+        store.feeds[key] = await pollOne(url, record, input.config, input.now, fetchImpl, listing ? source.id : undefined);
+        polled.push(source.id);
+        await writeStore();
+      });
     }
   }
+  await runPool(jobs, 4);
   return { store, polled, skipped };
+}
+
+async function runPool(jobs: Array<() => Promise<void>>, limit: number): Promise<void> {
+  let next = 0;
+  async function worker(): Promise<void> {
+    while (next < jobs.length) {
+      const index = next;
+      next += 1;
+      const job = jobs[index];
+      if (job) await job();
+    }
+  }
+  const workers = Array.from({ length: Math.min(limit, jobs.length) }, () => worker());
+  await Promise.all(workers);
 }
 
 function skippedRecord(
@@ -83,6 +110,7 @@ async function pollOne(
   config: IngestConfig,
   now: Date,
   fetchImpl: typeof fetch,
+  listingSourceId?: string,
 ): Promise<FeedRecord> {
   const next: FeedRecord = {
     ...record,
@@ -92,7 +120,9 @@ async function pollOne(
   };
   try {
     const headers: Record<string, string> = {
-      Accept: "application/atom+xml, application/rss+xml, application/xml, text/xml;q=0.9",
+      Accept: listingSourceId
+        ? "text/html, application/json, application/atom+xml, application/rss+xml, application/xml, text/xml;q=0.9"
+        : "application/atom+xml, application/rss+xml, application/xml, text/xml;q=0.9",
       "User-Agent": config.poll.userAgent,
     };
     if (record.etag) headers["If-None-Match"] = record.etag;
@@ -114,6 +144,28 @@ async function pollOne(
     }
     const body = await readCapped(response, MAX_BYTES);
     const contentType = response.headers.get("content-type") ?? "";
+    if (listingSourceId) {
+      if (looksLikeChallenge(response.status, body)) {
+        return fail(next, now, config, `HTTP ${response.status}`, retryAfter, response.status);
+      }
+      const incoming = parseListing(listingSourceId, body, response.url || url, now)
+        .filter((item) => item.publishedAt && isHttp(item.url))
+        .map((item) => ({
+          guid: item.guid.slice(0, 500),
+          url: item.url,
+          title: truncateChars(plainFragment(item.title, TITLE_MAX), TITLE_MAX),
+          excerpt: "",
+          summary: "",
+          publishedAt: item.publishedAt,
+          dateOnly: item.dateOnly,
+          receivedAt: now.toISOString(),
+        }));
+      if (incoming.length === 0) {
+        return fail(next, now, config, "listing page had no readable headlines with a usable time", retryAfter, response.status);
+      }
+      next.items = mergeFeedItems(record.items, incoming, config.poll.retainDays, now);
+      return succeed(next, now, config, 200);
+    }
     if (!looksLikeFeed(contentType, body)) {
       return fail(
         next,
@@ -124,7 +176,7 @@ async function pollOne(
         response.status,
       );
     }
-    const parsed = parseFeedXml(body);
+    const parsed = parseFeedXml(body, response.url || url);
     if (parsed.kind === "unknown") {
       return fail(
         next,
@@ -136,6 +188,7 @@ async function pollOne(
       );
     }
     const incoming = parsed.items
+      .filter((item) => item.publishedAt)
       .map((item) => sealItem(item, now))
       .filter((item) => isHttp(item.url));
     next.items = mergeFeedItems(record.items, incoming, config.poll.retainDays, now);
@@ -201,7 +254,8 @@ function sealItem(
     title: truncateChars(plainFragment(item.title, TITLE_MAX), TITLE_MAX),
     excerpt: plainFragment(item.excerpt),
     summary: cleanSummary(item.summary),
-    publishedAt: item.publishedAt ?? now.toISOString(),
+    publishedAt: item.publishedAt ?? "",
+    receivedAt: now.toISOString(),
   };
 }
 

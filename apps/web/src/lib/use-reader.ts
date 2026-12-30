@@ -12,8 +12,11 @@ export function useReader<T>(
   path: string | null,
   guard: (value: unknown) => value is T,
   attempt: number,
+  initialData?: T,
 ): LoadState<T> {
-  const [state, setState] = useState<LoadState<T>>({ status: "loading" });
+  const [state, setState] = useState<LoadState<T>>(
+    initialData ? { status: "ready", data: initialData } : { status: "loading" },
+  );
 
   useEffect(() => {
     if (!path) return;
@@ -22,7 +25,7 @@ export function useReader<T>(
     const controller = new AbortController();
 
     async function load() {
-      setState({ status: "loading" });
+      setState((current) => (current.status === "ready" ? current : { status: "loading" }));
       for (let tryIndex = 0; tryIndex < 4; tryIndex += 1) {
         try {
           const response = await fetch(requestPath, {

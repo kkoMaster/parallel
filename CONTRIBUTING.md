@@ -17,7 +17,7 @@ npm install
 npm run dev
 ```
 
-The sample page is http://127.0.0.1:4318.
+The reader page is http://127.0.0.1:4318.
 
 ### Branches and review
 
@@ -41,13 +41,13 @@ Use the Source Control panel in VS Code or Cursor if you prefer it to the git CL
 | Change | Place |
 | --- | --- |
 | Sample sources, headlines, excerpts, links | `services/api/src/catalog.ts` |
-| Operator RSS/Atom config (not a real roster) | `sources.yaml`, with `sources.example.yaml` as the shape |
+| Operator RSS/Atom config | `sources.yaml`. Default `roster: editorial` reads `docs/sources.yaml`. `sources.example.yaml` is a fictional self-host shape |
 | Rules the catalog must follow | `services/api/src/invariants.ts` |
 | Shared types, heat counting | `packages/shared/src/index.ts` |
 | HTTP API | `services/api/src/index.ts` |
 | Page layout and copy | `apps/web/src/components/`, `apps/web/src/lib/copy.ts` |
 
-Put a new source adapter behind `CatalogAdapter` in `packages/shared`. Keep `StaticCatalogAdapter` working so `npm run dev` still shows the sample when `sources.yaml` is `mode: sample`.
+Put a new source adapter behind `CatalogAdapter` in `packages/shared`. Keep `StaticCatalogAdapter` working so `mode: sample` still shows the fictional sample. The committed default is `mode: feeds` with `roster: editorial`.
 
 ### Catalog rules
 
@@ -87,7 +87,7 @@ npm install
 npm run dev
 ```
 
-樣本頁是 http://127.0.0.1:4318。
+讀者頁是 http://127.0.0.1:4318。
 
 ### 分支和審閱
 
@@ -111,13 +111,13 @@ npm run lint
 | 改什麼 | 放哪 |
 | --- | --- |
 | 樣本來源、標題、短摘、連結 | `services/api/src/catalog.ts` |
-| 自架者的 RSS／Atom 設定（不是真實名單） | `sources.yaml`，格式見 `sources.example.yaml` |
+| 自架者的 RSS／Atom 設定 | `sources.yaml`。預設 `roster: editorial` 讀 `docs/sources.yaml`。`sources.example.yaml` 是虛構的自架格式 |
 | 目錄必須遵守的規則 | `services/api/src/invariants.ts` |
 | 共用型別、熱度計算 | `packages/shared/src/index.ts` |
 | HTTP API | `services/api/src/index.ts` |
 | 頁面版面和文案 | `apps/web/src/components/`、`apps/web/src/lib/copy.ts` |
 
-新的來源接頭實作 `packages/shared` 裡的 `CatalogAdapter`。請維持 `StaticCatalogAdapter` 可用，讓 `sources.yaml` 在 `mode: sample` 時，`npm run dev` 仍然看得到樣本。
+新的來源接頭實作 `packages/shared` 裡的 `CatalogAdapter`。請維持 `StaticCatalogAdapter` 可用，讓 `mode: sample` 仍然看得到虛構樣本。庫裡的預設是 `mode: feeds` 且 `roster: editorial`。
 
 ### 目錄規則
 

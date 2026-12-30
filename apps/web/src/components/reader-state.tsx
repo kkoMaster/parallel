@@ -11,6 +11,7 @@ export function LoadingBlock({ label }: { label: string }) {
       <p className="text-sm text-muted-foreground">{label}</p>
       <Skeleton className="h-16" />
       <Skeleton className="h-40" />
+      <Skeleton className="h-40" />
     </div>
   );
 }

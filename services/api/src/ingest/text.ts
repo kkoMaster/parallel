@@ -9,6 +9,8 @@ const EN_STOP = new Set([
   "were",
   "will",
   "after",
+  "hong",
+  "kong",
   "before",
   "today",
   "tomorrow",
@@ -131,11 +133,17 @@ export function decodeEntities(value: string): string {
     .replace(/&apos;/g, "'")
     .replace(/&#(\d+);/g, (_match, digits: string) => fromCodePoint(Number(digits)))
     .replace(/&#x([0-9a-f]+);/gi, (_match, hex: string) => fromCodePoint(Number.parseInt(hex, 16)))
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&ensp;/gi, " ")
+    .replace(/&emsp;/gi, " ")
     .replace(/&amp;/g, "&");
 }
 
 export function plainFragment(value: string, max = EXCERPT_MAX_CHARS): string {
-  const plain = stripHtml(decodeEntities(value)).replace(/\s+/g, " ").trim();
+  const plain = stripHtml(decodeEntities(value))
+    .replace(/[\u200b\u200c\u200d\ufeff]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   return truncateChars(plain, max);
 }
 
@@ -153,7 +161,10 @@ const TRAILING_BOILERPLATE = [
  * Returns "" when nothing usable remains. Does not write a replacement sentence.
  */
 export function cleanSummary(value: string, max = SUMMARY_MAX_CHARS): string {
-  let plain = stripHtml(decodeEntities(value)).replace(/\s+/g, " ").trim();
+  let plain = stripHtml(decodeEntities(value))
+    .replace(/[\u200b\u200c\u200d\ufeff]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   for (const pattern of TRAILING_BOILERPLATE) plain = plain.replace(pattern, "").trim();
   plain = plain.replace(/https?:\/\/\S+/g, " ").replace(/\s+/g, " ").trim();
   const letters = [...plain].filter((char) => /[\p{L}\p{N}]/u.test(char)).length;
@@ -169,7 +180,113 @@ export function titleOverlap(left: string, right: string): number {
   for (const token of a) {
     if (b.has(token)) shared += 1;
   }
-  return shared >= 2 ? shared : 0;
+  const leftCjk = (left.match(/[\u3400-\u9fff]/g) ?? []).length;
+  const rightCjk = (right.match(/[\u3400-\u9fff]/g) ?? []).length;
+  if (districtConflict(left, right)) return 0;
+  const bothCjk = leftCjk >= 4 && rightCjk >= 4;
+  if (bothCjk) {
+    const run = longestCjkRun(left, right);
+    if (shared < 4 || run < 5) return 0;
+    // A shared outlet or court phrase such as 華爾街日報 or 終極上訴 is not enough on its own.
+    if (run < 6 && shared < 7) return 0;
+    return shared;
+  }
+  if (shared < 2) return 0;
+  if (shared >= 3) return shared;
+  const pair = [...a].filter((token) => b.has(token));
+  const distinctive = pair.filter((token) => token.length >= 7 && !WEAK_EN.has(token));
+  return distinctive.length >= 1 && pair.every((token) => !WEAK_EN.has(token)) ? shared : 0;
+}
+
+const DISTRICTS = [
+  "中西區",
+  "灣仔",
+  "東區",
+  "南區",
+  "油尖旺",
+  "深水埗",
+  "九龍城",
+  "黃大仙",
+  "觀塘",
+  "葵青",
+  "荃灣",
+  "屯門",
+  "元朗",
+  "北區",
+  "大埔",
+  "沙田",
+  "西貢",
+  "離島",
+  "銅鑼灣",
+  "旺角",
+  "尖沙咀",
+  "中環",
+  "啟德",
+  "大嶼山",
+  "東涌",
+];
+
+function districtsIn(title: string): Set<string> {
+  return new Set(DISTRICTS.filter((name) => title.includes(name)));
+}
+
+/** Two titles that name different districts are not the same event. */
+function districtConflict(left: string, right: string): boolean {
+  const a = districtsIn(left);
+  const b = districtsIn(right);
+  if (a.size === 0 || b.size === 0) return false;
+  for (const name of a) {
+    if (b.has(name)) return false;
+  }
+  return true;
+}
+
+/** Same falling-display injury, even when one headline is Chinese and the other is English. */
+export function sameStadiumDisplayIncident(left: string, right: string): boolean {
+  const stadium = (title: string) => /啟德|kai tak/i.test(title);
+  const display = (title: string) => /屏幕|電視|display|monitor|\bTV\b/i.test(title);
+  const worker = (title: string) => /工人|員工|worker/i.test(title);
+  return stadium(left) && stadium(right) && display(left) && display(right) && worker(left) && worker(right);
+}
+
+const WEAK_EN = new Set([
+  "china",
+  "chinese",
+  "ties",
+  "talks",
+  "temperatures",
+  "temperature",
+  "plunge",
+  "plunged",
+  "surge",
+  "again",
+  "amid",
+  "injured",
+  "accident",
+  "weather",
+  "warning",
+  "traffic",
+  "killed",
+]);
+
+function longestCjkRun(left: string, right: string): number {
+  const a = Array.from(left.normalize("NFKC"));
+  const b = Array.from(right.normalize("NFKC"));
+  let best = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    for (let j = 0; j < b.length; j += 1) {
+      let length = 0;
+      while (
+        a[i + length] &&
+        a[i + length] === b[j + length] &&
+        /[\u3400-\u9fff]/.test(a[i + length] ?? "")
+      ) {
+        length += 1;
+      }
+      if (length > best) best = length;
+    }
+  }
+  return best;
 }
 
 export function tokenSet(value: string): Set<string> {

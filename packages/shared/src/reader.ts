@@ -25,6 +25,8 @@ export type ReaderSource = {
   name: LocaleText;
   type: SourceType;
   language?: SourceLanguage;
+  group?: string;
+  countSeparately?: boolean;
   homepage: string;
   /** Included in the coverage denominator when true. */
   enabled: boolean;
@@ -47,8 +49,18 @@ export type ReaderHeadlinePreview = {
    * Never a generated translation. Chinese sources leave this null.
    */
   zh_summary: string | null;
+  /**
+   * Traditional Chinese translation of an English original title.
+   * Null when the title is not English, or when the local translator could not translate it.
+   * This is not the outlet's own Chinese headline.
+   */
+  zh_translation: string | null;
+  /** Phrases in `title` that another received headline for this event does not use. */
+  highlights: string[];
   url: string;
   published_at: string;
+  /** True when the source published a date and no clock time. */
+  published_date_only?: boolean;
 };
 
 /** Filtered advertorial. Headline and link only. Not part of the public event list. */
@@ -59,6 +71,7 @@ export type ReaderFilteredItem = {
   name: LocaleText;
   title: string;
   language?: SourceLanguage;
+  zh_translation: string | null;
   url: string;
   published_at: string;
   reason: "advertorial";
@@ -88,6 +101,11 @@ export type ReaderCoverageCounts = {
   total: number;
   /** Enabled independent-media sources with status `seen`. */
   independent_seen: number;
+  /**
+   * Media outlets on this event. The same group counts once.
+   * Government releases and aggregators do not count.
+   */
+  media_outlets: number;
   by_type: Record<SourceType, { seen: number; total: number }>;
 };
 
@@ -100,6 +118,38 @@ export type ReaderClaim = {
   id: string;
   text: LocaleText;
   source_ids: string[];
+  /** Translation of English claim wording. Null when the wording is not English or could not be translated. */
+  zh_translation: string | null;
+  /** Phrases in this claim's original wording that another claim does not use. */
+  highlights: string[];
+};
+
+export type ReaderBriefBasis = "excerpts" | "headlines" | "differ" | "insufficient";
+
+/** One received line used in a brief. The text is copied, not rewritten. */
+export type ReaderBriefAccount = {
+  source_id: string;
+  name: LocaleText;
+  url: string;
+  text: string;
+  language: SourceLanguage;
+  /** Machine translation when `text` is English. Null otherwise. */
+  zh_translation: string | null;
+  highlights: string[];
+};
+
+/**
+ * Short account of what the received reports say.
+ * Text is clipped from a received excerpt or headline. Nothing is added.
+ * `differ` means the excerpts do not say the same thing, so each outlet's wording stays side by side under the short account.
+ */
+export type ReaderBrief = {
+  basis: ReaderBriefBasis;
+  text: string;
+  language: SourceLanguage | null;
+  zh_translation: string | null;
+  accounts: ReaderBriefAccount[];
+  highlights: string[];
 };
 
 export type ReaderEventSummary = ReaderCoverageCounts & {
@@ -108,6 +158,57 @@ export type ReaderEventSummary = ReaderCoverageCounts & {
   /** Full set of seen headlines. `headlines` is only the preview. */
   headline_count: number;
   headlines: ReaderHeadlinePreview[];
+  brief: ReaderBrief;
+};
+
+export type ReaderFollowItem = {
+  event_id: string;
+  source_id: string;
+  source_type: SourceType;
+  name: LocaleText;
+  title: string;
+  language?: SourceLanguage;
+  excerpt: string;
+  zh_translation: string | null;
+  excerpt_zh_translation: string | null;
+  url: string;
+  published_at: string;
+};
+
+export type ReaderFollowSummary = {
+  id: string;
+  status: "following" | "concluded";
+  latest_published_at: string | null;
+  /** Latest original headline. Not a site-written title. */
+  latest_title: string;
+  latest_language?: SourceLanguage;
+  latest_zh_translation: string | null;
+  /** Short received account from the latest excerpt. Empty when no usable excerpt was received. */
+  latest_account: string;
+  latest_account_language?: SourceLanguage;
+  latest_account_zh_translation: string | null;
+  item_count: number;
+  source_count: number;
+  /**
+   * Public-report activity from independent sources on the recorded list.
+   * Not a social-platform discussion count.
+   */
+  activity: number;
+  event_ids: string[];
+};
+
+export type ReaderFollowReport = {
+  status: "waiting" | "ready" | "insufficient";
+  timeline: ReaderFollowItem[];
+  later: ReaderFollowItem[];
+  claims: ReaderClaim[];
+};
+
+export type ReaderFollowDetail = ReaderFollowSummary & {
+  timeline: ReaderFollowItem[];
+  coverage: ReaderCoverageRow[];
+  claims: ReaderClaim[];
+  report: ReaderFollowReport;
 };
 
 export type ReaderEventDetail = ReaderCoverageCounts & {
@@ -118,6 +219,9 @@ export type ReaderEventDetail = ReaderCoverageCounts & {
    * Both strings empty means there is no single usable summary to show.
    */
   summary: LocaleText;
+  /** Translation of an English summary. Null when the summary is not English or could not be translated. */
+  summary_zh_translation: string | null;
+  brief: ReaderBrief;
   claims: ReaderClaim[];
   headlines: ReaderHeadline[];
   coverage: ReaderCoverageRow[];

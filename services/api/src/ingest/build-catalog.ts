@@ -50,6 +50,8 @@ function toCoverage(item: FeedItem): CoverageItem {
     excerpt: excerptText(item.excerpt),
     url: item.url,
     publishedAt: item.publishedAt,
+    publishedDateOnly: item.dateOnly,
+    receivedAt: item.receivedAt,
   };
 }
 
@@ -82,9 +84,11 @@ function toSource(source: FeedSourceConfig): Source {
     id: source.id,
     name: source.name,
     type: source.type,
+    language: source.language,
     homepage: source.homepage,
     group: source.group,
     countSeparately: source.countSeparately || undefined,
+    countInHeat: source.countInHeat ?? source.type !== "aggregator",
   };
 }
 

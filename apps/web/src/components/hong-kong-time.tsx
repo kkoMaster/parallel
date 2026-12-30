@@ -1,18 +1,20 @@
 "use client";
 
-import { formatHongKongAbsolute, formatHongKongRelative, type ReaderLang } from "@parallel/shared";
+import { formatHongKongAbsolute, formatHongKongDate, formatHongKongRelative, type ReaderLang } from "@parallel/shared";
 
 export function HongKongTime({
   iso,
   lang,
   withRelative = false,
+  dateOnly = false,
 }: {
   iso: string;
   lang: ReaderLang;
   withRelative?: boolean;
+  dateOnly?: boolean;
 }) {
-  const absolute = formatHongKongAbsolute(iso, lang);
-  const relative = withRelative ? formatHongKongRelative(iso, lang, new Date()) : null;
+  const absolute = dateOnly ? formatHongKongDate(iso, lang) : formatHongKongAbsolute(iso, lang);
+  const relative = withRelative && !dateOnly ? formatHongKongRelative(iso, lang, new Date()) : null;
 
   return (
     <time dateTime={iso}>

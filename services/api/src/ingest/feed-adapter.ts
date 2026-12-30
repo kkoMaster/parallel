@@ -17,6 +17,7 @@ export class FeedCatalogAdapter implements ServingAdapter {
   private stopped = false;
   private running = false;
   private buildError: string | undefined;
+  private firstPoll: Promise<void> | null = null;
 
   constructor(
     private readonly config: IngestConfig,
@@ -29,10 +30,12 @@ export class FeedCatalogAdapter implements ServingAdapter {
   }
 
   async load(): Promise<Catalog> {
+    await this.ensureFirstPoll();
     return this.publish("public");
   }
 
   async review(): Promise<Catalog> {
+    await this.ensureFirstPoll();
     return this.publish("review");
   }
 
@@ -65,10 +68,14 @@ export class FeedCatalogAdapter implements ServingAdapter {
         this.timer = setTimeout(run, this.config.poll.tickMs);
       });
     };
-    void this.tick().finally(() => {
+    this.firstPoll = this.tick().finally(() => {
       if (this.stopped) return;
       this.timer = setTimeout(run, this.config.poll.tickMs);
     });
+  }
+
+  private async ensureFirstPoll(): Promise<void> {
+    if (this.firstPoll) await this.firstPoll;
   }
 
   stop(): void {
@@ -145,6 +152,8 @@ function itemsFromStore(store: FeedStore, sources: readonly FeedSourceConfig[]):
           excerpt: item.excerpt,
           summary: item.summary ?? "",
           publishedAt: item.publishedAt,
+          dateOnly: item.dateOnly,
+          receivedAt: item.receivedAt,
         });
       }
     }

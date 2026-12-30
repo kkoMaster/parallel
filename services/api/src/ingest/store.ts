@@ -12,6 +12,10 @@ export type StoredItem = {
   /** Cleaned feed summary. Missing on stores written before summaries existed. */
   summary?: string;
   publishedAt: string;
+  /** True when the public page gave a date and no clock time. */
+  dateOnly?: boolean;
+  /** When this instance first stored the item. Missing on older stores. */
+  receivedAt?: string;
 };
 
 export type FeedRecord = {
@@ -73,7 +77,15 @@ export function mergeFeedItems(
   for (const item of previous) byKey.set(itemKey(item), item);
   for (const item of incoming) {
     const key = itemKey(item);
-    if (!byKey.has(key)) byKey.set(key, item);
+    const previousItem = byKey.get(key);
+    if (!previousItem) {
+      byKey.set(key, item);
+      continue;
+    }
+    byKey.set(key, {
+      ...item,
+      receivedAt: previousItem.receivedAt ?? item.receivedAt,
+    });
   }
   const cutoff = now.getTime() - retainDays * 86_400_000;
   return [...byKey.values()]

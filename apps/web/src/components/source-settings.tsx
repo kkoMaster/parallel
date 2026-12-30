@@ -132,7 +132,6 @@ export function SourceSettings() {
         </Button>
         {pageMessage ? <p className="text-sm">{pageMessage}</p> : null}
       </header>
-      <OperatorFiltered lang={lang} />
       <ul className="divide-y overflow-hidden rounded-lg border border-border bg-card">
         {sources.map((source) => {
           const draft = drafts[source.id];
@@ -226,6 +225,7 @@ export function SourceSettings() {
           );
         })}
       </ul>
+      <OperatorFiltered lang={lang} />
     </section>
   );
 

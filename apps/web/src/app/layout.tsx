@@ -1,31 +1,34 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Geist } from "next/font/google";
+import { Noto_Sans_TC, Noto_Serif_TC } from "next/font/google";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
-const geist = Geist({
+const sans = Noto_Sans_TC({
   subsets: ["latin"],
-  variable: "--font-sans",
-  fallback: [
-    "PingFang TC",
-    "Noto Sans CJK TC",
-    "Noto Sans TC",
-    "Microsoft JhengHei",
-    "WenQuanYi Micro Hei",
-    "sans-serif",
-  ],
+  weight: ["400", "500", "700"],
+  variable: "--font-noto-sans",
+  display: "swap",
+  fallback: ["PingFang TC", "Noto Sans CJK TC", "Microsoft JhengHei", "WenQuanYi Micro Hei", "sans-serif"],
+});
+
+const serif = Noto_Serif_TC({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-noto-serif",
+  display: "swap",
+  fallback: ["Songti TC", "Noto Serif CJK TC", "PMingLiU", "serif"],
 });
 
 export const metadata: Metadata = {
   title: "並報 Parallel",
   description:
-    "Original headlines and this instance's coverage. Unpaid volunteer, open-source project; check the original articles. 並報（Parallel）是未付費志願、開源的新聞對照項目。請核對原文。",
+    "We are students from tertiary institutions. Parallel places original headlines side by side so readers can observe the news more carefully. 我們是來自大專院校的學生。並報把同一事件的原標題並排呈現，幫助讀者更仔細地觀察新聞，並回到原文核對。",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="zh-Hant" className={cn("h-full antialiased", "font-sans", geist.variable)}>
+    <html lang="zh-Hant" className={cn("h-full antialiased", sans.variable, serif.variable)}>
       <body className="min-h-full bg-background font-sans text-foreground">{children}</body>
     </html>
   );

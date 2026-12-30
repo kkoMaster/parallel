@@ -3,6 +3,7 @@
 import { sourceTypeLabel, type ReaderFilteredItem } from "@parallel/shared";
 import Link from "next/link";
 import { useState } from "react";
+import { FoldText } from "@/components/fold-text";
 import { HongKongTime } from "@/components/hong-kong-time";
 import { copy, textOf, type Copy, type Lang } from "@/lib/reader-copy";
 import { isFilteredList } from "@/lib/reader-client";
@@ -37,14 +38,27 @@ export function FilteredList({
             </span>
             <span>{c.advertorial}</span>
           </p>
-          <a
-            href={item.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block font-serif text-lg leading-snug underline decoration-border underline-offset-4"
-          >
-            <span lang={item.language}>{item.title}</span>
-          </a>
+          <FoldText label={item.language === "en" ? c.englishTitleLabel : c.zhOriginalLabel}>
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block font-serif text-lg leading-snug underline decoration-border underline-offset-4"
+            >
+              <span lang={item.language}>{item.title}</span>
+            </a>
+          </FoldText>
+          {item.language === "en" ? (
+            <FoldText label={c.translationLabel}>
+              {item.zh_translation ? (
+                <p>
+                  <span lang="zh-Hant">{item.zh_translation}</span>
+                </p>
+              ) : (
+                <p className="text-muted-foreground">{c.translationMissing}</p>
+              )}
+            </FoldText>
+          ) : null}
           <p className="text-muted-foreground">
             <HongKongTime iso={item.published_at} lang={lang} />
           </p>
@@ -88,11 +102,11 @@ export function AdvancedFiltered({ eventId, lang }: { eventId: string; lang: Lan
   return (
     <details
       id="advanced"
-      className="rounded-lg border border-border bg-card px-4 py-3"
+      className="reader-details"
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
       <summary className="cursor-pointer py-2 text-base font-medium">{c.filteredAdvanced}</summary>
-      <div className="space-y-2 pb-2">
+      <div className="reader-details-body space-y-2 pb-2">
         <p className="text-sm leading-6 text-muted-foreground">{c.filteredAdvancedLead}</p>
         <p className="text-sm leading-6 text-muted-foreground">{c.filteredNote}</p>
         {open && state.status === "loading" ? <p className="text-sm">{c.loading}</p> : null}

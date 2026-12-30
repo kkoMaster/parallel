@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
+import { KeptTail } from "@/components/kept-tail";
 import { copy, type Lang } from "@/lib/reader-copy";
 import { useLang } from "@/lib/use-lang";
 
@@ -84,12 +85,11 @@ export function AboutPage() {
   return (
     <article className="reader-panel about-page max-w-4xl space-y-8 px-4 py-6 sm:px-8 sm:py-8">
       <header className="space-y-3 border-b border-border pb-5">
-        <p className="page-kicker">{c.navAbout}</p>
         <div className="about-brand">
           <BrandMark />
           <div>
-            <h2 className="font-serif text-[2.1rem] tracking-tight sm:text-4xl">{page.title}</h2>
-            <p className="mt-2 text-base leading-7">{c.introLine}</p>
+            <h2 className="font-serif text-[2.1rem] font-semibold sm:text-4xl">{page.title}</h2>
+            <p className="mt-2 text-base leading-7"><KeptTail text={c.introLine} /></p>
           </div>
         </div>
         <p className="text-sm leading-6 text-muted-foreground">{c.volunteerLine}</p>
@@ -97,13 +97,13 @@ export function AboutPage() {
       {page.sections[0] ? (
         <section className="about-vision space-y-3">
           <p className="page-kicker">{page.sections[0].heading}</p>
-          <h3 className="about-vision-lead">{page.sections[0].body}</h3>
+          <h3 className="about-vision-lead"><KeptTail text={page.sections[0].body} /></h3>
         </section>
       ) : null}
       {page.sections[1] ? (
         <section className="about-who space-y-2">
           <h3 className="font-serif text-2xl">{page.sections[1].heading}</h3>
-          <p className="text-base leading-7">{page.sections[1].body}</p>
+          <p className="text-base leading-7"><KeptTail text={page.sections[1].body} /></p>
         </section>
       ) : null}
       <ol className="about-steps">
@@ -121,7 +121,7 @@ export function AboutPage() {
         {page.sections.slice(2).map((section) => (
           <section key={section.heading} className="about-card space-y-2">
             <h3 className="font-serif text-xl">{section.heading}</h3>
-            <p className="text-sm leading-7">{section.body}</p>
+            <p className="text-sm leading-7"><KeptTail text={section.body} /></p>
           </section>
         ))}
       </div>

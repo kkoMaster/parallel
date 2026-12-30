@@ -50,7 +50,7 @@ export function EventList({
     <section aria-labelledby="events-heading" className="space-y-5 sm:space-y-7">
       <header className="max-w-3xl space-y-2">
         <p className="page-kicker">{c.pageKicker}</p>
-        <h2 id="events-heading" className="font-serif text-[1.9rem] tracking-tight sm:text-[2.6rem]">
+        <h2 id="events-heading" className="font-serif text-[1.9rem] font-semibold sm:text-[2.45rem]">
           {scope === "single" ? c.singleEventsTitle : c.eventsTitle}
         </h2>
         {scope === "single" || !live ? (
@@ -106,9 +106,11 @@ export function EventList({
       {query.trim() ? (
         <div className="search-status">
           <p className="text-sm text-muted-foreground">{c.searchCount(matchedEvents(state.data.events, query).length)}</p>
-          <button type="button" className="search-clear" onClick={() => setQuery("")}>
-            {c.searchClear}
-          </button>
+          {matchedEvents(state.data.events, query).length > 0 ? (
+            <button type="button" className="search-clear" onClick={() => setQuery("")}>
+              {c.searchClear}
+            </button>
+          ) : null}
         </div>
       ) : null}
       {query.trim() && matchedEvents(state.data.events, query).length === 0 ? (
@@ -120,8 +122,8 @@ export function EventList({
         </div>
       ) : null}
       <div className="space-y-5">
-        {matchedEvents(state.data.events, query).slice(0, visibleCount).map((event, index) => (
-          <EventCard key={event.id} event={event} lang={lang} index={index} />
+        {matchedEvents(state.data.events, query).slice(0, visibleCount).map((event) => (
+          <EventCard key={event.id} event={event} lang={lang} />
         ))}
       </div>
       {visibleCount < matchedEvents(state.data.events, query).length ? (
@@ -165,6 +167,9 @@ function CardAccount({
 }) {
   const c = copy[lang];
   const text = brief.language === "en" ? brief.zh_translation : brief.text;
+  if (brief.language === "en" && !text) {
+    return <p className="card-account text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>;
+  }
   if (!text || text.trim() === lead.trim()) return null;
   return (
     <p className="card-account" lang="zh-Hant">
@@ -177,11 +182,9 @@ function CardAccount({
 function EventCard({
   event,
   lang,
-  index,
 }: {
   event: ReaderEventSummary;
   lang: "zhHant" | "en";
-  index: number;
 }) {
   const c = copy[lang];
   const extra = event.headline_count - event.headlines.length;
@@ -189,7 +192,7 @@ function EventCard({
   const leadSource = event.headlines.find((item) => item.source_id === lead?.sourceId);
 
   return (
-    <article className="event-card space-y-4" style={{ ["--stagger" as string]: String(Math.min(index, 8)) }}>
+    <article className="event-card space-y-4">
       {lead && leadSource ? (
         <div className="event-scan">
           <p className="flex flex-wrap items-center gap-2 text-sm">
@@ -203,6 +206,9 @@ function EventCard({
             </span>
           </Link>
           <CardAccount brief={event.brief} lang={lang} lead={lead.text} />
+          {lead.language === "en" && !lead.translated ? (
+            <p className="text-sm leading-6 text-muted-foreground">{c.translationMissing}</p>
+          ) : null}
           {lead.translated ? (
             <FoldText label={c.englishTitleLabel}>
               <a
@@ -211,7 +217,7 @@ function EventCard({
                 rel="noopener noreferrer"
                 className="reader-link block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
               >
-                <span lang="en" className="headline-text block font-serif leading-snug tracking-tight">
+                <span lang="en" className="headline-text block font-serif leading-snug">
                   <HighlightedText text={leadSource.title} phrases={leadSource.highlights} />
                 </span>
               </a>
@@ -229,14 +235,13 @@ function EventCard({
           <p>
             <Link href={`/events/${event.id}#headlines`} className="compare-cta">
               {c.compareAll}
-              <span aria-hidden="true">→</span>
             </Link>
           </p>
         </div>
       ) : null}
       <header className="event-meta">
         <p className="event-count">
-          <span className="text-xs font-medium tracking-[0.14em] text-muted-foreground">
+          <span className="text-xs font-medium text-muted-foreground">
             {lang === "zhHant" ? "已見" : "Seen"}
           </span>
           <span className="event-count-num tabular-nums">
@@ -249,7 +254,7 @@ function EventCard({
         </p>
         <p className="sr-only">{c.seenLine(event.seen, event.total, event.media_outlets)}</p>
         <p className="text-sm leading-6">
-          <span className="block text-xs tracking-[0.12em] text-muted-foreground">{c.latestPublished}</span>
+          <span className="block text-xs text-muted-foreground">{c.latestPublished}</span>
           {event.latest_published_at ? (
             <HongKongTime iso={event.latest_published_at} lang={lang} withRelative />
           ) : (
@@ -274,7 +279,7 @@ function EventCard({
                   rel="noopener noreferrer"
                   className="reader-link block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
-                  <span lang={item.language} className="headline-text block font-serif leading-snug tracking-tight">
+                  <span lang={item.language} className="headline-text block font-serif leading-snug">
                     <HighlightedText text={item.title} phrases={item.highlights} />
                   </span>
                 </a>
@@ -286,7 +291,7 @@ function EventCard({
                 rel="noopener noreferrer"
                 className="reader-link block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
               >
-                <span lang={item.language} className="headline-text block font-serif leading-snug tracking-tight">
+                <span lang={item.language} className="headline-text block font-serif leading-snug">
                   <HighlightedText text={item.title} phrases={item.highlights} />
                 </span>
               </a>

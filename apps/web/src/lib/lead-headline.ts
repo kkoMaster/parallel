@@ -20,11 +20,16 @@ export function leadHeadline(headlines: readonly HeadlineLike[]): LeadHeadline |
   if (chinese) {
     return { sourceId: chinese.source_id, text: chinese.title, language: "zh-Hant", translated: false };
   }
+  const translated = ordered.find((item) => item.title.trim() && item.zh_translation?.trim());
+  if (translated?.zh_translation) {
+    return {
+      sourceId: translated.source_id,
+      text: translated.zh_translation.trim(),
+      language: "zh-Hant",
+      translated: true,
+    };
+  }
   const english = ordered.find((item) => item.title.trim());
   if (!english) return null;
-  const translation = english.zh_translation?.trim();
-  if (translation) {
-    return { sourceId: english.source_id, text: translation, language: "zh-Hant", translated: true };
-  }
   return { sourceId: english.source_id, text: english.title, language: english.language === "en" ? "en" : "zh-Hant", translated: false };
 }

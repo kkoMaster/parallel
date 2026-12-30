@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Geist } from "next/font/google";
+import { Noto_Sans_TC, Noto_Serif_TC } from "next/font/google";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
-const geist = Geist({
+const sans = Noto_Sans_TC({
   subsets: ["latin"],
-  variable: "--font-sans",
-  fallback: [
-    "PingFang TC",
-    "Noto Sans CJK TC",
-    "Noto Sans TC",
-    "Microsoft JhengHei",
-    "WenQuanYi Micro Hei",
-    "sans-serif",
-  ],
+  weight: ["400", "500", "700"],
+  variable: "--font-noto-sans",
+  display: "swap",
+  fallback: ["PingFang TC", "Noto Sans CJK TC", "Microsoft JhengHei", "WenQuanYi Micro Hei", "sans-serif"],
+});
+
+const serif = Noto_Serif_TC({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-noto-serif",
+  display: "swap",
+  fallback: ["Songti TC", "Noto Serif CJK TC", "PMingLiU", "serif"],
 });
 
 export const metadata: Metadata = {
@@ -25,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="zh-Hant" className={cn("h-full antialiased", "font-sans", geist.variable)}>
+    <html lang="zh-Hant" className={cn("h-full antialiased", sans.variable, serif.variable)}>
       <body className="min-h-full bg-background font-sans text-foreground">{children}</body>
     </html>
   );

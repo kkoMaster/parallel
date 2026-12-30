@@ -79,7 +79,7 @@ export function ComparisonDesk() {
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6">
           <div>
-            <h1 className="font-serif text-4xl leading-none tracking-tight">
+            <h1 className="font-serif text-4xl leading-none">
               並報
               <span className="ml-3 align-middle font-sans text-xs font-medium tracking-[0.22em] text-muted-foreground">
                 PARALLEL

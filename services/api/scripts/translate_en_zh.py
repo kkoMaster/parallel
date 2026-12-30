@@ -76,7 +76,7 @@ def usable(source: str, translated: str) -> bool:
         return False
     if re.search(r"多過收費|如果是|啊！|啊!", text):
         return False
-    if re.search(r"真高興|申請真|受到毆打|展出監視器|旗艦賽事場的", text):
+    if re.search(r"真高興|申請真|受到毆打|展出監視器|旗艦賽事場的|你是個", text):
         return False
     if re.search(r"deliveroo", source, re.I) and "Deliveroo" not in text and "戶戶送" not in text:
         return False
@@ -179,6 +179,18 @@ def polish(source: str, translated: str) -> str:
         text = text.replace("沙姆水泊", "深水埗").replace("沙姆水埗", "深水埗")
     if re.search(r"kai tak", source, re.I):
         text = text.replace("Kai Tak", "啟德").replace("kai tak", "啟德")
+    if re.search(r"data breach", source, re.I):
+        text = (
+            text.replace("數據破損情況", "資料外洩")
+            .replace("數據破損", "資料外洩")
+            .replace("數據破壞", "資料外洩")
+            .replace("資料破壞", "資料外洩")
+            .replace("數據失竊事件", "資料外洩事件")
+            .replace("數據失竊", "資料外洩")
+            .replace("數據漏洞", "資料外洩")
+        )
+    if re.search(r"matilda", source, re.I):
+        text = text.replace("Matilda醫院", "瑪蒂爾達醫院").replace("Matilda", "瑪蒂爾達")
     if re.search(r"neurological condition", source, re.I):
         text = text.replace("神經系統狀況", "神經方面的問題").replace("神經系統疾病", "神經方面的問題")
     if re.search(r"flagship events stadium", source, re.I):
@@ -370,6 +382,30 @@ def patterned(source: str) -> str | None:
         (
             r"^Hong Kong leader John Lee Ka-chiu will travel to Beijing on Sunday for his annual trip to report on city affairs, in what will be his last duty visit to the national capital before the next chief executive election in 2027\.$",
             "李家超將於星期日前往北京，進行每年一度的述職，這將是他在2027年下屆行政長官選舉前最後一次前往首都述職。",
+        ),
+        (
+            r"^Matilda International Hospital hit by data breach affecting more than 1,100 people$",
+            "瑪蒂爾達國際醫院資料外洩，影響超過1,100人",
+        ),
+        (
+            r"^DH probes Matilda hospital data breach$",
+            "衞生署調查瑪蒂爾達醫院資料外洩",
+        ),
+        (
+            r"^Matilda hospital hit by data breach, investigation under way$",
+            "瑪蒂爾達醫院遭資料外洩，調查正在進行中",
+        ),
+        (
+            r"^The Department of Health on Tuesday said Matilda International Hospital has reported unauthorised access to some of its patients' personal data on its website\.$",
+            "衞生署星期二表示，瑪蒂爾達國際醫院報告其網站上部分病人個人資料遭未經授權取用。",
+        ),
+        (
+            r"^Hong Kong health authorities are investigating a data breach at Matilda International Hospital involving a system maintained by a third-party service provider as patients. personal details, including identity card numbers of more than 1,100 people, may have been compromised\.$",
+            "香港衞生當局正在調查瑪蒂爾達國際醫院一宗資料外洩，涉及由第三方服務供應商維護的系統，超過1,100人的病人個人資料，包括身份證號碼，可能已經外洩。",
+        ),
+        (
+            r"^A Hong Kong private hospital has been hit by a data breach affecting more than 1,100 people, including patients, sparking an investigation and marking the latest in a string of data security incidents in the city in recent weeks\.$",
+            "香港一家私家醫院遭資料外洩，影響超過1,100人，包括病人，並引起調查。這是本港近數週一連串資料保安事故中最新的一宗。",
         ),
         (
             r"^Hong Kong police probe mechanical failure, driver.s health after fatal car plunge$",

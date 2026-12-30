@@ -55,7 +55,6 @@ export function EventDetail({ initialData }: { initialData?: ReaderEventDetail }
             {c.backToEvents}
           </Link>
         </p>
-        <p className="page-kicker">{c.pageKicker}</p>
         <EventTitle event={event} lang={lang} copy={c} />
         <details className="reader-details reading-notes">
           <summary className="fold-summary">{c.readingNotes}</summary>
@@ -65,7 +64,7 @@ export function EventDetail({ initialData }: { initialData?: ReaderEventDetail }
           </div>
         </details>
         <p className="event-count">
-          <span className="text-xs font-medium tracking-[0.14em] text-muted-foreground">
+          <span className="text-xs font-medium text-muted-foreground">
             {lang === "zhHant" ? "已見" : "Seen"}
           </span>
           <span className="event-count-num tabular-nums">
@@ -136,10 +135,10 @@ function EventTitle({
   if (!lead || !headline) return null;
   return (
     <div className="event-title-block">
-      <p className="text-xs tracking-[0.12em] text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         {lead.translated ? c.translationLabel : c.eventHeadline} · {textOf(lang, headline.name)}
       </p>
-      <h2 className="event-title font-serif tracking-tight">
+      <h2 className="event-title font-serif">
         <span lang={lead.language}>{lead.text}</span>
       </h2>
       {headline.language === "en" ? (
@@ -164,8 +163,7 @@ function HeadlineTable({
 }) {
   return (
     <section aria-labelledby="headlines-heading" className="reader-panel detail-block space-y-3 px-4 py-5 sm:px-6" id="headlines">
-      <p className="page-kicker">{c.columnTitle}</p>
-      <h2 id="headlines-heading" className="font-serif text-3xl tracking-tight">
+      <h2 id="headlines-heading" className="font-serif text-3xl font-semibold">
         {c.headlinesTitle}
       </h2>
       <p className="text-sm leading-6 text-muted-foreground max-sm:sr-only">{c.headlinesNote}</p>
@@ -211,7 +209,7 @@ function HeadlineRow({
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="reader-link block font-serif text-[1.35rem] leading-snug tracking-tight underline decoration-border underline-offset-4 sm:text-[1.5rem]"
+            className="reader-link block font-serif text-[1.35rem] leading-snug underline decoration-border underline-offset-4 sm:text-[1.5rem]"
           >
             <span lang={item.language}>
               <HighlightedText text={item.title} phrases={item.highlights} />
@@ -329,7 +327,7 @@ function CoverageTable({
   return (
     <section aria-labelledby="coverage-heading" className="reader-panel detail-block space-y-3 px-4 py-5 sm:px-6">
       <p className="page-kicker">{c.columnStatus}</p>
-      <h2 id="coverage-heading" className="font-serif text-3xl tracking-tight">
+      <h2 id="coverage-heading" className="font-serif text-3xl">
         {c.coverageTitle}
       </h2>
       <p className="text-sm leading-6">{c.coverageNote(event.total)}</p>

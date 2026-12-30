@@ -31,7 +31,7 @@ export function FollowingList() {
     <section aria-labelledby="following-heading" className="space-y-6">
       <header className="max-w-3xl space-y-2">
         <p className="page-kicker">{c.navFollowing}</p>
-        <h2 id="following-heading" className="font-serif text-[2.15rem] tracking-tight sm:text-[2.6rem]">
+        <h2 id="following-heading" className="font-serif text-[2.15rem] sm:text-[2.6rem]">
           {c.followingTitle}
         </h2>
         <details className="reader-details reading-notes">
@@ -54,7 +54,7 @@ export function FollowingList() {
       </label>
       <ol className="space-y-4">
         {state.data.threads.filter((thread) => followMatches(thread, query)).map((thread) => (
-          <li key={thread.id} className="event-card space-y-3" style={{ ["--stagger" as string]: "0" }}>
+          <li key={thread.id} className="event-card space-y-3">
             <p className="flex flex-wrap items-center gap-2 text-sm">
               <span className="status-mark status-seen">
                 <span className="status-glyph" aria-hidden="true" />
@@ -65,7 +65,7 @@ export function FollowingList() {
             {thread.latest_language === "en" && thread.latest_zh_translation ? (
               <>
                 <p className="brief-translation-label">{c.translationLabel}</p>
-                <p lang="zh-Hant" className="font-serif text-[1.45rem] leading-snug tracking-tight sm:text-[1.7rem]">
+                <p lang="zh-Hant" className="font-serif text-[1.45rem] leading-snug sm:text-[1.7rem]">
                   {thread.latest_zh_translation}
                 </p>
                 <FoldText label={c.englishTitleLabel}>
@@ -76,12 +76,12 @@ export function FollowingList() {
               </>
             ) : thread.latest_language === "en" ? (
               <FoldText label={c.englishTitleLabel}>
-                <p lang="en" className="font-serif text-[1.45rem] leading-snug tracking-tight sm:text-[1.7rem]">
+                <p lang="en" className="font-serif text-[1.45rem] leading-snug sm:text-[1.7rem]">
                   {thread.latest_title}
                 </p>
               </FoldText>
             ) : (
-              <p lang={thread.latest_language} className="font-serif text-[1.45rem] leading-snug tracking-tight sm:text-[1.7rem]">
+              <p lang={thread.latest_language} className="font-serif text-[1.45rem] leading-snug sm:text-[1.7rem]">
                 {thread.latest_title}
               </p>
             )}
@@ -97,7 +97,6 @@ export function FollowingList() {
             <p>
               <Link href={`/following/${thread.id}`} className="compare-cta">
                 {c.openFollow}
-                <span aria-hidden="true">→</span>
               </Link>
             </p>
           </li>

@@ -46,7 +46,7 @@ export function FollowingDetail() {
         {thread.latest_language === "en" && thread.latest_zh_translation ? (
           <>
             <p className="brief-translation-label">{c.translationLabel}</p>
-            <h2 lang="zh-Hant" className="font-serif text-[1.7rem] leading-snug tracking-tight sm:text-3xl">
+            <h2 lang="zh-Hant" className="font-serif text-[1.7rem] leading-snug sm:text-3xl">
               {thread.latest_zh_translation}
             </h2>
             <FoldText label={c.englishTitleLabel}>
@@ -56,7 +56,7 @@ export function FollowingDetail() {
             </FoldText>
           </>
         ) : (
-          <h2 lang={thread.latest_language} className="font-serif text-[1.7rem] leading-snug tracking-tight sm:text-3xl">
+          <h2 lang={thread.latest_language} className="font-serif text-[1.7rem] leading-snug sm:text-3xl">
             {thread.latest_title}
           </h2>
         )}
@@ -115,7 +115,7 @@ function Timeline({
 }) {
   return (
     <section className="reader-panel detail-block space-y-3 px-4 py-5 sm:px-6">
-      <h2 className="font-serif text-3xl tracking-tight">{title}</h2>
+      <h2 className="font-serif text-3xl">{title}</h2>
       <ol className="divide-y divide-border">
         {items.map((item, index) => (
           <li key={`${item.source_id}-${item.url}`} className="grid gap-2 py-4 sm:grid-cols-[2.4rem_minmax(0,1fr)]">
@@ -157,7 +157,7 @@ function Timeline({
 function Coverage({ thread, lang, copy: c }: { thread: ReaderFollowDetail; lang: Lang; copy: Copy }) {
   return (
     <section className="reader-panel detail-block space-y-3 px-4 py-5 sm:px-6">
-      <h2 className="font-serif text-3xl tracking-tight">{c.coverageTitle}</h2>
+      <h2 className="font-serif text-3xl">{c.coverageTitle}</h2>
       <ul className="divide-y divide-border">
         {thread.coverage.map((row) => (
           <li key={row.source_id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
@@ -176,7 +176,7 @@ function Coverage({ thread, lang, copy: c }: { thread: ReaderFollowDetail; lang:
 function Claims({ thread, lang, copy: c }: { thread: ReaderFollowDetail; lang: Lang; copy: Copy }) {
   return (
     <section className="reader-panel detail-block space-y-3 px-4 py-5 sm:px-6">
-      <h2 className="font-serif text-3xl tracking-tight">{c.claimsTitle}</h2>
+      <h2 className="font-serif text-3xl">{c.claimsTitle}</h2>
       {thread.claims.length === 0 ? (
         <p className="text-sm leading-6 text-muted-foreground">{c.claimsSlot}</p>
       ) : (
@@ -375,7 +375,7 @@ function ClaimLines({
 function Report({ thread, lang, copy: c }: { thread: ReaderFollowDetail; lang: Lang; copy: Copy }) {
   return (
     <section className="reader-panel detail-block space-y-3 px-4 py-5 sm:px-6">
-      <h2 className="font-serif text-3xl tracking-tight">{c.reportTitle}</h2>
+      <h2 className="font-serif text-3xl">{c.reportTitle}</h2>
       <p className="text-sm leading-6 text-muted-foreground">{c.reportNote}</p>
       {thread.report.status === "waiting" ? <p className="text-sm leading-6">{c.reportWaiting}</p> : null}
       {thread.report.status === "insufficient" ? <p className="text-sm leading-6">{c.reportInsufficient}</p> : null}

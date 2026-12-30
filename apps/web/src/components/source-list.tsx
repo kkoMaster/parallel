@@ -23,7 +23,7 @@ export function SourceList({ initialData }: { initialData?: ReaderEventList }) {
   return (
     <section aria-labelledby="sources-heading" className="space-y-4">
       <header className="max-w-3xl space-y-2">
-        <h2 id="sources-heading" className="font-serif text-3xl tracking-tight">
+        <h2 id="sources-heading" className="font-serif text-3xl">
           {c.sourcesTitle}
         </h2>
         <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{c.sourcesNote}</p>

@@ -3,12 +3,12 @@ import { describe, it } from "node:test";
 import { isLivelihoodReport } from "./livelihood";
 
 describe("livelihood filter", () => {
-  it("keeps a clear weather report", () => {
+  it("keeps a clear Hong Kong weather report", () => {
     assert.equal(
       isLivelihoodReport({
-        title: "Typhoon warning raised as heavy rain floods low-lying roads",
+        title: "Hong Kong raises typhoon warning as heavy rain floods low-lying roads",
         excerpt: "Transport fares are unchanged while the storm passes.",
-        url: "https://example.com/weather/typhoon",
+        url: "https://example.com/hong-kong/weather/typhoon",
       }),
       true,
     );
@@ -17,7 +17,7 @@ describe("livelihood filter", () => {
   it("drops a political story even when a daily-life word appears", () => {
     assert.equal(
       isLivelihoodReport({
-        title: "Minister says hospital funding will be debated after the election",
+        title: "Minister says Hong Kong hospital funding will be debated after the election",
         excerpt: "The cabinet will vote next week.",
         url: "https://example.com/politics/hospital",
         category: "Health",
@@ -51,7 +51,7 @@ describe("livelihood filter", () => {
   it("drops a mixed livelihood and political item", () => {
     assert.equal(
       isLivelihoodReport({
-        title: "Hospital queues grow as parliament debates the health budget",
+        title: "Hong Kong hospital queues grow as parliament debates the health budget",
         excerpt: "Opposition parties criticised the minister.",
         url: "https://example.com/health/queues",
         category: "Health",
@@ -60,7 +60,7 @@ describe("livelihood filter", () => {
     );
   });
 
-  it("keeps a public-safety assault report", () => {
+  it("drops a Singapore public-safety report", () => {
     assert.equal(
       isLivelihoodReport({
         title: "Singapore charges man with assaulting elderly stall owner",
@@ -68,11 +68,11 @@ describe("livelihood filter", () => {
         url: "https://example.com/singapore/assault",
         category: "Singapore",
       }),
-      true,
+      false,
     );
   });
 
-  it("drops an explainer even when it mentions a data leak", () => {
+  it("drops an explainer even when it mentions a Hong Kong data leak", () => {
     assert.equal(
       isLivelihoodReport({
         title: "香港資料外洩事故激增，AI如何改變網絡攻擊？",
@@ -83,21 +83,65 @@ describe("livelihood filter", () => {
     );
   });
 
-  it("keeps a data-breach report when the excerpt does not contradict the title", () => {
+  it("drops a Penang data-breach report", () => {
     assert.equal(
       isLivelihoodReport({
         title: "Penang confirms data breach, shuts down affected server",
         excerpt: "A hacker claimed to have obtained more than 100,000 identity-card records.",
         url: "https://example.com/asia/penang-breach",
       }),
+      false,
+    );
+  });
+
+  it("drops a South Korea personal-information leak", () => {
+    assert.equal(
+      isLivelihoodReport({
+        title: "South Korea says 398,000 foreigners' personal information leaked in website hacks",
+        excerpt: "The authorities are fixing security flaws across immigration and border systems.",
+        url: "https://example.com/asia/korea-leak",
+      }),
+      false,
+    );
+  });
+
+  it("keeps a Hong Kong data-breach report", () => {
+    assert.equal(
+      isLivelihoodReport({
+        title: "Hong Kong confirms data breach, personal information of residents accessed",
+        excerpt: "The Hospital Authority said the affected server has been shut down.",
+        url: "https://example.com/hong-kong/data-breach",
+      }),
       true,
+    );
+  });
+
+  it("does not treat a Hong Kong dateline as a Hong Kong story", () => {
+    assert.equal(
+      isLivelihoodReport({
+        title: "Flooding hits low-lying roads after heavy rain",
+        excerpt: "HONG KONG, Dec 30 - The flooding continued on Wednesday.",
+        url: "https://example.com/asia/shoal",
+      }),
+      false,
+    );
+  });
+
+  it("drops a livelihood report whose place cannot be judged", () => {
+    assert.equal(
+      isLivelihoodReport({
+        title: "Typhoon warning raised as heavy rain floods low-lying roads",
+        excerpt: "Transport fares are unchanged while the storm passes.",
+        url: "https://example.com/weather/typhoon",
+      }),
+      false,
     );
   });
 
   it("drops a press release", () => {
     assert.equal(
       isLivelihoodReport({
-        title: "Media release: hospital opens a new clinic",
+        title: "Media release: Hong Kong hospital opens a new clinic",
         url: "https://example.com/press-release/clinic",
       }),
       false,

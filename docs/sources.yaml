@@ -541,7 +541,7 @@ sources:
     included: default
     count_in_heat: true
     supply_status: verified
-    note: 已核對亞洲新聞 RSS。供應是綜合或亞洲新聞，不是香港專屬。讀者頁只保留民生報道。與 BBC News 中文同屬一個機構，計獨立來源時合併。
+    note: 已核對亞洲新聞 RSS。供應是綜合或亞洲新聞，不是香港專屬。讀者頁只保留香港民生報道。與 BBC News 中文同屬一個機構，計獨立來源時合併。
 
   - id: bbc-news-chinese
     name: BBC News 中文
@@ -554,7 +554,7 @@ sources:
     included: default
     count_in_heat: true
     supply_status: verified
-    note: 已核對繁體中文 RSS。供應是綜合新聞，不是香港專屬。讀者頁只保留民生報道。與 BBC News 同屬一個機構，計獨立來源時合併。
+    note: 已核對繁體中文 RSS。供應是綜合新聞，不是香港專屬。讀者頁只保留香港民生報道。與 BBC News 同屬一個機構，計獨立來源時合併。
 
   - id: cna
     name: CNA
@@ -567,7 +567,7 @@ sources:
     included: default
     count_in_heat: true
     supply_status: verified
-    note: 已核對公開 RSS。供應是綜合新聞，不是香港專屬。讀者頁只保留民生報道。
+    note: 已核對公開 RSS。供應是綜合新聞，不是香港專屬。讀者頁只保留香港民生報道。
 
   - id: straits-times
     name: The Straits Times
@@ -580,7 +580,7 @@ sources:
     included: default
     count_in_heat: true
     supply_status: verified
-    note: 已核對亞洲新聞 RSS。供應是綜合或亞洲新聞，不是香港專屬。讀者頁只保留民生報道。
+    note: 已核對亞洲新聞 RSS。供應是綜合或亞洲新聞，不是香港專屬。讀者頁只保留香港民生報道。
 
   - id: bloomberg
     name: Bloomberg
@@ -593,7 +593,7 @@ sources:
     included: default
     count_in_heat: true
     supply_status: verified
-    note: 已核對公開 RSS。該地址會轉到 https://www.bloomberg.com/feeds/news.rss。供應是綜合新聞，不是香港專屬。讀者頁只保留民生報道。
+    note: 已核對公開 RSS。該地址會轉到 https://www.bloomberg.com/feeds/news.rss。供應是綜合新聞，不是香港專屬。讀者頁只保留香港民生報道。
 
   - id: reuters
     name: Reuters

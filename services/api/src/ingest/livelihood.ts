@@ -1,11 +1,12 @@
 /**
- * Keep livelihood reports from international feeds.
+ * Keep Hong Kong livelihood reports from international feeds.
  *
  * Each item is judged on its own title, excerpt, URL path, and category.
  * The title is the main evidence. The excerpt can confirm or contradict.
  * Category and URL path are helpers only, and cannot admit an item by themselves.
- * A keyword hit is not enough. Mixed livelihood and political items are left out.
- * If the item cannot be judged as livelihood, it is left out.
+ * A keyword hit is not enough. The item must be both Hong Kong-related and livelihood.
+ * Mixed livelihood and political items are left out.
+ * If the item cannot be judged as Hong Kong livelihood, it is left out.
  */
 
 const PRESS_RELEASE = /press[- ]release|media release|新聞稿|新聞發布/i;
@@ -16,6 +17,14 @@ const POLITICAL_OR_SENSITIVE =
 const EXPLAINER_OR_FEATURE = /^(how|why|watch:|analysis:)|如何|為何|為什麼|回顧/i;
 
 const MARKET_OR_INVESTMENT = /\b(stocks?|shares|investors?|investments?|markets? wrap|dollar|rand|gold)\b|投資|股市|匯率/i;
+
+const HONG_KONG =
+  /\bhong[- ]?kong\b|香港|港鐵|\bMTR\b|九龍|新界|港島|kowloon|new territories|lantau|大嶼山|hospital authority|醫院管理局|housing authority|房屋委員會|房屋署/i;
+
+const OTHER_PLACE =
+  /\b(south korea|korea|singapore|penang|malaysia|japan|mainland china|taiwan|thailand|vietnam|indonesia|india|australia|mongolia|bangladesh|myanmar|philippines|cambodia|pakistan|cuba|russia|ukraine|united states)\b|韓國|南韓|新加坡|檳城|檳榔嶼|馬來西亞|日本|台灣|臺灣|泰國|越南|印尼|印度|澳洲|蒙古|孟加拉|緬甸|菲律賓|巴基斯坦|古巴|俄羅斯|烏克蘭|美國/i;
+
+const HONG_KONG_PATH = /\/(hong[-_]?kong|hongkong|hk)(\/|$)/i;
 
 const LIVELIHOOD_TOPICS: Array<{ id: string; pattern: RegExp }> = [
   {
@@ -69,6 +78,7 @@ export function isLivelihoodReport(item: {
   if (/\b(struggling|scrambles for cash|financial crisis)\b/i.test(title)) return false;
   if (POLITICAL_OR_SENSITIVE.test(title) || POLITICAL_OR_SENSITIVE.test(excerpt)) return false;
   if (POLITICAL_OR_SENSITIVE.test(category) || POLITICAL_OR_SENSITIVE.test(path)) return false;
+  if (!isHongKongReport(title, excerpt, path, category)) return false;
 
   const titleTopics = topicsIn(title);
   if (titleTopics.size === 0) return false;
@@ -83,6 +93,23 @@ export function isLivelihoodReport(item: {
   }
 
   return titleTopics.size > 0;
+}
+
+function isHongKongReport(title: string, excerpt: string, path: string, category: string): boolean {
+  const titleHongKong = HONG_KONG.test(title);
+  const titleOtherPlace = OTHER_PLACE.test(title);
+  if (titleOtherPlace && !titleHongKong) return false;
+  if (titleHongKong) return true;
+
+  // A wire dateline such as "HONG KONG, Dec 30" is not enough on its own.
+  const excerptWithoutDateline = excerpt.replace(/^\s*hong[- ]?kong,\s*[a-z]{3,9}\.?\s*\d{1,2}\s*[-–—]\s*/i, "");
+  const excerptHongKong = HONG_KONG.test(excerptWithoutDateline);
+  const excerptOtherPlace = OTHER_PLACE.test(excerptWithoutDateline);
+  if (excerptOtherPlace) return false;
+
+  const pathHongKong = HONG_KONG_PATH.test(path);
+  const categoryHongKong = /hong[- ]?kong|香港/i.test(category);
+  return excerptHongKong || pathHongKong || categoryHongKong;
 }
 
 function topicsIn(text: string): Set<string> {

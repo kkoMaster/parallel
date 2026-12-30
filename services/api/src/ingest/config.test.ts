@@ -12,7 +12,7 @@ describe("sources.yaml", () => {
     assert.equal(parsed.roster, "editorial");
     assert.deepEqual(parsed.sources, []);
     const config = resolveIngestConfig(parsed);
-    assert.equal(config.sources.length, 29);
+    assert.equal(config.sources.length, 34);
     assert.equal(config.sources.some((source) => source.id === "rthk"), true);
     assert.equal(config.sources.some((source) => source.id === "hkma"), false);
     const police = config.sources.find((source) => source.id === "police");

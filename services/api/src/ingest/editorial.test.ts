@@ -8,7 +8,12 @@ import { repoRoot } from "./paths";
 describe("docs/sources.yaml", () => {
   it("maps only default outlets and keeps missing feeds empty", () => {
     const sources = parseEditorialSources(readFileSync(join(repoRoot(), "docs/sources.yaml"), "utf8"));
-    assert.equal(sources.length, 29);
+    assert.equal(sources.length, 34);
+    assert.equal(sources.find((source) => source.id === "bbc-news")?.type, "international_media");
+    assert.equal(sources.find((source) => source.id === "bbc-news")?.group, "bbc");
+    assert.equal(sources.find((source) => source.id === "bbc-news-chinese")?.group, "bbc");
+    assert.equal(sources.some((source) => source.id === "reuters"), false);
+    assert.equal(sources.some((source) => source.id === "cnn"), false);
     assert.equal(sources.some((source) => source.id === "lausan"), false);
     assert.equal(sources.some((source) => source.id === "yahoo-news-hk"), false);
     const feeds = sources.flatMap((source) => source.feeds);

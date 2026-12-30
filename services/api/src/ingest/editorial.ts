@@ -21,6 +21,7 @@ const TYPE_MAP: Record<string, SourceType> = {
   digital_news_platform: "digital_news_platform",
   independent: "independent_media",
   independent_media: "independent_media",
+  international_media: "international_media",
   aggregator: "aggregator",
 };
 
@@ -55,6 +56,11 @@ const ENGLISH_NAMES: Record<string, string> = {
   "tvb-news": "TVB News",
   "now-news": "Now News",
   crhk: "Commercial Radio Hong Kong",
+  "bbc-news": "BBC News",
+  "bbc-news-chinese": "BBC News Chinese",
+  cna: "CNA",
+  "straits-times": "The Straits Times",
+  bloomberg: "Bloomberg",
 };
 
 /**
@@ -92,6 +98,10 @@ const GROUP_IDS: Record<string, string> = {
   電視廣播有限公司: "tvb",
   電訊盈科: "pccw",
   商業電台: "crhk",
+  BBC: "bbc",
+  CNA: "cna",
+  "The Straits Times": "straits-times",
+  Bloomberg: "bloomberg",
 };
 
 export function loadEditorialSources(file = "docs/sources.yaml"): FeedSourceConfig[] {

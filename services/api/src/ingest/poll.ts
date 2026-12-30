@@ -245,6 +245,7 @@ function sealItem(
     excerpt: string;
     summary: string;
     publishedAt: string | null;
+    category?: string;
   },
   now: Date,
 ): StoredItem {
@@ -255,6 +256,7 @@ function sealItem(
     excerpt: plainFragment(item.excerpt),
     summary: cleanSummary(item.summary),
     publishedAt: item.publishedAt ?? "",
+    category: item.category,
     receivedAt: now.toISOString(),
   };
 }

@@ -14,6 +14,8 @@ export type StoredItem = {
   publishedAt: string;
   /** True when the public page gave a date and no clock time. */
   dateOnly?: boolean;
+  /** Feed category. Missing when the feed had none. */
+  category?: string;
   /** When this instance first stored the item. Missing on older stores. */
   receivedAt?: string;
 };

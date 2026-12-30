@@ -115,7 +115,7 @@ flowchart LR
 
 ### 來源類型和熱度
 
-七種，各自計數：
+八種，各自計數：
 
 - `government` 政府機關
 - `public_broadcaster` 公共廣播
@@ -123,6 +123,7 @@ flowchart LR
 - `newspaper` 報紙
 - `digital_news_platform` 數碼新聞平台
 - `independent_media` 獨立媒體
+- `international_media` 國際媒體
 - `aggregator` 轉載／聚合
 
 熱度由 `heatByType` 現算，不另外存。這是分類型的次數，不是排序，也不是熱點榜。一題裡每個來源只計一次。`sources.yaml` 裡同一 `group` 的來源預設合起來只計一次，除非該來源設了 `countSeparately`。政府稿只加在 `government`。這些數字不合成一個總分。

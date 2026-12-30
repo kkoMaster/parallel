@@ -153,6 +153,7 @@ function itemsFromStore(store: FeedStore, sources: readonly FeedSourceConfig[]):
           summary: item.summary ?? "",
           publishedAt: item.publishedAt,
           dateOnly: item.dateOnly,
+          category: item.category,
           receivedAt: item.receivedAt,
         });
       }

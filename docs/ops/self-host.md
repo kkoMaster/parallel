@@ -75,7 +75,7 @@ docker compose -f docs/ops/drafts/docker-compose.yml up --build
 
 預設 `sources.yaml` 是 `mode: feeds` 且 `roster: editorial`，會輪詢 `docs/sources.yaml` 裡預設出口已記錄的公開 RSS 或 Atom。要改回虛構樣本，把 `mode` 設成 `sample`。自行架設自己的 feed 時，格式見 `sources.example.yaml`，並刪去 `roster: editorial`。
 
-每個來源需要：`id`、繁體中文與英文名稱、七種類型之一（`government`、`public_broadcaster`、`commercial_broadcaster`、`newspaper`、`digital_news_platform`、`independent_media`、`aggregator`）、首頁網址。每則報道需要：該來源的原標題、短摘、原文連結、發稿時間。不要把正文貼進倉庫。
+每個來源需要：`id`、繁體中文與英文名稱、已列出類型之一（`government`、`public_broadcaster`、`commercial_broadcaster`、`newspaper`、`digital_news_platform`、`independent_media`、`international_media`、`aggregator`）、首頁網址。每則報道需要：該來源的原標題、短摘、原文連結、發稿時間。不要把正文貼進倉庫。
 
 公開目錄把每個已設定的來源標成已見、未見或無法核對。未見只適用於已成功核對、且這題沒有報道的來源，不表示該來源沒有採訪。沒有接入的來源不應出現。失敗、略過或尚未輪詢的來源是無法核對，不是未見。沒有公開 RSS 的來源仍留在表上。
 

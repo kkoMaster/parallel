@@ -50,7 +50,7 @@ List previews are the three latest original headlines by `published_at`. The det
 
 ## Coverage
 
-`by_type` always has the seven catalog keys: `government`, `public_broadcaster`, `commercial_broadcaster`, `newspaper`, `digital_news_platform`, `independent_media`, `aggregator`.
+`by_type` always has the catalog keys: `government`, `public_broadcaster`, `commercial_broadcaster`, `newspaper`, `digital_news_platform`, `independent_media`, `international_media`, `aggregator`.
 
 Each row status is the catalog state: `seen`, `not_seen`, or `unverified`. In sample mode every configured source counts as checked, so a missing item is `not_seen`. In feeds mode a failed, skipped, or not-yet-polled feed is `unverified`, never `not_seen`.
 
@@ -63,9 +63,9 @@ Each row status is the catalog state: `seen`, `not_seen`, or `unverified`. In sa
 
 ## Settings patch
 
-Accepted fields: `name` (both languages, required together), `type` (one of the seven forms), `enabled` (boolean).
+Accepted fields: `name` (both languages, required together), `type` (one of the listed forms), `enabled` (boolean).
 
-Rejected: empty body, a type outside the seven forms, and `lean`, `spectrum`, `politicalLean`, `leftRight`, `blueGreen`, `body`, `fullText`, `articleBody`, `articleText`.
+Rejected: empty body, a type outside the listed forms, and `lean`, `spectrum`, `politicalLean`, `leftRight`, `blueGreen`, `body`, `fullText`, `articleBody`, `articleText`.
 
 A disabled source leaves the denominator. Fetch times are not editable on this route.
 
@@ -123,7 +123,7 @@ PATCH 和 DELETE 寫入 `data/reader-source-settings.json`。該檔不進 git，
 
 ## 覆蓋
 
-`by_type` 使用目錄的七個鍵：`government`、`public_broadcaster`、`commercial_broadcaster`、`newspaper`、`digital_news_platform`、`independent_media`、`aggregator`。
+`by_type` 使用目錄的鍵：`government`、`public_broadcaster`、`commercial_broadcaster`、`newspaper`、`digital_news_platform`、`independent_media`、`international_media`、`aggregator`。
 
 每一列的狀態就是目錄的三態：`seen`、`not_seen`、`unverified`。sample 模式把已設定的來源都當成已核對，所以沒有稿件是 `not_seen`。feeds 模式裡，失敗、略過或尚未輪詢是 `unverified`，不會寫成 `not_seen`。
 
@@ -136,8 +136,8 @@ PATCH 和 DELETE 寫入 `data/reader-source-settings.json`。該檔不進 git，
 
 ## 設定補丁
 
-接受的欄位：`name`（兩種語言要一起給）、`type`（七種形式之一）、`enabled`（布林）。
+接受的欄位：`name`（兩種語言要一起給）、`type`（已列出的形式之一）、`enabled`（布林）。
 
-拒絕：空主體、七種形式以外的類型，以及 `lean`、`spectrum`、`politicalLean`、`leftRight`、`blueGreen`、`body`、`fullText`、`articleBody`、`articleText`。
+拒絕：空主體、已列出形式以外的類型，以及 `lean`、`spectrum`、`politicalLean`、`leftRight`、`blueGreen`、`body`、`fullText`、`articleBody`、`articleText`。
 
 停用的來源離開分母。這條路由不能改抓取時間。

@@ -68,6 +68,13 @@ describe("title overlap", () => {
     );
     assert.equal(
       titleOverlap(
+        "South Korea says 398,000 foreigners' personal information leaked in website hacks",
+        "Two SPF e-services hit by cybersecurity incident; personal information of more than 200 people accessed",
+      ),
+      0,
+    );
+    assert.equal(
+      titleOverlap(
         "律政司政府律師涉屢冒簽、呈偽造文件、訛稱民事案已和解 被控13罪押明年2月再訊",
         "大埔宏福苑大火丨總承建商宏業遭呈請清盤 被指拖欠數百萬元薪金 押明年1月再訊",
       ),
@@ -210,7 +217,8 @@ describe("heat and advertorials", () => {
     assert.equal(heat.digital_news_platform, 0);
     assert.equal(heat.aggregator, 1);
     assert.equal(heat.independent_media, 1);
-    assert.equal(Object.keys(heat).length, 7);
+    assert.equal(heat.international_media, 0);
+    assert.equal(Object.keys(heat).length, 8);
   });
 
   it("keeps an advertorial out of coverage items", () => {

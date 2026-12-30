@@ -1,6 +1,7 @@
 import {
   formatHongKongAbsolute,
   formatHongKongRelative,
+  SOURCE_TYPES,
   type Catalog,
   type CoverageItem,
   type ReaderClaim,
@@ -102,8 +103,8 @@ export function readerDraftErrors(catalog: Catalog, draft: ReaderDraft): string[
   if (!release || release.language !== "zh-Hant" || release.title.startsWith("Release:") || release.zh_summary !== null) {
     errors.push("a Chinese source must keep its original Chinese headline");
   }
-  if (!footbridge.by_type.aggregator || Object.keys(footbridge.by_type).length !== 7) {
-    errors.push("coverage must be grouped by the seven publishing forms");
+  if (!footbridge.by_type.aggregator || Object.keys(footbridge.by_type).length !== SOURCE_TYPES.length) {
+    errors.push("coverage must be grouped by the publishing forms");
   }
   const listed = list.find((event) => event.id === footbridgeId);
   if (listed?.headlines.find((row) => row.source_id === "northbank-online")?.title !== english) {
@@ -136,7 +137,7 @@ export function readerDraftErrors(catalog: Catalog, draft: ReaderDraft): string[
 
   const invalidType = parseSourcePatch({ type: "lean" });
   if (invalidType.ok || !invalidType.reasons.includes("type_invalid")) {
-    errors.push("a source type outside the seven publishing forms must be rejected");
+    errors.push("a source type outside the publishing forms must be rejected");
   }
   const forbidden = parseSourcePatch({ lean: "left", enabled: true });
   if (forbidden.ok || !forbidden.reasons.includes("forbidden_field")) {

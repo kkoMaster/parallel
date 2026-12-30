@@ -6,7 +6,7 @@
 
 這份倉庫用來在自己的電腦上執行讀者頁。它不是已公開上線的網站。
 
-[功能](#功能) · [畫面](#畫面) · [本機執行](#本機執行) · [自行架設來源](#自行架設來源) · [目錄](#目錄) · [文件](docs/README.md)
+[功能](#功能) · [畫面](#畫面) · [本機執行](#本機執行) · [自行架設來源](#自行架設來源) · [目錄](#目錄) · [文件](docs/README.md) · [English](#english)
 
 ## 功能
 
@@ -111,11 +111,105 @@ MIT。見 [LICENSE](LICENSE)。
 
 Parallel is an unpaid, volunteer, open-source news comparison project made by tertiary-institution students. It has no paid roles and does not represent any one institution.
 
-The reader groups reports of the same event, places each outlet's original headline side by side, marks wording that differs, shows which sources have a report, and links summaries back to the original pages. You can run it locally and point it at your own public sources. This repository is for local use. It is not a public launch.
+Reports of the same event are grouped together. Each outlet's original headline is shown side by side. When the accounts differ, the differing wording is marked. Readers can see which sources have a report and which have not, and can open the original page from the summary.
+
+This repository is for running the reader on your own computer. It is not a public launch.
+
+[What it is](#english) · [Features](#features) · [Screenshots](#screenshots) · [Run locally](#run-locally) · [Your own sources](#your-own-sources) · [Layout](#layout) · [Docs](#docs) · [License](#license) · [中文](#並報-parallel)
+
+### Features
+
+- **Same-event grouping.** Reports that point to the same event are kept together for comparison.
+- **Original headlines side by side.** Each source keeps its own headline. The reader does not rewrite it into another headline.
+- **Difference marks.** When accounts differ, the words that are not shared are marked.
+- **Coverage.** For each enabled source, the reader shows seen, not seen, or could not verify this time.
+- **Summaries that link back.** A short summary uses only received text and links to the original. The summary does not replace the original.
+- **Self-hosting.** You can run it locally and point it at your own public sources.
+
+The default event list includes only events already reported by two or more media outlets. Reports from a single source stay on the single-source list. The page has no heat board.
+
+### Screenshots
+
+These are screenshots of the current reader pages. The text comes from public reports received by this instance at the time of capture.
+
+![Event list](docs/images/reader-home.png)
+
+![Event page: coverage, account, and original headlines](docs/images/reader-detail.png)
+
+![Sources page](docs/images/reader-sources.png)
+
+### Run locally
+
+Install [Node.js](https://nodejs.org/) 20 or newer. Check with `node -v`.
+
+From the repository root, the folder that contains both `apps` and `services`:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:4318.
+Then open:
+
+- Web: http://127.0.0.1:4318
+- API health: http://127.0.0.1:4317/health
+
+`npm run dev` starts both the web app and the API. Press Ctrl+C in that terminal to stop both.
+
+To start only one side:
+
+```bash
+npm run dev:api
+npm run dev:web
+```
+
+Checks:
+
+```bash
+npm run check
+npm run typecheck
+npm run lint
+```
+
+Open the repository root in VS Code or Cursor, not only `apps/web`.
+
+### Your own sources
+
+The default config is the repository-root `sources.yaml`: `mode: feeds` and `roster: editorial`. The program then reads the public supply recorded in [`docs/sources.yaml`](docs/sources.yaml), including public RSS, Atom, and recorded public listing pages where no RSS is recorded. It stores titles, links, and times only. It does not store full article text.
+
+A source that cannot be read stays on the coverage table as could not verify. The program does not bypass a login wall, a paywall, a verification page, or HTTP 403.
+
+To use your own sources:
+
+1. Remove `roster: editorial` from `sources.yaml`.
+2. Follow [`sources.example.yaml`](sources.example.yaml) and list the public supply you want to read.
+3. Keep `mode: feeds`, then restart.
+
+When `mode` is `sample`, the reader uses the fictional sample kept for tests and does not fetch. The sample is not real news.
+
+By default the reader fetches every 12 minutes from 07:00 until 23:00 Hong Kong time, and every 60 minutes at night.
+
+### Layout
+
+```
+apps/web                 reader pages
+services/api             catalog API and ingest
+packages/shared          shared types
+docs/                    architecture, API, source list, and planning notes
+docs/sources.yaml        default source list
+sources.yaml             local run config
+sources.example.yaml     self-host format example
+CONTRIBUTING.md          how to change this repository
+LICENSE                  MIT
+```
+
+### Docs
+
+- [Documentation index](docs/README.md)
+- [Architecture](docs/architecture.md)
+- [Reader API](docs/reader-api.md)
+- [Contributing](CONTRIBUTING.md)
+
+### License
+
+MIT. See [LICENSE](LICENSE).

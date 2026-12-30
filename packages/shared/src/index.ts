@@ -16,6 +16,7 @@ export const SOURCE_TYPES = [
   "newspaper",
   "digital_news_platform",
   "independent_media",
+  "international_media",
   "aggregator",
 ] as const;
 
@@ -31,7 +32,7 @@ export type LocaleText = {
 };
 
 /**
- * Reader-facing marks for the seven publishing forms.
+ * Reader-facing marks for the publishing forms.
  * These name the kind of text, not a political camp or a foreign-influence score.
  */
 export const sourceTypeLabel: Record<SourceType, LocaleText> = {
@@ -41,6 +42,7 @@ export const sourceTypeLabel: Record<SourceType, LocaleText> = {
   newspaper: { zhHant: "報章", en: "Newspaper" },
   digital_news_platform: { zhHant: "數碼新聞平台", en: "Digital news platform" },
   independent_media: { zhHant: "獨立媒體", en: "Independent media" },
+  international_media: { zhHant: "國際媒體", en: "International media" },
   aggregator: { zhHant: "轉載／聚合", en: "Reprint / aggregation" },
 };
 

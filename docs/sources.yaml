@@ -4,7 +4,7 @@
 # 核對時間：2026-12-02 晚間（香港時間 UTC+8）。未發現公開供應者已標明，沒有捏造位址。
 # 只使用公開 RSS、Atom 或公開 API；不要繞過登入牆、付費牆或網絡封鎖。
 #
-# type 可用值：government | public_broadcaster | newspaper | independent | commercial_broadcaster | digital_native | aggregator
+# type 可用值：government | public_broadcaster | newspaper | independent | commercial_broadcaster | digital_native | international_media | aggregator
 # 港交所歸類仍為另議，暫列 government 且為可選。未另設 regulator。
 # included: default（預設名單）| optional（可選）
 # supply_status: verified（已核對公開供應）| missing（網站已核對，未發現公開供應）
@@ -13,7 +13,7 @@ schema_version: 1
 product: 並報
 product_en: Parallel
 verified_at: "2026-12-02T22:00:00+08:00"
-notes: 未付費志願開源項目的內部初稿。預設 29 個出口，全部 38 個（含可選）。
+notes: 未付費志願開源項目的內部初稿。預設 34 個出口，全部 46 個（含可選）。
 
 types:
   government:
@@ -37,6 +37,9 @@ types:
   aggregator:
     label: 轉載／聚合
     rule: 以轉載或聚合他媒報道為主的平台。預設不計入熱度。
+  international_media:
+    label: 國際媒體
+    rule: 以國際新聞機構身分發佈報道的出口。類型只說明發布形態，不標政治傾向或立場。
 
 sources:
   - id: news-gov-hk
@@ -526,3 +529,104 @@ sources:
     count_in_heat: false
     supply_status: verified
     note: 已定歸入轉載／聚合。常轉載或聚合他媒報道。可作發現補缺，預設不作為獨立來源計入熱度。
+
+  - id: bbc-news
+    name: BBC News
+    type: international_media
+    homepage: https://www.bbc.com/news
+    feeds:
+      - https://feeds.bbci.co.uk/news/world/asia/rss.xml
+    language: en
+    media_group: BBC
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 已核對亞洲新聞 RSS。供應是綜合或亞洲新聞，不是香港專屬。讀者頁只保留民生報道。與 BBC News 中文同屬一個機構，計獨立來源時合併。
+
+  - id: bbc-news-chinese
+    name: BBC News 中文
+    type: international_media
+    homepage: https://www.bbc.com/zhongwen/trad
+    feeds:
+      - https://feeds.bbci.co.uk/zhongwen/trad/rss.xml
+    language: zh-Hant
+    media_group: BBC
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 已核對繁體中文 RSS。供應是綜合新聞，不是香港專屬。讀者頁只保留民生報道。與 BBC News 同屬一個機構，計獨立來源時合併。
+
+  - id: cna
+    name: CNA
+    type: international_media
+    homepage: https://www.channelnewsasia.com/
+    feeds:
+      - https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml
+    language: en
+    media_group: CNA
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 已核對公開 RSS。供應是綜合新聞，不是香港專屬。讀者頁只保留民生報道。
+
+  - id: straits-times
+    name: The Straits Times
+    type: international_media
+    homepage: https://www.straitstimes.com/
+    feeds:
+      - https://www.straitstimes.com/news/asia/rss.xml
+    language: en
+    media_group: The Straits Times
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 已核對亞洲新聞 RSS。供應是綜合或亞洲新聞，不是香港專屬。讀者頁只保留民生報道。
+
+  - id: bloomberg
+    name: Bloomberg
+    type: international_media
+    homepage: https://www.bloomberg.com/
+    feeds:
+      - https://feeds.bloomberg.com/news.rss
+    language: en
+    media_group: Bloomberg
+    included: default
+    count_in_heat: true
+    supply_status: verified
+    note: 已核對公開 RSS。該地址會轉到 https://www.bloomberg.com/feeds/news.rss。供應是綜合新聞，不是香港專屬。讀者頁只保留民生報道。
+
+  - id: reuters
+    name: Reuters
+    type: international_media
+    homepage: https://www.reuters.com/
+    feeds: []
+    language: en
+    media_group: Reuters
+    included: optional
+    count_in_heat: true
+    supply_status: missing
+    note: 這次未核到可用的公開供應。留在可選名單，不寫入未經核實的地址。
+
+  - id: associated-press
+    name: Associated Press
+    type: international_media
+    homepage: https://apnews.com/
+    feeds: []
+    language: en
+    media_group: Associated Press
+    included: optional
+    count_in_heat: true
+    supply_status: missing
+    note: 這次未核到可用的公開供應。留在可選名單，不寫入未經核實的地址。
+
+  - id: the-guardian
+    name: The Guardian
+    type: international_media
+    homepage: https://www.theguardian.com/
+    feeds: []
+    language: en
+    media_group: The Guardian
+    included: optional
+    count_in_heat: true
+    supply_status: missing
+    note: 這次未核到可用的公開供應。留在可選名單，不寫入未經核實的地址。

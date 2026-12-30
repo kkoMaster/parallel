@@ -210,7 +210,8 @@ describe("heat and advertorials", () => {
     assert.equal(heat.digital_news_platform, 0);
     assert.equal(heat.aggregator, 1);
     assert.equal(heat.independent_media, 1);
-    assert.equal(Object.keys(heat).length, 7);
+    assert.equal(heat.international_media, 0);
+    assert.equal(Object.keys(heat).length, 8);
   });
 
   it("keeps an advertorial out of coverage items", () => {

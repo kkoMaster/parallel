@@ -9,6 +9,8 @@ export type ParsedFeedItem = {
   /** Cleaned description, summary, or a short content snippet. Empty when none was usable. */
   summary: string;
   publishedAt: string | null;
+  /** Feed category, used only as a helper when judging an item. */
+  category?: string;
 };
 
 export type ParsedFeed = {
@@ -96,7 +98,8 @@ function readItem(block: string, kind: ParsedFeed["kind"], baseUrl?: string): Pa
   const excerpt = plainFragment(raw);
   const summaryCap = description.trim() ? SUMMARY_MAX_CHARS : EXCERPT_MAX_CHARS;
   const summary = cleanSummary(raw, summaryCap);
-  return { guid, url, title, excerpt, summary, publishedAt };
+  const category = plainFragment(textOf(elements, ["category"]), 80);
+  return { guid, url, title, excerpt, summary, publishedAt, category: category || undefined };
 }
 
 function textOf(elements: Element[], names: string[]): string {

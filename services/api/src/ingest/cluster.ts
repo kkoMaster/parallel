@@ -13,6 +13,7 @@ export type FeedItem = {
   publishedAt: string;
   /** True when the public page gave a date and no clock time. */
   dateOnly?: boolean;
+  category?: string;
   /** When this instance first stored the item. */
   receivedAt?: string;
 };

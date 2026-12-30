@@ -40,7 +40,7 @@ export function catalogErrors(catalog: Catalog): string[] {
     if (sourceIds.has(source.id)) errors.push(`duplicate source id ${source.id}`);
     sourceIds.add(source.id);
     if (!sourceTypeSet.has(source.type)) {
-      errors.push(`source ${source.id} has a source type outside the seven publishing forms`);
+      errors.push(`source ${source.id} has a source type outside the publishing forms`);
     }
     if (source.language !== undefined && !sourceLanguageSet.has(source.language)) {
       errors.push(`source ${source.id} language must be zh-Hant or en`);

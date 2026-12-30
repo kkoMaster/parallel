@@ -7,6 +7,7 @@ import {
   type Source,
 } from "@parallel/shared";
 import { isAdvertorial } from "./advertorial";
+import { isLivelihoodReport } from "./livelihood";
 import { buildStoryDrafts, type FeedItem } from "./cluster";
 import type { FeedSourceConfig, IngestConfig } from "./config";
 import { sharedSummary } from "../claims";
@@ -14,10 +15,12 @@ import { cleanSummary, truncateChars } from "./text";
 
 export function buildCatalog(config: IngestConfig, items: FeedItem[]): Catalog {
   const sources = config.sources.map(toSource);
+  const typeById = new Map(config.sources.map((source) => [source.id, source.type]));
   const news: FeedItem[] = [];
   const ads: FeedItem[] = [];
   for (const item of items) {
     if (!item.title.trim() || Number.isNaN(Date.parse(item.publishedAt))) continue;
+    if (typeById.get(item.sourceId) === "international_media" && !isLivelihoodReport(item)) continue;
     if (isAdvertorial(item, config.advertorial)) ads.push(item);
     else news.push(item);
   }

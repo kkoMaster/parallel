@@ -9,7 +9,6 @@ export type Copy = {
   samplePill: string;
   livePill: string;
   langLabel: string;
-  volunteerLine: string;
   fictional: string;
   liveNote: string;
   navLabel: string;
@@ -172,11 +171,10 @@ export const copy: Record<Lang, Copy> = {
     pageKicker: "原標題對照",
     jumpLabel: "本頁",
     tagline: "把各來源的原標題並排，並標明這個執行個體有沒有收到",
-    introLine: "我們是來自大專院校的學生。並報把同一事件的原標題並排呈現，幫助讀者更仔細地觀察新聞，並回到原文核對。",
+    introLine: "我們是來自大專院校的學生。並報把同一的新聞事件原本標題並排呈現，幫助讀者更容易，更仔細地觀察報章們想帶給讀者什麼的新聞內容。並把讀者帶回文章的主旨。",
     samplePill: "樣本資料",
     livePill: "公開報道",
     langLabel: "語言",
-    volunteerLine: "未付費志願、開源項目。請核對原文。",
     fictional: "樣本是虛構的山城市，連結指向 example.com，不是真實報道。",
     liveNote: "標題、連結和時間來自名單內的公開報道。請打開原文核對。",
     navLabel: "頁面",
@@ -350,7 +348,6 @@ export const copy: Record<Lang, Copy> = {
     samplePill: "Sample data",
     livePill: "Public reports",
     langLabel: "Language",
-    volunteerLine: "Unpaid volunteer, open-source project. Check the original articles.",
     fictional: "The sample is fictional Hilltown. Links go to example.com and are not real reporting.",
     liveNote:
       "Headlines, links, source names, and times come from public reports on the listed news sites. Open the original to check. Outlets with no public supply are marked could not verify.",

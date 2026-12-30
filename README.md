@@ -1,8 +1,8 @@
 # 並報 Parallel
 
-並報是未付費的志願開源新聞對照項目，由大專院校學生製作。項目不設收費職位，也不代表任何一所院校。
+我們是來自大專院校的學生。並報把同一的新聞事件原本標題並排呈現，幫助讀者更容易，更仔細地觀察報章們想帶給讀者什麼的新聞內容。並把讀者帶回文章的主旨。
 
-同一事件歸在一起。各家原標題並列。說法有出入時，標出差異。讀者可以看見哪些來源已有報道、哪些尚未見到，並從摘要回到原文核對。
+並報（Parallel）是一個志願開源的新聞對照項目，希望幫助讀者更仔細地觀察新聞。
 
 這份倉庫用來在自己的電腦上執行讀者頁。它不是已公開上線的網站。
 
@@ -109,9 +109,9 @@ MIT。見 [LICENSE](LICENSE)。
 
 ## English
 
-Parallel is an unpaid, volunteer, open-source news comparison project made by tertiary-institution students. It has no paid roles and does not represent any one institution.
+We are students from tertiary institutions. Parallel places the original headlines of the same news event side by side, helping readers observe more easily and more carefully what news content the newspapers mean to give readers. It also brings readers back to the main point of the article.
 
-Reports of the same event are grouped together. Each outlet's original headline is shown side by side. When the accounts differ, the differing wording is marked. Readers can see which sources have a report and which have not, and can open the original page from the summary.
+Parallel is a volunteer, open-source news comparison project that aims to help readers observe the news more carefully.
 
 This repository is for running the reader on your own computer. It is not a public launch.
 

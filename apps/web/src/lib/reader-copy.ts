@@ -213,7 +213,7 @@ export const copy: Record<Lang, Copy> = {
     errorHealth: "然後打開健康檢查，應該看到 {\"ok\":true}。",
     retry: "再試一次",
     footer:
-      "並報（Parallel）是未付費志願、開源的新聞對照項目，不是新聞機構。請核對各來源的原文。這裡列出原標題和這個執行個體的覆蓋，不存放全文。",
+      "並報（Parallel）是一個志願開源的新聞對照項目，希望幫助讀者更仔細地觀察新聞。",
     footerSample: "樣本目錄檔案：",
     footerLive: "預設來源名單：",
     backToEvents: "返回事件",
@@ -389,7 +389,7 @@ export const copy: Record<Lang, Copy> = {
     errorHealth: "Then open the health check. You should see {\"ok\":true}.",
     retry: "Try again",
     footer:
-      "Parallel is an unpaid volunteer, open-source project for comparing news. It is not a newsroom. Please check each source's original article. This page lists original headlines and this instance's coverage. It does not store full text.",
+      "Parallel is a volunteer, open-source news comparison project that aims to help readers observe the news more carefully.",
     footerSample: "Sample catalog file:",
     footerLive: "Default source list:",
     backToEvents: "Back to events",

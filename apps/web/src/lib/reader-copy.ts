@@ -344,7 +344,7 @@ export const copy: Record<Lang, Copy> = {
     pageKicker: "Original headlines",
     jumpLabel: "On this page",
     tagline: "Original headlines side by side, and whether this instance received them",
-    introLine: "We are students from tertiary institutions. Parallel places the original headlines of the same event side by side, so readers can observe the news more carefully and return to the original articles.",
+    introLine: "We are students from tertiary institutions. Parallel places the original headlines of the same news event side by side, helping readers observe more easily and more carefully what news content the newspapers mean to give readers. It also brings readers back to the main point of the article.",
     samplePill: "Sample data",
     livePill: "Public reports",
     langLabel: "Language",

@@ -24,11 +24,11 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
     sections: [
       {
         heading: "Vision",
-        body: "Parallel holds that careful observation begins with seeing how the same event was written. Original headlines sit side by side, sources with a report and sources not yet received are marked, and readers are asked to return to the original articles.",
+        body: "Observing the news carefully begins with seeing how the same event is written. Parallel places each outlet's headlines side by side, highlights the differing parts of the headlines, and at the same time notes which newspapers have reported and which have not yet been seen, and asks readers to return to examining the content. Observation of the news also begins from here.",
       },
       {
         heading: "Who we are",
-        body: "We are students from tertiary institutions. Parallel is an unpaid volunteer, open-source news comparison project. The site exists to help people observe the news more carefully. It offers no paid roles and does not speak for any one school.",
+        body: "We are students from tertiary institutions. Parallel is a volunteer, open-source news comparison project that aims to help readers observe the news more carefully.",
       },
     ],
   },

@@ -179,6 +179,35 @@ describe("livelihood filter", () => {
     );
   });
 
+  it("keeps the earlier Hong Kong livelihood examples, including temperature, cold snap, and 大火", () => {
+    const kept = [
+      "屯門貨倉火警",
+      "Tuen Mun warehouse fire",
+      "香港資料外洩事故激增",
+      "香港租金創新高",
+      "Hong Kong rents hit record high",
+      "香港錄得 12 月最高氣溫",
+      "Hong Kong records highest December temperature",
+      "香港寒潮",
+      "Hong Kong braces for cold snap",
+      "天文台料今晚明早寒冷 香港市區最低9度",
+      "宏福苑大火",
+    ];
+    for (const title of kept) {
+      assert.equal(isLivelihoodReport({ title, url: "https://example.com/hk-livelihood" }), true, title);
+    }
+  });
+
+  it("still drops a cold-snap story that is not about Hong Kong", () => {
+    assert.equal(
+      isLivelihoodReport({
+        title: "South Korea braces for cold snap",
+        url: "https://example.com/korea/cold",
+      }),
+      false,
+    );
+  });
+
   it("drops a press release", () => {
     assert.equal(
       isLivelihoodReport({

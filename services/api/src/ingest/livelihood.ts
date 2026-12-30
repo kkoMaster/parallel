@@ -23,7 +23,7 @@ const HONG_KONG =
 
 /** Districts and local names that clearly point to Hong Kong, even when the title does not say 香港. */
 const HONG_KONG_LOCAL =
-  /屯門|沙田|元朗|荃灣|葵青|葵涌|青衣|觀塘|旺角|銅鑼灣|東涌|將軍澳|天水圍|上水|粉嶺|大埔|西貢|離島|灣仔|深水埗|尖沙咀|中環|啟德|黃大仙|九龍城|油尖旺|半山|宏福苑|\btuen[- ]?mun\b|\bsha[- ]?tin\b|\byuen[- ]?long\b|\btsuen[- ]?wan\b|\bkwai[- ]?tsing\b|\bkwai[- ]?chung\b|\btsing[- ]?yi\b|\bkwun[- ]?tong\b|\bmong[- ]?kok\b|\bcauseway[- ]?bay\b|\btung[- ]?chung\b|\btseung[- ]?kwan[- ]?o\b|\btin[- ]?shui[- ]?wai\b|\bsheung[- ]?shui\b|\bfanling\b|\btai[- ]?po\b|\bsai[- ]?kung\b|\bislands district\b|\bwan[- ]?chai\b|\bsham[- ]?shui[- ]?po\b|\btsim[- ]?sha[- ]?tsui\b|\bkai[- ]?tak\b|\bwong[- ]?tai[- ]?sin\b|\bkowloon[- ]?city\b|\byau[- ]?tsim[- ]?mong\b|\bmid[- ]?levels\b|\bwang fuk court\b/i;
+  /屯門|沙田|元朗|荃灣|葵青|葵涌|青衣|觀塘|旺角|銅鑼灣|東涌|將軍澳|天水圍|上水|粉嶺|大埔|西貢|離島|灣仔|深水埗|尖沙咀|中環|啟德|黃大仙|九龍城|油尖旺|半山|宏福苑|天文台|\btuen[- ]?mun\b|\bsha[- ]?tin\b|\byuen[- ]?long\b|\btsuen[- ]?wan\b|\bkwai[- ]?tsing\b|\bkwai[- ]?chung\b|\btsing[- ]?yi\b|\bkwun[- ]?tong\b|\bmong[- ]?kok\b|\bcauseway[- ]?bay\b|\btung[- ]?chung\b|\btseung[- ]?kwan[- ]?o\b|\btin[- ]?shui[- ]?wai\b|\bsheung[- ]?shui\b|\bfanling\b|\btai[- ]?po\b|\bsai[- ]?kung\b|\bislands district\b|\bwan[- ]?chai\b|\bsham[- ]?shui[- ]?po\b|\btsim[- ]?sha[- ]?tsui\b|\bkai[- ]?tak\b|\bwong[- ]?tai[- ]?sin\b|\bkowloon[- ]?city\b|\byau[- ]?tsim[- ]?mong\b|\bmid[- ]?levels\b|\bwang fuk court\b|\bhong kong observatory\b/i;
 
 const OTHER_PLACE =
   /\b(south korea|korea|singapore|penang|malaysia|japan|mainland china|taiwan|thailand|vietnam|indonesia|india|australia|mongolia|bangladesh|myanmar|philippines|cambodia|pakistan|cuba|russia|ukraine|united states)\b|韓國|南韓|新加坡|檳城|檳榔嶼|馬來西亞|日本|台灣|臺灣|泰國|越南|印尼|印度|澳洲|蒙古|孟加拉|緬甸|菲律賓|巴基斯坦|古巴|俄羅斯|烏克蘭|美國/i;
@@ -34,7 +34,7 @@ const LIVELIHOOD_TOPICS: Array<{ id: string; pattern: RegExp }> = [
   {
     id: "weather",
     pattern:
-      /\b(weather|typhoon|rainstorm|flood|flooding|heatwave|snowfall|blizzard|storm surge|avalanche)\b|天氣|颱風|暴雨|水浸|酷熱|降雪|暴雪|雪崩/i,
+      /\b(weather|typhoon|rainstorm|flood|flooding|heatwave|snowfall|blizzard|storm surge|avalanche|temperatures?|cold snap|cold weather|cold front)\b|天氣|颱風|暴雨|水浸|酷熱|降雪|暴雪|雪崩|氣溫|寒冷|寒潮|低溫|高溫/i,
   },
   {
     id: "housing",
@@ -53,7 +53,7 @@ const LIVELIHOOD_TOPICS: Array<{ id: string; pattern: RegExp }> = [
   {
     id: "safety",
     pattern:
-      /\b(fire|blaze|accident|crash(?:es|ed)?|evacuat\w*|assault\w*|stab(?:bed|bing)?|data breach|personal information|pollution spill)\b|火警|意外|車禍|疏散|襲擊|刺傷|資料外洩|個人資料|污染/i,
+      /\b(fire|blaze|accident|crash(?:es|ed)?|evacuat\w*|assault\w*|stab(?:bed|bing)?|data breach|personal information|pollution spill)\b|火警|大火|火災|意外|車禍|疏散|襲擊|刺傷|資料外洩|個人資料|污染/i,
   },
   {
     id: "daily",

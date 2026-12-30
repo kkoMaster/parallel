@@ -138,6 +138,47 @@ describe("livelihood filter", () => {
     );
   });
 
+  it("keeps a Tuen Mun warehouse fire even when the title does not say Hong Kong", () => {
+    assert.equal(
+      isLivelihoodReport({
+        title: "Tuen Mun warehouse fire forces evacuation",
+        excerpt: "Firefighters brought the blaze under control. About 200 people were evacuated.",
+        url: "https://example.com/asia/tuen-mun-fire",
+      }),
+      true,
+    );
+    assert.equal(
+      isLivelihoodReport({
+        title: "屯門貨倉火警，約二百人疏散",
+        excerpt: "消防到場灌救，火警中無人受傷。",
+        url: "https://example.com/zhongwen/tuen-mun-fire",
+      }),
+      true,
+    );
+  });
+
+  it("drops a Tuen Mun story that is political", () => {
+    assert.equal(
+      isLivelihoodReport({
+        title: "Tuen Mun fire probe becomes an election issue",
+        excerpt: "The minister will face parliament next week.",
+        url: "https://example.com/politics/tuen-mun",
+      }),
+      false,
+    );
+  });
+
+  it("does not treat a Singapore story as Hong Kong just because a district name appears", () => {
+    assert.equal(
+      isLivelihoodReport({
+        title: "Singapore officials visit Sha Tin style housing showflat",
+        excerpt: "The visit focused on public housing design.",
+        url: "https://example.com/singapore/housing",
+      }),
+      false,
+    );
+  });
+
   it("drops a press release", () => {
     assert.equal(
       isLivelihoodReport({

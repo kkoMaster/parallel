@@ -19,7 +19,11 @@ const EXPLAINER_OR_FEATURE = /^(how|why|watch:|analysis:)|如何|為何|為什�
 const MARKET_OR_INVESTMENT = /\b(stocks?|shares|investors?|investments?|markets? wrap|dollar|rand|gold)\b|投資|股市|匯率/i;
 
 const HONG_KONG =
-  /\bhong[- ]?kong\b|香港|港鐵|\bMTR\b|九龍|新界|港島|kowloon|new territories|lantau|大嶼山|hospital authority|醫院管理局|housing authority|房屋委員會|房屋署/i;
+  /\bhong[- ]?kong\b|香港|本港|港鐵|\bMTR\b|九龍|新界|港島|kowloon|new territories|lantau|大嶼山|hospital authority|醫院管理局|housing authority|房屋委員會|房屋署/i;
+
+/** Districts and local names that clearly point to Hong Kong, even when the title does not say 香港. */
+const HONG_KONG_LOCAL =
+  /屯門|沙田|元朗|荃灣|葵青|葵涌|青衣|觀塘|旺角|銅鑼灣|東涌|將軍澳|天水圍|上水|粉嶺|大埔|西貢|離島|灣仔|深水埗|尖沙咀|中環|啟德|黃大仙|九龍城|油尖旺|半山|宏福苑|\btuen[- ]?mun\b|\bsha[- ]?tin\b|\byuen[- ]?long\b|\btsuen[- ]?wan\b|\bkwai[- ]?tsing\b|\bkwai[- ]?chung\b|\btsing[- ]?yi\b|\bkwun[- ]?tong\b|\bmong[- ]?kok\b|\bcauseway[- ]?bay\b|\btung[- ]?chung\b|\btseung[- ]?kwan[- ]?o\b|\btin[- ]?shui[- ]?wai\b|\bsheung[- ]?shui\b|\bfanling\b|\btai[- ]?po\b|\bsai[- ]?kung\b|\bislands district\b|\bwan[- ]?chai\b|\bsham[- ]?shui[- ]?po\b|\btsim[- ]?sha[- ]?tsui\b|\bkai[- ]?tak\b|\bwong[- ]?tai[- ]?sin\b|\bkowloon[- ]?city\b|\byau[- ]?tsim[- ]?mong\b|\bmid[- ]?levels\b|\bwang fuk court\b/i;
 
 const OTHER_PLACE =
   /\b(south korea|korea|singapore|penang|malaysia|japan|mainland china|taiwan|thailand|vietnam|indonesia|india|australia|mongolia|bangladesh|myanmar|philippines|cambodia|pakistan|cuba|russia|ukraine|united states)\b|韓國|南韓|新加坡|檳城|檳榔嶼|馬來西亞|日本|台灣|臺灣|泰國|越南|印尼|印度|澳洲|蒙古|孟加拉|緬甸|菲律賓|巴基斯坦|古巴|俄羅斯|烏克蘭|美國/i;
@@ -96,20 +100,26 @@ export function isLivelihoodReport(item: {
 }
 
 function isHongKongReport(title: string, excerpt: string, path: string, category: string): boolean {
-  const titleHongKong = HONG_KONG.test(title);
+  const titleHongKong = namesHongKong(title);
+  const titleExplicitHongKong = HONG_KONG.test(title);
   const titleOtherPlace = OTHER_PLACE.test(title);
-  if (titleOtherPlace && !titleHongKong) return false;
+  // A district name does not override a title that is about another place.
+  if (titleOtherPlace && !titleExplicitHongKong) return false;
   if (titleHongKong) return true;
 
   // A wire dateline such as "HONG KONG, Dec 30" is not enough on its own.
   const excerptWithoutDateline = excerpt.replace(/^\s*hong[- ]?kong,\s*[a-z]{3,9}\.?\s*\d{1,2}\s*[-–—]\s*/i, "");
-  const excerptHongKong = HONG_KONG.test(excerptWithoutDateline);
+  const excerptHongKong = namesHongKong(excerptWithoutDateline);
   const excerptOtherPlace = OTHER_PLACE.test(excerptWithoutDateline);
   if (excerptOtherPlace) return false;
 
   const pathHongKong = HONG_KONG_PATH.test(path);
   const categoryHongKong = /hong[- ]?kong|香港/i.test(category);
   return excerptHongKong || pathHongKong || categoryHongKong;
+}
+
+function namesHongKong(text: string): boolean {
+  return HONG_KONG.test(text) || HONG_KONG_LOCAL.test(text);
 }
 
 function topicsIn(text: string): Set<string> {

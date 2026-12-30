@@ -17,7 +17,7 @@ npm install
 npm run dev
 ```
 
-The sample page is http://127.0.0.1:4318.
+The reader page is http://127.0.0.1:4318.
 
 ### Branches and review
 
@@ -87,7 +87,7 @@ npm install
 npm run dev
 ```
 
-樣本頁是 http://127.0.0.1:4318。
+讀者頁是 http://127.0.0.1:4318。
 
 ### 分支和審閱
 

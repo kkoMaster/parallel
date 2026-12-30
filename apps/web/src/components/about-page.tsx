@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
 import { KeptTail } from "@/components/kept-tail";
 import { copy, type Lang } from "@/lib/reader-copy";
 import { useLang } from "@/lib/use-lang";
 
-const about: Record<Lang, { title: string; sections: { heading: string; body: string }[]; note: string }> = {
+const about: Record<Lang, { title: string; sections: { heading: string; body: string }[] }> = {
   zhHant: {
     title: "關於並報",
     sections: [
@@ -19,7 +18,6 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
         body: "我們是來自大專院校的學生。並報（Parallel）是一個志願開源的新聞對照項目，希望幫助讀者更仔細地觀察新聞。",
       },
     ],
-    note: "一般讀者列表不展示已過濾的軟文。一般使用者可在事件頁打開進階選項，查看標題與原文連結。營運者與自行架設者可在來源設定查看。這裡不另開「已隱藏」內容流，也不存放全文。",
   },
   en: {
     title: "About Parallel",
@@ -33,7 +31,6 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
         body: "We are students from tertiary institutions. Parallel is an unpaid volunteer, open-source news comparison project. The site exists to help people observe the news more carefully. It offers no paid roles and does not speak for any one school.",
       },
     ],
-    note: "The general reader list does not show filtered advertorials. A general reader can open Advanced on an event to see the title and the link. Operators and self-hosters can read them in source settings. There is no separate hidden-items feed, and the page does not store the article.",
   },
 };
 
@@ -65,12 +62,6 @@ export function AboutPage() {
           <p className="text-base leading-7"><KeptTail text={page.sections[1].body} /></p>
         </section>
       ) : null}
-      <p className="border-l-2 border-border pl-4 text-sm leading-6 text-muted-foreground">{page.note}</p>
-      <p className="text-sm">
-        <Link href="/sources" className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4">
-          {c.navSources}
-        </Link>
-      </p>
     </article>
   );
 }

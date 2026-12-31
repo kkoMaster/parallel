@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, type ReactNode } from "react";
 import { BrandMark } from "@/components/brand-mark";
-import { copy } from "@/lib/reader-copy";
+import { copy, ownerGithubUrl } from "@/lib/reader-copy";
 import { useCatalogMode } from "@/lib/use-catalog-mode";
 import { useLang } from "@/lib/use-lang";
 
@@ -87,6 +87,16 @@ export function SiteFrame({ children }: { children: ReactNode }) {
               <code className="rounded bg-muted px-1.5 py-0.5 text-[0.85em] text-foreground">{rosterFile}</code>
             </p>
           )}
+          <p>
+            <a
+              href={ownerGithubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="reader-link underline decoration-border underline-offset-4"
+            >
+              {ownerGithubUrl}
+            </a>
+          </p>
         </div>
       </footer>
     </div>

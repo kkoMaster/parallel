@@ -2,10 +2,18 @@
 
 import { BrandMark } from "@/components/brand-mark";
 import { KeptTail } from "@/components/kept-tail";
-import { copy, type Lang } from "@/lib/reader-copy";
+import { copy, ownerGithubUrl, type Lang } from "@/lib/reader-copy";
 import { useLang } from "@/lib/use-lang";
 
-const about: Record<Lang, { title: string; sections: { heading: string; body: string }[] }> = {
+const about: Record<
+  Lang,
+  {
+    title: string;
+    sections: { heading: string; body: string }[];
+    madeByBefore: string;
+    madeByAfter: string;
+  }
+> = {
   zhHant: {
     title: "關於並報",
     sections: [
@@ -15,9 +23,11 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
       },
       {
         heading: "我們是誰",
-        body: "我們是來自大專院校的學生。並報（Parallel）是一個志願開源的新聞對照項目，希望幫助讀者更仔細地觀察新聞。",
+        body: "我是來自香港的學生。並報（Parallel）是一個志願開源的新聞對照項目，希望幫助讀者更仔細地觀察新聞。",
       },
     ],
+    madeByBefore: "PARALLEL由",
+    madeByAfter: "構思和製作。",
   },
   en: {
     title: "About Parallel",
@@ -28,9 +38,11 @@ const about: Record<Lang, { title: string; sections: { heading: string; body: st
       },
       {
         heading: "Who we are",
-        body: "We are students from tertiary institutions. Parallel is a volunteer, open-source news comparison project that aims to help readers observe the news more carefully.",
+        body: "I am a student from Hong Kong. Parallel is a volunteer, open-source news comparison project that aims to help readers observe the news more carefully.",
       },
     ],
+    madeByBefore: "PARALLEL was conceived and made by ",
+    madeByAfter: ".",
   },
 };
 
@@ -60,6 +72,18 @@ export function AboutPage() {
         <section className="about-who space-y-2">
           <h3 className="font-serif text-2xl">{page.sections[1].heading}</h3>
           <p className="text-base leading-7"><KeptTail text={page.sections[1].body} /></p>
+          <p className="text-base leading-7">
+            {page.madeByBefore}
+            <a
+              href={ownerGithubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="reader-link underline decoration-border underline-offset-4"
+            >
+              {ownerGithubUrl}
+            </a>
+            {page.madeByAfter}
+          </p>
         </section>
       ) : null}
     </article>

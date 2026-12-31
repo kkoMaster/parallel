@@ -1,6 +1,6 @@
 # 並報 Parallel
 
-我們是來自大專院校的學生。並報把同一的新聞事件原本標題並排呈現，幫助讀者更容易，更仔細地觀察報章們想帶給讀者什麼的新聞內容。並把讀者帶回文章的主旨。
+我是來自香港的學生。並報把同一的新聞事件原本標題並排呈現，幫助讀者更容易，更仔細地觀察報章們想帶給讀者什麼的新聞內容。並把讀者帶回文章的主旨。
 
 並報（Parallel）是一個志願開源的新聞對照項目，希望幫助讀者更仔細地觀察新聞。
 
@@ -117,7 +117,7 @@ MIT。見 [LICENSE](LICENSE)。
 
 ## English
 
-We are students from tertiary institutions. Parallel places the original headlines of the same news event side by side, helping readers observe more easily and more carefully what news content the newspapers mean to give readers. It also brings readers back to the main point of the article.
+I am a student from Hong Kong. Parallel places the original headlines of the same news event side by side, helping readers observe more easily and more carefully what news content the newspapers mean to give readers. It also brings readers back to the main point of the article.
 
 Parallel is a volunteer, open-source news comparison project that aims to help readers observe the news more carefully.
 

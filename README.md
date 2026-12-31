@@ -132,11 +132,11 @@ The default event list includes only events already reported by two or more medi
 
 These are screenshots of the current reader pages. The text comes from public reports received by this instance at the time of capture.
 
-![Event list](docs/images/reader-home.png)
+![Event list](docs/images/reader-home-en.png)
 
-![Event page: coverage, account, and original headlines](docs/images/reader-detail.png)
+![Event page: coverage, account, and original headlines](docs/images/reader-detail-en.png)
 
-![Sources page](docs/images/reader-sources.png)
+![Sources page](docs/images/reader-sources-en.png)
 
 ### Run locally
 

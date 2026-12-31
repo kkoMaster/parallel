@@ -51,7 +51,7 @@ Put a new source adapter behind `CatalogAdapter` in `packages/shared`. Keep `Sta
 
 ### Catalog rules
 
-- Source type is only `government`, `public_broadcaster`, `commercial_broadcaster`, `newspaper`, `digital_news_platform`, `independent_media`, or `aggregator`.
+- Source type is only `government`, `public_broadcaster`, `commercial_broadcaster`, `newspaper`, `digital_news_platform`, `independent_media`, `international_media`, or `aggregator`.
 - Do not add political-lean or spectrum fields. `npm run check` rejects names such as `lean` and `spectrum`.
 - Do not paste a full article into the catalog, a commit, or a fixture. An excerpt must stay at or under 280 characters in each language.
 - One source appears once per story. Merge duplicates instead of listing them twice.
@@ -121,7 +121,7 @@ npm run lint
 
 ### 目錄規則
 
-- 來源類型只限 `government`、`public_broadcaster`、`commercial_broadcaster`、`newspaper`、`digital_news_platform`、`independent_media`、`aggregator`。
+- 來源類型只限 `government`、`public_broadcaster`、`commercial_broadcaster`、`newspaper`、`digital_news_platform`、`independent_media`、`international_media`、`aggregator`。
 - 不要加政治傾向或光譜欄位。`npm run check` 會拒絕 `lean`、`spectrum` 這類名稱。
 - 不要把新聞全文貼進目錄、提交或測試資料。每種語言的短摘不得超過 280 字。
 - 同一題裡，一個來源只出現一次。重複稿請合併，不要列兩次。

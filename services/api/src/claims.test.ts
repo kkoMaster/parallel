@@ -49,9 +49,20 @@ describe("reader claims", () => {
       },
     ]);
     assert.deepEqual(
-      claims.map((claim) => claim.id),
+      claims.map((claim) => claim.id.replace(/-[0-9a-f]{8}$/, "")),
       ["headline-daily", "headline-radio"],
     );
+    assert.equal(new Set(claims.map((claim) => claim.id)).size, claims.length);
+  });
+
+  it("keeps claim ids unique when one source contributes two different excerpts", () => {
+    const claims = readerClaims([
+      source("i-cable", "洪水橋大學城用地今截止申請", "嶺大已遞交申請。"),
+      source("i-cable", "洪水橋大學城三幅用地今日截標", "至少八間院校表明已入標。"),
+      source("hkej", "洪水橋大學城用地今截標", "至少七間院校申請進駐。"),
+    ]);
+    assert.equal(claims.length >= 2, true);
+    assert.equal(new Set(claims.map((claim) => claim.id)).size, claims.length);
   });
 });
 

@@ -11,8 +11,8 @@
 # 4. Restart the API (`npm run dev` from the repository root).
 #
 # The poller requests only the feed URLs you list. If one fails, the error is recorded
-# and that feed is skipped. It does not scrape HTML. Headlines and short excerpts are
-# stored. Full article text is not. This version does not write summaries or compare wording.
+# and that feed is skipped. A listed URL that is not RSS or Atom is not scraped as an
+# article page. Headlines and short excerpts are stored. Full article text is not.
 #
 # An outlet with no public RSS still belongs in the list: omit `feed`. It stays in the
 # coverage table as 無法核對, not dropped, and not labelled 未見.

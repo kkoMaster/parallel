@@ -1,6 +1,6 @@
 {
   "name": "parallel",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "並報 Parallel — 未付費志願開源新聞對照項目，把同一事件的原標題並列。",
   "workspaces": [

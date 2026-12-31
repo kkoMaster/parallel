@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReaderSource } from "@parallel/shared";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { SourceTypeBadge } from "@/components/source-type-badge";
@@ -21,22 +22,24 @@ export function SourceList({ initialData }: { initialData?: ReaderEventList }) {
   if (state.status !== "ready") return <ErrorBlock copy={c} onRetry={() => setAttempt((value) => value + 1)} />;
 
   return (
-    <section aria-labelledby="sources-heading" className="space-y-4">
-      <header className="max-w-3xl space-y-2">
-        <h2 id="sources-heading" className="font-serif text-3xl">
+    <section aria-labelledby="sources-heading" className="space-y-5">
+      <header className="max-w-3xl space-y-2.5">
+        <p className="page-kicker">{c.navSources}</p>
+        <h2 id="sources-heading" className="font-serif text-[2rem] font-semibold tracking-tight sm:text-4xl">
           {c.sourcesTitle}
         </h2>
         <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{c.sourcesNote}</p>
         <p>
           <Link
             href="/settings/sources"
-            className="inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4"
+            className="compare-cta mt-1"
           >
-            {c.settingsLink}
+            <span>{c.settingsLink}</span>
+            <ArrowRight className="cta-arrow size-4" aria-hidden="true" />
           </Link>
         </p>
       </header>
-      <div className="hidden border-b border-border pb-2 text-xs text-muted-foreground lg:grid lg:grid-cols-[minmax(0,1.2fr)_7rem_5rem_8rem_8rem_6rem] lg:gap-x-3">
+      <div className="hidden border-b border-border pb-2.5 text-xs font-medium tracking-wide text-muted-foreground lg:grid lg:grid-cols-[minmax(0,1.15fr)_7.5rem_5.5rem_10.5rem_10.5rem_6rem] lg:gap-x-3">
         <span>{c.columnSource}</span>
         <span>{c.columnType}</span>
         <span>{c.columnCheck}</span>
@@ -44,7 +47,7 @@ export function SourceList({ initialData }: { initialData?: ReaderEventList }) {
         <span>{c.lastFailure}</span>
         <span>{c.homepage}</span>
       </div>
-      <ul className="reader-panel divide-y divide-border px-4">
+      <ul className="reader-panel divide-y divide-border overflow-hidden">
         {state.data.sources.map((source) => (
           <SourceRow key={source.id} source={source} lang={lang} copy={c} />
         ))}
@@ -54,9 +57,15 @@ export function SourceList({ initialData }: { initialData?: ReaderEventList }) {
 }
 
 function SourceRow({ source, lang, copy: c }: { source: ReaderSource; lang: Lang; copy: Copy }) {
+  const statusKind = !source.enabled
+    ? "disabled"
+    : source.last_fetch_success_at
+      ? "received"
+      : "unverified";
+
   return (
-    <li className="grid gap-2 py-4 text-sm lg:grid-cols-[minmax(0,1.2fr)_7rem_5rem_8rem_8rem_6rem] lg:gap-x-3">
-      <p className="font-medium">
+    <li className="source-row grid gap-2 px-4 py-4 text-sm lg:grid-cols-[minmax(0,1.15fr)_7.5rem_5.5rem_10.5rem_10.5rem_6rem] lg:items-center lg:gap-x-3">
+      <p className="font-medium text-foreground">
         <span className="font-normal text-muted-foreground lg:sr-only">{c.columnSource} </span>
         {textOf(lang, source.name)}
       </p>
@@ -66,7 +75,7 @@ function SourceRow({ source, lang, copy: c }: { source: ReaderSource; lang: Lang
       </p>
       <p>
         <span className="text-muted-foreground lg:sr-only">{c.columnCheck} </span>
-        {sourceCheck(source, c)}
+        <span className={`source-status-pill is-${statusKind}`}>{sourceCheck(source, c)}</span>
       </p>
       <p>
         <span className="text-muted-foreground lg:sr-only">{c.lastSuccess} </span>
@@ -81,10 +90,10 @@ function SourceRow({ source, lang, copy: c }: { source: ReaderSource; lang: Lang
           href={source.homepage}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4"
+          className="original-link inline-flex min-h-11 items-center gap-1 underline decoration-border underline-offset-4"
         >
-          {c.homepage}
-          <span aria-hidden="true"> ↗</span>
+          <span>{c.homepage}</span>
+          <span className="ext-arrow" aria-hidden="true">↗</span>
         </a>
       </p>
     </li>

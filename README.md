@@ -4,7 +4,7 @@
 
 並報（Parallel）是一個志願開源的新聞對照項目，希望幫助讀者更仔細地觀察新聞。
 
-這是 beta 測試 0.1 版本。如有漏洞或 bug，請見諒。
+這是 beta 測試 0.2 版本。如有漏洞或 bug，請見諒。
 
 這個倉庫用來運作在自己的電腦上執行讀者頁。它不是已公開上線的網站。
 
@@ -121,7 +121,7 @@ I am a student from Hong Kong. Parallel places the original headlines of the sam
 
 Parallel is a volunteer, open-source news comparison project that aims to help readers observe the news more carefully.
 
-This is beta test version 0.1. If there are vulnerabilities or bugs, please excuse them.
+This is beta test version 0.2. If there are vulnerabilities or bugs, please excuse them.
 
 This repository is for running the reader on your own computer. It is not a public launch.
 

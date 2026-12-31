@@ -1,8 +1,9 @@
 "use client";
 
 import { type ReaderBrief, type ReaderEventSummary } from "@parallel/shared";
+import { ArrowRight, Search, X } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { HighlightedText } from "@/components/highlighted-text";
 import { FoldText } from "@/components/fold-text";
 import { CoverageMarks } from "@/components/coverage-marks";
@@ -46,11 +47,13 @@ export function EventList({
     return <EmptyBlock title={c.noEventsTitle} body={live ? c.noEventsBodyLive : c.noEventsBody} />;
   }
 
+  const matched = matchedEvents(state.data.events, query);
+
   return (
     <section aria-labelledby="events-heading" className="space-y-5 sm:space-y-7">
-      <header className="max-w-3xl space-y-2">
+      <header className="max-w-3xl space-y-2.5">
         <p className="page-kicker">{c.pageKicker}</p>
-        <h2 id="events-heading" className="font-serif text-[1.9rem] font-semibold sm:text-[2.45rem]">
+        <h2 id="events-heading" className="font-serif text-[1.95rem] font-semibold tracking-tight sm:text-[2.5rem]">
           {scope === "single" ? c.singleEventsTitle : c.eventsTitle}
         </h2>
         {scope === "single" || !live ? (
@@ -93,6 +96,7 @@ export function EventList({
       ) : null}
       <label className="event-search">
         <span className="sr-only">{c.searchLabel}</span>
+        <Search className="event-search-icon size-4" aria-hidden="true" />
         <input
           type="search"
           value={query}
@@ -102,18 +106,28 @@ export function EventList({
           }}
           placeholder={c.searchPlaceholder}
         />
+        {query.trim() ? (
+          <button
+            type="button"
+            className="event-search-clear-icon"
+            aria-label={c.searchClear}
+            onClick={() => setQuery("")}
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        ) : null}
       </label>
       {query.trim() ? (
         <div className="search-status">
-          <p className="text-sm text-muted-foreground">{c.searchCount(matchedEvents(state.data.events, query).length)}</p>
-          {matchedEvents(state.data.events, query).length > 0 ? (
+          <p className="text-sm text-muted-foreground">{c.searchCount(matched.length)}</p>
+          {matched.length > 0 ? (
             <button type="button" className="search-clear" onClick={() => setQuery("")}>
               {c.searchClear}
             </button>
           ) : null}
         </div>
       ) : null}
-      {query.trim() && matchedEvents(state.data.events, query).length === 0 ? (
+      {query.trim() && matched.length === 0 ? (
         <div className="search-empty">
           <p>{c.searchEmpty}</p>
           <button type="button" className="search-clear" onClick={() => setQuery("")}>
@@ -122,11 +136,11 @@ export function EventList({
         </div>
       ) : null}
       <div className="space-y-5">
-        {matchedEvents(state.data.events, query).slice(0, visibleCount).map((event) => (
-          <EventCard key={event.id} event={event} lang={lang} />
+        {matched.slice(0, visibleCount).map((event, index) => (
+          <EventCard key={event.id} event={event} lang={lang} index={index} />
         ))}
       </div>
-      {visibleCount < matchedEvents(state.data.events, query).length ? (
+      {visibleCount < matched.length ? (
         <p>
           <button
             type="button"
@@ -182,17 +196,20 @@ function CardAccount({
 function EventCard({
   event,
   lang,
+  index,
 }: {
   event: ReaderEventSummary;
   lang: "zhHant" | "en";
+  index: number;
 }) {
   const c = copy[lang];
   const extra = event.headline_count - event.headlines.length;
   const lead = leadHeadline(event.headlines);
   const leadSource = event.headlines.find((item) => item.source_id === lead?.sourceId);
+  const cardStyle = index < 6 ? ({ "--stagger": index } as CSSProperties) : undefined;
 
   return (
-    <article className="event-card space-y-4">
+    <article className={`event-card space-y-4 ${index < 6 ? "stagger-item" : ""}`} style={cardStyle}>
       {lead && leadSource ? (
         <div className="event-scan">
           <p className="flex flex-wrap items-center gap-2 text-sm">
@@ -223,20 +240,21 @@ function EventCard({
               </a>
             </FoldText>
           ) : null}
-          <a
-            href={leadSource.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4"
-          >
-            {c.openOriginal}
-            <span aria-hidden="true"> ↗</span>
-          </a>
-          <p>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
             <Link href={`/events/${event.id}#headlines`} className="compare-cta">
-              {c.compareAll}
+              <span>{c.compareAll}</span>
+              <ArrowRight className="cta-arrow size-4" aria-hidden="true" />
             </Link>
-          </p>
+            <a
+              href={leadSource.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="original-link inline-flex min-h-11 items-center gap-1 px-1 text-sm font-medium underline decoration-border underline-offset-4"
+            >
+              <span>{c.openOriginal}</span>
+              <span className="ext-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
       ) : null}
       <header className="event-meta">
@@ -316,10 +334,10 @@ function EventCard({
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center text-sm font-medium underline decoration-border underline-offset-4"
+              className="original-link inline-flex min-h-11 items-center gap-1 text-sm font-medium underline decoration-border underline-offset-4"
             >
-              {c.openOriginal}
-              <span aria-hidden="true"> ↗</span>
+              <span>{c.openOriginal}</span>
+              <span className="ext-arrow" aria-hidden="true">↗</span>
             </a>
           </li>
         ))}

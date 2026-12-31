@@ -1,7 +1,8 @@
 "use client";
 
+import { ArrowRight, Search, X } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { FoldText } from "@/components/fold-text";
 import { KeptTail } from "@/components/kept-tail";
 import { HongKongTime } from "@/components/hong-kong-time";
@@ -27,11 +28,13 @@ export function FollowingList() {
     return <EmptyBlock title={c.followingTitle} body={c.followingEmpty} />;
   }
 
+  const matched = state.data.threads.filter((thread) => followMatches(thread, query));
+
   return (
     <section aria-labelledby="following-heading" className="space-y-6">
-      <header className="max-w-3xl space-y-2">
+      <header className="max-w-3xl space-y-2.5">
         <p className="page-kicker">{c.navFollowing}</p>
-        <h2 id="following-heading" className="font-serif text-[2.15rem] sm:text-[2.6rem]">
+        <h2 id="following-heading" className="font-serif text-[2.15rem] font-semibold tracking-tight sm:text-[2.6rem]">
           {c.followingTitle}
         </h2>
         <details className="reader-details reading-notes">
@@ -45,16 +48,31 @@ export function FollowingList() {
       </header>
       <label className="event-search">
         <span className="sr-only">{c.searchLabel}</span>
+        <Search className="event-search-icon size-4" aria-hidden="true" />
         <input
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={c.searchPlaceholder}
         />
+        {query.trim() ? (
+          <button
+            type="button"
+            className="event-search-clear-icon"
+            aria-label={c.searchClear}
+            onClick={() => setQuery("")}
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        ) : null}
       </label>
       <ol className="space-y-4">
-        {state.data.threads.filter((thread) => followMatches(thread, query)).map((thread) => (
-          <li key={thread.id} className="event-card space-y-3">
+        {matched.map((thread, index) => (
+          <li
+            key={thread.id}
+            className={`event-card space-y-3 ${index < 6 ? "stagger-item" : ""}`}
+            style={index < 6 ? ({ "--stagger": index } as CSSProperties) : undefined}
+          >
             <p className="flex flex-wrap items-center gap-2 text-sm">
               <span className="status-mark status-seen">
                 <span className="status-glyph" aria-hidden="true" />
@@ -96,7 +114,8 @@ export function FollowingList() {
             </p>
             <p>
               <Link href={`/following/${thread.id}`} className="compare-cta">
-                {c.openFollow}
+                <span>{c.openFollow}</span>
+                <ArrowRight className="cta-arrow size-4" aria-hidden="true" />
               </Link>
             </p>
           </li>

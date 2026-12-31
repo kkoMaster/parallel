@@ -6,7 +6,7 @@
 
 這是 beta 測試 0.1 版本。如有漏洞或 bug，請見諒。
 
-這份倉庫用來在自己的電腦上執行讀者頁。它不是已公開上線的網站。
+這個倉庫用來運作在自己的電腦上執行讀者頁。它不是已公開上線的網站。
 
 [功能](#功能) · [畫面](#畫面) · [本機執行](#本機執行) · [自行架設來源](#自行架設來源) · [目錄](#目錄) · [文件](docs/README.md) · [English](#english)
 
@@ -16,10 +16,10 @@
 - **原標題並列。** 保留各來源自己的標題，不改寫成另一個標題。
 - **差異標示。** 各家說法有出入時，標出彼此不同的詞句。
 - **覆蓋。** 對已啟用的來源，標明已見、未見報道，或這次無法核對。
-- **摘要連回原文。** 短摘要只整理已收到的內容，並連回原文。摘要不能代替原文。
+- **摘要連回原文。** 短摘要只整理已收到的內容，並連回原文。記住摘要不能代替原文。
 - **自行架設。** 可以在本機執行，並改接自己的公開來源。
 
-預設事件列表只收錄兩間或以上媒體已報道的事件。只有單一來源的報道留在單一來源列表。頁面不做熱度榜。
+預設事件列表只收錄兩間或以上媒體已報道的事件。只有單一來源的報道留在單一來源列表。
 
 ## 畫面
 
@@ -127,7 +127,7 @@ This repository is for running the reader on your own computer. It is not a publ
 - **Original headlines side by side.** Each source keeps its own headline. The reader does not rewrite it into another headline.
 - **Difference marks.** When accounts differ, the words that are not shared are marked.
 - **Coverage.** For each enabled source, the reader shows seen, not seen, or could not verify this time.
-- **Summaries that link back.** A short summary uses only received text and links to the original. The summary does not replace the original.
+- **Summaries that link back.** A short summary uses only received text and links to the original. Remember the summary does not replace the original.
 - **Self-hosting.** You can run it locally and point it at your own public sources.
 
 The default event list includes only events already reported by two or more media outlets. Reports from a single source stay on the single-source list. The page has no heat board.

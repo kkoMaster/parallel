@@ -17,7 +17,7 @@ flowchart LR
 
 The browser opens the Next.js app. The page fetches `/backend/v1/catalog`. Next.js forwards that to `GET /v1/catalog` on the API. The API loads a `Catalog` through a `CatalogAdapter`. The default adapter is `FeedCatalogAdapter`, which polls the public feeds recorded for default outlets in `docs/sources.yaml`. `StaticCatalogAdapter` returns the fictional sample when `sources.yaml` says `mode: sample`.
 
-The web app does not talk to news sites. In sample mode the API does not either. In feeds mode it requests only the public RSS/Atom URLs in that file, and it stores metadata, not article bodies. There is no database server and no account. A local JSON file under `data/` holds feed metadata when feeds are on.
+The web app does not talk to news sites. In sample mode the API does not either. In feeds mode it requests the public RSS/Atom URLs recorded for those outlets, and the recorded public listing pages where no RSS is recorded. It stores metadata, not article bodies. There is no database server and no account. A local JSON file under `data/` holds feed metadata when feeds are on.
 
 ### What a record holds
 
@@ -32,7 +32,7 @@ There is no article-body field. `npm run check` rejects body-like names (`body`,
 
 ### Source types and heat
 
-Seven types, each counted on its own:
+Eight types, each counted on its own:
 
 - `government`
 - `public_broadcaster`
@@ -40,6 +40,7 @@ Seven types, each counted on its own:
 - `newspaper`
 - `digital_news_platform`
 - `independent_media`
+- `international_media`
 - `aggregator` (轉載／聚合)
 
 Heat is computed by `heatByType`, not stored. The numbers are counts, not a hot-topics board. The default event list is ordered separately, and that order is not shown as a score. The list score is media outlet count × 0.5^(age hours / 18). The outlet count uses the same rule as the two-outlet list: the same group counts once, and government releases and aggregators do not count. Government heat weight stays 0.25, and a pure reprint stays weight 0. A source on a story counts once. Outlets that share a `group` in `sources.yaml` count once together, unless that outlet sets `countSeparately`. A government item increments `government` only. The counts are not collapsed into a single score.
@@ -62,7 +63,7 @@ Advertorials are not in the public catalog. `GET /v1/review` is the operator pat
 
 `CatalogAdapter.load()` still returns the public catalog: headlines, short excerpts, and links. With `sources.yaml` set to `mode: sample`, that catalog is the fictional Hilltown file and nothing is fetched.
 
-The committed default is `mode: feeds` with `roster: editorial`. The API then maps default outlets from `docs/sources.yaml` and polls only the public RSS/Atom URLs recorded there. It does not invent feed addresses. Outlets with no recorded public supply stay in the coverage table as 無法核對. A self-hoster can list other public feeds in `sources.yaml` without `roster: editorial`. The default interval is 12 minutes from 07:00 until 23:00 Asia/Hong_Kong, and 60 minutes at night. A failed feed is recorded and skipped. The poller does not scrape HTML. Relative item links are resolved against the feed URL. If 香港電台 / RTHK is configured, only local Chinese and English news RSS paths (`clocal`, `elocal` on `rthk.hk`) are requested; other language and regional feeds are skipped.
+The committed default is `mode: feeds` with `roster: editorial`. The API then maps default outlets from `docs/sources.yaml` and polls the public RSS/Atom URLs recorded there, plus recorded public listing pages where no RSS is recorded. It does not invent feed addresses. Outlets with no recorded public supply stay in the coverage table as 無法核對. A self-hoster can list other public feeds in `sources.yaml` without `roster: editorial`. The default interval is 12 minutes from 07:00 until 23:00 Asia/Hong_Kong, and 60 minutes at night. A failed feed is recorded and skipped. A feed URL that does not return RSS or Atom is not scraped as an article page. Relative item links are resolved against the feed URL. If 香港電台 / RTHK is configured, only local Chinese and English news RSS paths (`clocal`, `elocal` on `rthk.hk`) are requested; other language and regional feeds are skipped.
 
 Clustering groups items that share distinctive title words inside a time window, and collapses reprints from the same source so they cannot add a second heat count. It will miss paraphrases. A feed story's summary is cleaned text from that feed's description, summary, or a short content snippet. When those texts materially differ, the summary is left empty instead of merged. `GET /v1/events/:id` copies differing headlines and excerpts into `claims`, each linked to the original. The sample stories keep their existing summaries. There is no hot-topics board.
 
@@ -100,7 +101,7 @@ flowchart LR
 
 瀏覽器打開 Next.js。頁面讀 `/backend/v1/catalog`。Next.js 把它轉到 API 的 `GET /v1/catalog`。API 經由 `CatalogAdapter` 載入一份 `Catalog`。預設接頭是 `FeedCatalogAdapter`，輪詢 `docs/sources.yaml` 裡預設出口已記錄的公開 feed。`sources.yaml` 設成 `mode: sample` 時，才用 `StaticCatalogAdapter` 回傳虛構樣本。
 
-網頁不連新聞網站。樣本模式時 API 也不連。feed 模式只請求該檔列出的公開 RSS／Atom，並只存元資料，不存正文。沒有資料庫伺服器，也沒有帳號。feed 開啟時，元資料寫在 `data/` 下的本機 JSON。
+網頁不連新聞網站。樣本模式時 API 也不連。feed 模式請求已記錄的公開 RSS／Atom；沒有 RSS 時，讀已記下的公開列表頁。只存元資料，不存正文。沒有資料庫伺服器，也沒有帳號。feed 開啟時，元資料寫在 `data/` 下的本機 JSON。
 
 ### 一筆資料裡有什麼
 
@@ -146,7 +147,7 @@ flowchart LR
 
 `CatalogAdapter.load()` 仍回傳公開目錄：標題、短摘和連結。`sources.yaml` 設成 `mode: sample` 時，目錄就是虛構的山城樣本，不會出去抓取。
 
-庫裡的預設是 `mode: feeds` 且 `roster: editorial`。API 會把 `docs/sources.yaml` 的預設出口對上，只輪詢該檔已記錄的公開 RSS／Atom，不捏造 feed 位址。沒有公開供應的出口仍留在覆蓋表，狀態是無法核對。自行架設者可以不設 `roster: editorial`，改在 `sources.yaml` 列出自己的公開 feed。預設在香港時間 07:00 至 23:00 每 12 分鐘一次，夜間 60 分鐘。失敗的 feed 會記下來並略過，不會改去抓網頁。相對路徑的項目連結會按 feed 網址補成完整網址。若設定了香港電台，只會請求 `rthk.hk` 上路徑含 `clocal` 或 `elocal` 的本地中文和英文新聞 RSS，其他語言和地區 feed 會略過。
+庫裡的預設是 `mode: feeds` 且 `roster: editorial`。API 會把 `docs/sources.yaml` 的預設出口對上，輪詢該檔已記錄的公開 RSS／Atom；沒有 RSS 時，讀已記下的公開列表頁。不捏造 feed 位址。沒有公開供應的出口仍留在覆蓋表，狀態是無法核對。自行架設者可以不設 `roster: editorial`，改在 `sources.yaml` 列出自己的公開 feed。預設在香港時間 07:00 至 23:00 每 12 分鐘一次，夜間 60 分鐘。失敗的 feed 會記下來並略過。feed 網址若不是 RSS 或 Atom，不會改去抓文章頁。相對路徑的項目連結會按 feed 網址補成完整網址。若設定了香港電台，只會請求 `rthk.hk` 上路徑含 `clocal` 或 `elocal` 的本地中文和英文新聞 RSS，其他語言和地區 feed 會略過。
 
 歸類用標題裡的特點詞，並把同一來源的轉載收成一則，避免熱度多計一次。說法差很遠、標題對不上的稿會分不開。feed 題目的摘要取自該 feed 的 description、summary，或很短的內容片段；那些文字有實質差別時，摘要留空，不合併成一段。`GET /v1/events/:id` 在標題或短摘有實質差別時，把原句放進 `claims`，並連回原文。樣本仍用原來的摘要。沒有熱點榜。
 

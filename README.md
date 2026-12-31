@@ -4,6 +4,8 @@
 
 並報（Parallel）是一個志願開源的新聞對照項目，希望幫助讀者更仔細地觀察新聞。
 
+這是 beta 測試 0.1 版本。如有漏洞或 bug，請見諒。
+
 這份倉庫用來在自己的電腦上執行讀者頁。它不是已公開上線的網站。
 
 [功能](#功能) · [畫面](#畫面) · [本機執行](#本機執行) · [自行架設來源](#自行架設來源) · [目錄](#目錄) · [文件](docs/README.md) · [English](#english)
@@ -112,6 +114,8 @@ MIT。見 [LICENSE](LICENSE)。
 We are students from tertiary institutions. Parallel places the original headlines of the same news event side by side, helping readers observe more easily and more carefully what news content the newspapers mean to give readers. It also brings readers back to the main point of the article.
 
 Parallel is a volunteer, open-source news comparison project that aims to help readers observe the news more carefully.
+
+This is beta test version 0.1. If there are vulnerabilities or bugs, please excuse them.
 
 This repository is for running the reader on your own computer. It is not a public launch.
 

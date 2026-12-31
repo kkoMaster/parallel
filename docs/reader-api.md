@@ -1,6 +1,6 @@
 # Reader API
 
-The reader uses three routes. `GET /v1/catalog` is unchanged and still uses camelCase.
+The reader uses the routes below. `GET /v1/catalog` is unchanged and still uses camelCase.
 
 Localized names stay `{ "zhHant", "en" }`. Newer record fields use snake_case.
 
@@ -73,7 +73,7 @@ A disabled source leaves the denominator. Fetch times are not editable on this r
 
 ## 中文
 
-讀者頁用三條路由。`GET /v1/catalog` 不變，仍是 camelCase。
+讀者頁用下列路由。`GET /v1/catalog` 不變，仍是 camelCase。
 
 名稱仍是 `{ "zhHant", "en" }`。較新的紀錄欄位用 snake_case。
 

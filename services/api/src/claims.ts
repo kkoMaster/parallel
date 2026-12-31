@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { LocaleText, ReaderClaim } from "@parallel/shared";
 import { finishExcerpt } from "./brief";
 import { materiallyDiffer, pairDiffers } from "./ingest/wording";
@@ -54,17 +55,25 @@ function groupIfDiffer(
     if (!usableText(text)) continue;
     const key = `${text.zhHant}\n${text.en}`;
     const existing = groups.get(key);
-    if (existing) existing.sourceIds.push(item.sourceId);
-    else groups.set(key, { text, sourceIds: [item.sourceId] });
+    if (existing) {
+      if (!existing.sourceIds.includes(item.sourceId)) existing.sourceIds.push(item.sourceId);
+    } else groups.set(key, { text, sourceIds: [item.sourceId] });
   }
   if (groups.size < 2) return [];
   return [...groups.values()].map((group) => ({
-    id: `${prefix}-${[...group.sourceIds].sort().join("-")}`,
+    id: claimId(prefix, group.sourceIds, group.text),
     text: group.text,
     source_ids: group.sourceIds,
     zh_translation: null,
     highlights: [],
   }));
+}
+
+/** Follow threads can repeat one source. Keep each wording on its own id. */
+function claimId(prefix: string, sourceIds: readonly string[], text: LocaleText): string {
+  const sources = [...sourceIds].sort().join("-");
+  const digest = createHash("sha256").update(`${text.zhHant}\n${text.en}`).digest("hex").slice(0, 8);
+  return `${prefix}-${sources}-${digest}`;
 }
 
 function localesDiffer(texts: readonly LocaleText[]): boolean {

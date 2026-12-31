@@ -8,7 +8,7 @@
 
 這個倉庫用來運作在自己的電腦上執行讀者頁。它不是已公開上線的網站。
 
-[功能](#功能) · [畫面](#畫面) · [本機執行](#本機執行) · [自行架設來源](#自行架設來源) · [目錄](#目錄) · [文件](docs/README.md) · [English](#english)
+[功能](#功能) · [畫面](#畫面) · [本機執行](#本機執行) · [自行架設來源](#自行架設來源) · [目錄](#目錄) · [文件](docs/README.md) · [貢獻者](#貢獻者) · [English](#english)
 
 ## 功能
 
@@ -107,6 +107,12 @@ LICENSE                  MIT
 
 MIT。見 [LICENSE](LICENSE)。
 
+## 貢獻者
+
+- Grok Bot
+- Grok Build
+- Gemini
+
 ---
 
 ## English
@@ -119,7 +125,7 @@ This is beta test version 0.1. If there are vulnerabilities or bugs, please excu
 
 This repository is for running the reader on your own computer. It is not a public launch.
 
-[What it is](#english) · [Features](#features) · [Screenshots](#screenshots) · [Run locally](#run-locally) · [Your own sources](#your-own-sources) · [Layout](#layout) · [Docs](#docs) · [License](#license) · [中文](#並報-parallel)
+[What it is](#english) · [Features](#features) · [Screenshots](#screenshots) · [Run locally](#run-locally) · [Your own sources](#your-own-sources) · [Layout](#layout) · [Docs](#docs) · [License](#license) · [Contributors](#contributors) · [中文](#並報-parallel)
 
 ### Features
 
@@ -217,3 +223,9 @@ LICENSE                  MIT
 ### License
 
 MIT. See [LICENSE](LICENSE).
+
+### Contributors
+
+- Grok Bot
+- Grok Build
+- Gemini

@@ -1,5 +1,7 @@
 export type Lang = "zhHant" | "en";
 
+export const ownerGithubUrl = "https://github.com/kkoMaster";
+
 export type Copy = {
   skipToContent: string;
   pageKicker: string;
@@ -171,7 +173,7 @@ export const copy: Record<Lang, Copy> = {
     pageKicker: "原標題對照",
     jumpLabel: "本頁",
     tagline: "把各來源的原標題並排，並標明這個執行個體有沒有收到",
-    introLine: "我們是來自大專院校的學生。並報把同一的新聞事件原本標題並排呈現，幫助讀者更容易，更仔細地觀察報章們想帶給讀者什麼的新聞內容。並把讀者帶回文章的主旨。",
+    introLine: "我是來自香港的學生。並報把同一的新聞事件原本標題並排呈現，幫助讀者更容易，更仔細地觀察報章們想帶給讀者什麼的新聞內容。並把讀者帶回文章的主旨。",
     samplePill: "樣本資料",
     livePill: "公開報道",
     langLabel: "語言",
@@ -344,7 +346,7 @@ export const copy: Record<Lang, Copy> = {
     pageKicker: "Original headlines",
     jumpLabel: "On this page",
     tagline: "Original headlines side by side, and whether this instance received them",
-    introLine: "We are students from tertiary institutions. Parallel places the original headlines of the same news event side by side, helping readers observe more easily and more carefully what news content the newspapers mean to give readers. It also brings readers back to the main point of the article.",
+    introLine: "I am a student from Hong Kong. Parallel places the original headlines of the same news event side by side, helping readers observe more easily and more carefully what news content the newspapers mean to give readers. It also brings readers back to the main point of the article.",
     samplePill: "Sample data",
     livePill: "Public reports",
     langLabel: "Language",
